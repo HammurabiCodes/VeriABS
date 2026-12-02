@@ -39,6 +39,8 @@ OUT_DIR = PROJECT_DIR / "data" / "processed"
 
 # A printed page number: "10", "S-10", "A-3", "ii"
 PAGE_NUMBER_RE = re.compile(r"^(?:[A-Z]{1,2}-)?\d{1,3}$|^[ivxl]{1,6}$")
+# Page break styles: page-break-before:always, page-break-after:always, break-before:page
+PAGE_BREAK_RE = re.compile(r"(?:page-)?break-(?:before|after):(?:always|page)")
 # Characters that are formatting only: non-breaking spaces and footnote markers like (1) or ®
 SUPERSCRIPT_RE = re.compile(r"\(\d\)|®")
 
@@ -96,7 +98,9 @@ def iter_blocks(soup: BeautifulSoup):
             if not isinstance(child, Tag):  # skip loose text between tags
                 continue
             style = (child.get("style") or "").lower().replace(" ", "")
-            if "page-break-before:always" in style or "page-break-after:always" in style:
+            # Filers mark printed pages in two ways: "page-break-before:always" (older HTML)
+            # or "break-before:page" (newer CSS). Both mean "a new printed page starts here".
+            if PAGE_BREAK_RE.search(style):
                 order.append(("page_break", None))
             if child.name == "table":
                 order.append(("table", table_to_lines(child)))

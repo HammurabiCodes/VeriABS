@@ -106,7 +106,7 @@ python scripts/01_acquire.py
 |---|---|---|
 | Dec 2 | Repository, deal list, data dictionary, downloader | ✅ |
 | Dec 3 | Parse filings into sections (script written) | 🔄 |
-| Dec 3–5 | Answer key for 10 deals | |
+| Dec 3–5 | Answer key for 10 deals (draft located, Zaina verifying) | 🔄 |
 | Dec 5–6 | V1/V2/V3 built and tuned on development deals; prompts frozen | |
 | Dec 7 | Holdout run and scoring | |
 | Dec 8 | Quarto website and presentation | |
