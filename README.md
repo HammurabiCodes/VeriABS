@@ -1,0 +1,118 @@
+# VeriABS: Verified AI for Asset-Backed Securities
+
+**Does retrieval and source verification improve the accuracy and reliability of generative AI extraction from auto asset-backed securities (ABS) disclosures?**
+
+Auto ABS prospectuses run to hundreds of pages, and the numbers an analyst needs (pool FICO, APR, credit enhancement) sit in a handful of tables. Large language models can read these documents, but they can also return a confident number that is not in the filing. VeriABS measures how much two simple controls, *finding the right section first* and *making the model quote its source and checking that quote*, reduce those errors.
+
+> Final project for *Generative AI and Textual Analysis in Finance*, MS in Business Analytics (Fintech track), Rutgers University. Built by Zaina Tamimi.
+
+---
+
+## Hypotheses
+
+| | Hypothesis | Test |
+|---|---|---|
+| **H1** | Retrieving the relevant section before extraction improves accuracy. | Accuracy of V2 vs. V1 |
+| **H2** | Requiring a source quote that is checked against the filing reduces hallucinated values. | Hallucination rate of V3 vs. V2 |
+
+**Descriptive question:** which fields are hardest for the model to extract (simple pool statistics vs. structural terms such as reserve accounts and overcollateralization)?
+
+A "no difference" result is still a valid finding: it would mean the extra steps are not worth their cost.
+
+## Data
+
+Public SEC EDGAR filings only. The prospectus (Form 424B5) of 10 auto ABS deals issued in 2025:
+
+| Split | Prime | Subprime |
+|---|---|---|
+| **Development** (prompts tuned here) | CarMax 2025-1, Honda 2025-1 | Santander Drive 2025-1 |
+| **Holdout** (results reported here) | Toyota 2025-A, World Omni 2025-A, Hyundai 2025-A, Ally 2025-1 | Exeter 2025-1, Bridgecrest 2025-1, Drive 2025-1 |
+
+The full list with EDGAR accession numbers is in [`config/deals.csv`](config/deals.csv).
+Monthly servicer reports (10-D) and loan-level data (ABS-EE) are stretch goals.
+
+## Fields extracted (12)
+
+Defined precisely, with units and NOT_FOUND rules, in [`config/data_dictionary.csv`](config/data_dictionary.csv).
+
+- **Collateral:** initial pool balance, number of receivables, weighted average FICO, APR, original term, remaining term, average principal balance, share of new vehicles
+- **Structure:** initial and target overcollateralization, initial and required reserve account
+
+## Method: three versions, same model
+
+| Version | What the model sees | What it must return |
+|---|---|---|
+| **V1 Baseline** | The full prospectus text, up to the model's input limit (truncation is recorded) | Each field's value, or `NOT_FOUND` |
+| **V2 Retrieval** | Only the top sections for each field group, chosen by keyword matching | Value or `NOT_FOUND` |
+| **V3 Retrieval + Verification** | Same sections as V2 | Value **plus a verbatim source quote**, then checked |
+
+**V3 verification runs in two steps:**
+1. **Code check (objective, free):** is the quote actually in the filing, and is the number actually in the quote? A made-up quote fails here with certainty.
+2. **Model check:** does the quote support this field's definition? → `Supported`, `Ambiguous`, or `Unsupported` (one retry).
+
+**Controls:** same model for all versions, temperature 0, fixed JSON output, every raw response saved, every run logged with model and prompt version.
+
+## Scoring
+
+Each extraction is compared with a hand-built answer key (value, page, verbatim quote, ambiguity flag), after normalizing formats (`1.00%` = `0.01` = `1 percent`).
+
+| Outcome | Meaning |
+|---|---|
+| Correct | Matches the answer key |
+| Wrong value | A value that is in the filing, but the wrong one (e.g. target reserve instead of initial) |
+| **Hallucination** | A value that does not appear in the filing at all |
+| Missed | `NOT_FOUND` when the value exists |
+| Correct NOT_FOUND | `NOT_FOUND` when the value really is absent |
+
+**Accuracy** is computed only over fields that exist in the filing, so a correct `NOT_FOUND` is never penalized.
+
+## Research rules
+
+1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 7 holdout deals.
+2. **The data dictionary freezes with the prompts.** Any later change is documented and applied to every deal.
+3. **Ambiguity is decided while building the answer key**, before any model output is seen.
+4. **Stopping rule.** If a deal cannot be completed in time, the sample is capped at completed deals and this is reported.
+5. **Human in the loop.** The system flags fields for analyst review; it does not replace the analyst.
+
+## Project structure
+
+```
+VeriABS/
+├── config/            deals.csv · data_dictionary.csv · settings.yaml
+├── data/
+│   ├── raw/           downloaded filings, never edited (not in git)
+│   ├── processed/     clean text split into sections
+│   └── ground_truth/  answer_key.csv (built by hand)
+├── prompts/           versioned prompts for V1, V2, V3
+├── scripts/           01_acquire · 02_parse · 03_extract · 04_evaluate
+├── output/            raw responses · extractions.csv · metrics.csv · run_log.csv
+└── site/              Quarto website (pre-computed results, no live AI calls)
+```
+
+Each step reads only files the previous step saved, so a fix in one step never requires re-downloading or re-parsing.
+
+## How to run
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # then add your name/email and API key
+python scripts/01_acquire.py
+```
+
+## Timeline
+
+| Date | Milestone | Status |
+|---|---|---|
+| Dec 2 | Repository, deal list, data dictionary, downloader | ✅ |
+| Dec 3 | Parse filings into sections | |
+| Dec 3–5 | Answer key for 10 deals | |
+| Dec 5–6 | V1/V2/V3 built and tuned on development deals; prompts frozen | |
+| Dec 7 | Holdout run and scoring | |
+| Dec 8 | Quarto website and presentation | |
+| **Dec 9** | **Presentation** | |
+| **Dec 16** | **Final report** | |
+
+## Disclaimer
+
+For research and educational purposes. AI-extracted data may contain errors. Not investment advice. Uses only public SEC filings.

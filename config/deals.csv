@@ -1,0 +1,11 @@
+deal_id,trust_name,issuer,credit_tier,split,trust_cik,form,filing_date,accession_number,primary_document
+CARMX_2025-1,CarMax Auto Owner Trust 2025-1,CarMax,prime,development,2049715,424B5,2025-01-16,0001193125-25-007659,d850867d424b5.htm
+SDART_2025-1,Santander Drive Auto Receivables Trust 2025-1,Santander Consumer USA,subprime,development,2049903,424B5,2025-01-17,0001193125-25-008465,d833872d424b5.htm
+HAROT_2025-1,Honda Auto Receivables 2025-1 Owner Trust,American Honda Finance,prime,development,2052479,424B5,2025-02-06,0001104659-25-010095,tm2429763d8_424b5.htm
+TAOT_2025-A,Toyota Auto Receivables 2025-A Owner Trust,Toyota Motor Credit,prime,holdout,2047571,424B5,2025-01-24,0000929638-25-000276,taot2025a-424b5.htm
+WOART_2025-A,World Omni Auto Receivables Trust 2025-A,World Omni Financial,prime,holdout,2046523,424B5,2025-01-24,0001104659-25-006028,tm252785d9_424b5.htm
+HART_2025-A,Hyundai Auto Receivables Trust 2025-A,Hyundai Capital America,prime,holdout,2056104,424B5,2025-03-06,0001104659-25-021310,tm257118d13_424b5.htm
+ALLYA_2025-1,Ally Auto Receivables Trust 2025-1,Ally Bank,prime,holdout,2087070,424B5,2025-10-09,0001193125-25-235593,d93972d424b5.htm
+EART_2025-1,Exeter Automobile Receivables Trust 2025-1,Exeter Finance,subprime,holdout,2049379,424B5,2025-01-24,0000929638-25-000317,eart2025-1_424b5.htm
+BLAST_2025-1,Bridgecrest Lending Auto Securitization Trust 2025-1,Bridgecrest (DriveTime),subprime,holdout,2050168,424B5,2025-01-24,0001193125-25-012110,d902532d424b5.htm
+DRIVE_2025-1,Drive Auto Receivables Trust 2025-1,Santander Consumer USA,subprime,holdout,2067387,424B5,2025-05-22,0001193125-25-125064,d947610d424b5.htm

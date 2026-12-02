@@ -1,0 +1,14 @@
+# VeriABS run settings: every script reads from here, so a run is fully described by this file.
+# Change a value here (not in code) and note the change in output/run_log.csv.
+
+model: "TBD"            # one model for ALL three versions, so we compare methods, not models
+temperature: 0          # 0 = as repeatable as possible
+prompt_version: "v0"    # bump when a prompt changes; prompts freeze after the development deals
+max_input_tokens: 120000  # V1 baseline sends the full prospectus up to this limit and records any truncation
+
+retrieval:
+  top_k_sections: 5     # V2/V3: how many sections are passed to the model for each field group
+
+sec:
+  # SEC asks every automated client to identify itself. Set SEC_USER_AGENT in your .env file.
+  max_requests_per_second: 5   # SEC's limit is 10; we stay well under it
