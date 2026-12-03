@@ -1,6 +1,8 @@
 # How to verify the answer key
 
-`answer_key_draft.csv` has 360 rows: 12 fields for each of the 30 deals. Each row has a value, the printed page number in the prospectus, and the exact sentence or table row it came from.
+**Work in `answer_key_review.xlsx`, not the CSV.** Excel changes numbers when it saves a CSV (for example 82495 becomes "82,495.00" and 0 becomes "-"). The review sheet stores every cell as text, sorts the rows you must check to the top, colors them by type, and has a clickable EDGAR link per row. When you're done, run `python scripts/make_review_sheet.py import` to write `answer_key.csv`.
+
+The answer key has 360 rows: 12 fields for each of the 30 deals. Each row has a value, the printed page number in the prospectus, and the exact sentence or table row it came from.
 
 **These values were located with an automated text search and must be checked by a person before they count as ground truth.** The answer key is the yardstick for the whole study, so it cannot come from an AI without a human check. That is the same reason the study exists.
 
@@ -23,7 +25,7 @@
    - The **value** matches the filing.
    - It answers the **field's definition** in `config/data_dictionary.csv` (for example, *initial* reserve, not *required* reserve; balance-based share of new vehicles, not count-based).
    - The **page** is right (the printed number at the bottom of the page; `cover` means the cover page).
-4. Type `yes` in `verified_by_zaina`, or correct the row and write what you changed in `notes`.
+4. Pick `yes` in `verified_by_zaina`, or correct the row, pick `corrected`, and write what you changed in `notes`.
 
 ## Rows that need a decision from you
 
@@ -33,4 +35,4 @@
 
 ## When you finish
 
-Save it as `answer_key.csv` (without `_draft`). From then on, it's frozen: any change has to be written in `notes` and applied to every deal.
+Run `python scripts/make_review_sheet.py import`. It writes `answer_key.csv` and tells you how many required rows are still unchecked. From then on, it's frozen: any change has to be written in `notes` and applied to every deal.
