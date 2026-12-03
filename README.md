@@ -21,12 +21,12 @@ A "no difference" result is still a valid finding: it would mean the extra steps
 
 ## Data
 
-Public SEC EDGAR filings only. The prospectus (Form 424B5) of 10 auto ABS deals issued in 2025:
+Public SEC EDGAR filings only. The prospectus (Form 424B5) of **30 auto ABS deals** issued in 2025, from 15 issuers (16 prime, 13 subprime, 1 near-prime):
 
 | Split | Prime | Subprime |
 |---|---|---|
 | **Development** (prompts tuned here) | CarMax 2025-1, Honda 2025-1 | Santander Drive 2025-1 |
-| **Holdout** (results reported here) | Toyota 2025-A, World Omni 2025-A, Hyundai 2025-A, Ally 2025-1 | Exeter 2025-1, Bridgecrest 2025-1, Drive 2025-1 |
+| **Holdout** (results reported here, 27 deals) | Toyota 2025-A/B, World Omni 2025-A, Hyundai 2025-A/B, Ally 2025-1, Nissan 2025-A, BMW 2025-A, Volkswagen 2025-1, GM Financial 2025-1, CarMax 2025-2, Honda 2025-2, Carvana 2025-P1, Capital One 2025-1 | Santander Drive 2025-2/3/4, Drive 2025-1/2, Exeter 2025-1/2/3/4, Exeter Select 2025-1 (near-prime), Bridgecrest 2025-1/2/3 |
 
 The full list with EDGAR accession numbers is in [`config/deals.csv`](config/deals.csv).
 Monthly servicer reports (10-D) and loan-level data (ABS-EE) are stretch goals.
@@ -54,7 +54,7 @@ Defined precisely, with units and NOT_FOUND rules, in [`config/data_dictionary.c
 
 ## Scoring
 
-Each extraction is compared with a hand-built answer key (value, page, verbatim quote, ambiguity flag), after normalizing formats (`1.00%` = `0.01` = `1 percent`).
+Each extraction is compared with a human-verified answer key (value, page, verbatim quote, ambiguity flag), after normalizing formats (`1.00%` = `0.01` = `1 percent`).
 
 | Outcome | Meaning |
 |---|---|
@@ -68,7 +68,7 @@ Each extraction is compared with a hand-built answer key (value, page, verbatim 
 
 ## Research rules
 
-1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 7 holdout deals.
+1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 27 holdout deals.
 2. **The data dictionary freezes with the prompts.** Any later change is documented and applied to every deal.
 3. **Ambiguity is decided while building the answer key**, before any model output is seen.
 4. **Stopping rule.** If a deal cannot be completed in time, the sample is capped at completed deals and this is reported.
@@ -106,7 +106,7 @@ python scripts/01_acquire.py
 |---|---|---|
 | Dec 2 | Repository, deal list, data dictionary, downloader | ✅ |
 | Dec 3 | Parse filings into sections (script written) | 🔄 |
-| Dec 3–5 | Answer key for 10 deals (draft located, Zaina verifying) | 🔄 |
+| Dec 3–5 | Answer key for 30 deals (360 rows located; Zaina verifying) | 🔄 |
 | Dec 5–6 | V1/V2/V3 built and tuned on development deals; prompts frozen | |
 | Dec 7 | Holdout run and scoring | |
 | Dec 8 | Quarto website and presentation | |
