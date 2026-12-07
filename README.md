@@ -71,6 +71,7 @@ Each extraction is compared with a human-verified answer key (value, page, verba
 ## Research rules
 
 1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 27 holdout deals.
+   **Frozen on 2026-12-07** before the holdout run: prompts v1 (`prompts/`), retrieval settings (top_k_sections 7, max_section_chars 30000, keywords) and the scoring rules.
 2. **The data dictionary freezes with the prompts.** Any later change is documented and applied to every deal.
 3. **Ambiguity is decided while building the answer key**, before any model output is seen.
 4. **Stopping rule.** If a deal cannot be completed in time, the sample is capped at completed deals and this is reported.

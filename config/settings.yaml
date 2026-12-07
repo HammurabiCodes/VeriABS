@@ -1,5 +1,7 @@
 # VeriABS run settings: every script reads from here, so a run is fully described by this file.
 # Change a value here (not in code) and note the change in output/run_log.csv.
+# FROZEN 2026-12-07 before the holdout run: prompt_version v1 and the retrieval block below.
+# Do not change them for holdout results; a change means re-running every deal and saying so.
 
 model: "gemini-3.5-flash"  # one model for ALL three versions, so we compare methods, not models
                            # (tested 2026-12-07; gemini-2.5-flash is closed to new accounts)
