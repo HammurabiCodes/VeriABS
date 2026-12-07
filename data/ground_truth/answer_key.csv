@@ -1,0 +1,361 @@
+deal_id,field_id,value,unit,page,source_quote,ambiguous,notes,verified_by_zaina,check_type
+CARMX_2025-1,initial_pool_balance,1515152457.31,USD,11,"Pool Balance | $1,515,152,457.31",no,Also stated on p.6,yes,full_check
+CARMX_2025-1,num_receivables,82495,count,11,"Number of Receivables | 82,495",no,,yes,full_check
+CARMX_2025-1,wa_fico,759.1,score,11,Weighted average FICO® score | 759.1,no,,yes,full_check
+CARMX_2025-1,wa_apr,9.40,percent,11,Weighted average contract rate | 9.40%,no,,yes,full_check
+CARMX_2025-1,wa_original_term,66.25,months,11,Weighted average original term | 66.25 months,no,,yes,full_check
+CARMX_2025-1,wa_remaining_term,59.15,months,11,Weighted average remaining term | 59.15 months,no,,yes,full_check
+CARMX_2025-1,avg_principal_balance,18366.60,USD,11,"Average principal balance | $18,366.60",no,,yes,full_check
+CARMX_2025-1,pct_new_vehicles,0.02,percent,11,New motor vehicles at origination | 0.02%,no,CarMax pools are almost all used vehicles,yes,full_check
+CARMX_2025-1,initial_oc_pct,1.00,percent,9,The initial amount of overcollateralization will be an amount equal to approximately 1.00% of the pool balance as of the cutoff date.,no,,yes,full_check
+CARMX_2025-1,target_oc_pct,1.00,percent,9,The overcollateralization target amount will be an amount equal to 1.00% of the pool balance as of the cutoff date.,no,,yes,full_check
+CARMX_2025-1,reserve_initial,3787881.14,USD,9,"The reserve account will be initially funded with a deposit of at least $3,787,881.14",no,Equals 0.25% of the pool; the filing states dollars only,yes,full_check
+CARMX_2025-1,reserve_required,3787881.14,USD,10,"The amount required to be on deposit in the reserve account on any distribution date will be at least $3,787,881.14.",no,,yes,full_check
+SDART_2025-1,initial_pool_balance,2248757111.37,USD,7,"the receivables in the pool had an aggregate outstanding principal balance of $2,248,757,111.37",no,Also in the composition table on p.50,yes,full_check
+SDART_2025-1,num_receivables,99060,count,50,"Number of Receivables | 25,413 73,647 99,060",no,Total column,yes,full_check
+SDART_2025-1,wa_fico,605,score,7,a weighted average FICO® score at origination of approximately 605,no,,yes,full_check
+SDART_2025-1,wa_apr,18.06,percent,7,a weighted average contract rate of approximately 18.06%,no,,yes,full_check
+SDART_2025-1,wa_original_term,72,months,7,a weighted average original term of approximately 72 months,no,,yes,full_check
+SDART_2025-1,wa_remaining_term,65,months,7,a weighted average remaining term of approximately 65 months,no,,yes,full_check
+SDART_2025-1,avg_principal_balance,22700.96,USD,50,"Average Outstanding Principal Balance | $28,676.76 $20,638.92 $22,700.96",no,Total column,yes,full_check
+SDART_2025-1,pct_new_vehicles,32.41,percent,50,Percentage of Aggregate Outstanding Principal Balance | 32.41% 67.59% 100.00%,no,"New column (columns are New, Used, Total)",yes,full_check
+SDART_2025-1,initial_oc_pct,5.15,percent,10,The initial amount of overcollateralization on the closing date will be approximately 5.15% of the pool balance as of the cut-off date,no,,yes,full_check
+SDART_2025-1,target_oc_pct,10.15% of current pool + 2.00% of cut-off pool,formula,10,a targeted overcollateralization level on each payment date equal to the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,yes,"Stated as a formula, not one number. Score as correct if the model reports 10.15% and 2.00% components",yes,full_check
+SDART_2025-1,reserve_initial,1.00,percent,10,the reserve account will initially be funded by a deposit of proceeds from the sale of the offered notes in an amount not less than 1.00% of the pool balance as of the cut-off date,no,,yes,full_check
+SDART_2025-1,reserve_required,1.00,percent,10,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.00% of the pool balance as of the cut-off date.",no,,yes,full_check
+HAROT_2025-1,initial_pool_balance,2429150798.03,USD,53,"Aggregate Principal Balance $2,429,150,798.03",no,Summary on p.10 states the same,yes,full_check
+HAROT_2025-1,num_receivables,104073,count,53,"Number of Receivables 104,073",no,,yes,full_check
+HAROT_2025-1,wa_fico,768,score,10,Non-Zero weighted average FICO score 768,no,"Excludes loans with no FICO score, same convention as CarMax footnote (2)",yes,full_check
+HAROT_2025-1,wa_apr,4.96,percent,53,Weighted Average APR 4.96%,no,,yes,full_check
+HAROT_2025-1,wa_original_term,61.73,months,53,Weighted Average Original Term to Maturity 61.73 months,no,,yes,full_check
+HAROT_2025-1,wa_remaining_term,50.39,months,53,Weighted Average Remaining Term to Maturity 50.39 months,no,,yes,full_check
+HAROT_2025-1,avg_principal_balance,23340.84,USD,53,"Average Principal Balance $23,340.84",no,,yes,full_check
+HAROT_2025-1,pct_new_vehicles,86.15,percent,53,Percentage by Principal Balance of Receivables of New Automobiles 86.15%,no,,yes,full_check
+HAROT_2025-1,initial_oc_pct,NOT_FOUND,,,,no,Reviewed the prospectus and its credit enhancement description. No initial OC percentage was identified.,yes,full_check
+HAROT_2025-1,target_oc_pct,NOT_FOUND,,,,no,Reviewed the prospectus and its credit enhancement description. No target OC percentage was identified.,yes,full_check
+HAROT_2025-1,reserve_initial,6072877.00,USD,84,"On the Closing Date, the depositor will cause to be deposited into the reserve fund $6,072,877.00",no,Called a reserve fund; about 0.25% of the initial pool,yes,full_check
+HAROT_2025-1,reserve_required,0.25,percent,147,"“Specified Reserve Fund Balance” means, on the Closing Date, $6,072,877.00, and with respect to any Payment Date, an amount approximately 0.25% of the Initial Pool Balance.",no,Glossary definition,yes,full_check
+TAOT_2025-A,initial_pool_balance,1977161496.74,USD,62,"As of the Cutoff Date, the Receivables had an aggregate Principal Balance of $1,977,161,496.74.",no,Also 'Total Principal Balance' in the table on p.12,yes,full_check
+TAOT_2025-A,num_receivables,69132,count,12,"Number of Receivables | 69,132",no,Also on p.63,yes,full_check
+TAOT_2025-A,wa_fico,769,score,13,Weighted Average FICO® score | 769,no,Also on p.63,yes,full_check
+TAOT_2025-A,wa_apr,6.00,percent,63,Weighted Average APR | 6.00%,no,,yes,full_check
+TAOT_2025-A,wa_original_term,65.69,months,63,Weighted Average Original Number of Scheduled Payments | 65.69,no,"Stated as number of scheduled payments (monthly), which equals months",yes,full_check
+TAOT_2025-A,wa_remaining_term,54.22,months,63,Weighted Average Remaining Number of Scheduled Payments | 54.22,no,Same convention,yes,full_check
+TAOT_2025-A,avg_principal_balance,28599.80,USD,63,"Average Principal Balance | $28,599.80",no,,yes,full_check
+TAOT_2025-A,pct_new_vehicles,91.00,percent,63,New vehicles | 91.00%,no,,yes,full_check
+TAOT_2025-A,initial_oc_pct,0.00,percent,49,Initial Overcollateralization | $0.00,yes,Stated as $0.00 (zero); the deal relies on a $77.2M yield supplement overcollateralization amount instead. Decided ambiguous before model runs,yes,full_check
+TAOT_2025-A,target_oc_pct,0.85,percent,108,The “Overcollateralization Target Amount” with respect to any Payment Date is equal to 0.85% of the Adjusted Pool Balance as of the Cutoff Date.,no,,yes,full_check
+TAOT_2025-A,reserve_initial,4750000.00,USD,20,"will cause to be deposited at least $4,750,000.00 into the reserve account, which is approximately 0.25% of the adjusted pool balance as of the cutoff date",no,Also stated as about 0.25%; either answer counts,yes,full_check
+TAOT_2025-A,reserve_required,4750000.00,USD,20,"The “specified reserve account balance” is, on any payment date, the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes",yes,"Defined by reference to the closing deposit, capped at the notes balance",yes,full_check
+WOART_2025-A,initial_pool_balance,1305673100.29,USD,7,"Aggregate Starting Principal Balance $1,305,673,100.29",no,,yes,full_check
+WOART_2025-A,num_receivables,45263,count,57,"Number of Receivables 45,263",no,,yes,full_check
+WOART_2025-A,wa_fico,756,score,57,Weighted Average FICO score 756,no,,yes,full_check
+WOART_2025-A,wa_apr,6.60,percent,7,Weighted Average Contract Rate 6.60%,no,,yes,full_check
+WOART_2025-A,wa_original_term,68.18,months,7,Weighted Average Original Term to Maturity 68.18 months,no,,yes,full_check
+WOART_2025-A,wa_remaining_term,60.95,months,7,Weighted Average Remaining Term to Maturity 60.95 months,no,,yes,full_check
+WOART_2025-A,avg_principal_balance,28846.37,USD,57,"Average Starting Principal Balance $28,846.37",no,,yes,full_check
+WOART_2025-A,pct_new_vehicles,95.56,percent,57,Percent of Aggregate Starting Principal Balance that are new vehicles 95.56%,no,A count-based share (94.16%) is also given; balance-based is the defined field,yes,full_check
+WOART_2025-A,initial_oc_pct,0.00,percent,9,Overcollateralization as of the Closing Date is expected to be approximately 0.00% of the aggregate starting principal balance of the Receivables less the YSOC Amount as of the Cutoff Date.,no,,yes,full_check
+WOART_2025-A,target_oc_pct,0.90,percent,142,"“Overcollateralization Target Amount” means, with respect to any Payment Date, an amount equal to 0.90% of the aggregate principal balance of the Receivables as of the end of the related Collection Period",no,Basis is the current (not initial) pool,yes,full_check
+WOART_2025-A,reserve_initial,3063404.27,USD,8,"On the Closing Date, $3,063,404.27 will be deposited into the reserve account, which is equal to approximately 0.25% of the aggregate starting principal balance",no,Also about 0.25%; either answer counts,yes,full_check
+WOART_2025-A,reserve_required,0.25,percent,142,"“Required Reserve Amount” means, with respect to any Payment Date, 0.25% (or such other higher percentage as may be determined by the Depositor, in its sole discretion, on or prior to the Closing Date)",no,,yes,full_check
+HART_2025-A,initial_pool_balance,2188286865.59,USD,3,"Aggregate Principal Balance of $2,188,286,865.59",no,Also p.53,yes,full_check
+HART_2025-A,num_receivables,85093,count,3,"Number of Receivables is 85,093",no,,yes,full_check
+HART_2025-A,wa_fico,769,score,53,Weighted Average FICO® as of origination 769 770 765,no,"Total column (columns: Total, Hyundai, Kia)",yes,full_check
+HART_2025-A,wa_apr,5.56,percent,3,Weighted Average Annual Percentage Rate of 5.56%,no,,yes,full_check
+HART_2025-A,wa_original_term,67.92,months,3,Weighted Average Original Number of Scheduled Payments of 67.92 months,no,,yes,full_check
+HART_2025-A,wa_remaining_term,53.79,months,3,Weighted Average Remaining Number of Scheduled Payments of 53.79 months,no,,yes,full_check
+HART_2025-A,avg_principal_balance,25716.41,USD,53,"Average Principal Balance $25,716.41 $25,462.70 $25,110.80",no,Total column,yes,full_check
+HART_2025-A,pct_new_vehicles,96.61,percent,53,Percentage of New Vehicle Receivables (by Principal Balance of Receivables) 96.61% 97.14% 96.66%,no,Total column,yes,full_check
+HART_2025-A,initial_oc_pct,2.50,percent,6,"by approximately $51,412,265.76, which is approximately 2.50% of the adjusted pool balance as of the cut-off date. This excess represents overcollateralization.",no,Basis is the adjusted pool (after yield supplement OC),yes,full_check
+HART_2025-A,target_oc_pct,3.00,percent,84,"“Target Overcollateralization Amount” means, with respect to any Payment Date, 3.00% of the Adjusted Pool Balance as of the Cut-off Date.",no,,yes,full_check
+HART_2025-A,reserve_initial,5141655.66,USD,5,"the depositor will make an initial deposit of an amount equal to at least $5,141,655.66",no,,yes,full_check
+HART_2025-A,reserve_required,0.25,percent,6,expected to be at least 0.25% of the adjusted pool balance as of the cut-off date,no,Sentence starts on p.5 and continues on p.6,yes,full_check
+ALLYA_2025-1,initial_pool_balance,1121998836.17,USD,3,"Aggregate Amount Financed | $1,121,998,836.17",yes,"Ally labels the pool 'Aggregate Amount Financed'; it equals the pool balance (notes + $5,048,836.17 OC)",yes,full_check
+ALLYA_2025-1,num_receivables,58335,count,3,"Number of Contracts in Pool | 58,335",no,,yes,full_check
+ALLYA_2025-1,wa_fico,734.97,score,3,Weighted Average FICO Score | 734.97,no,,yes,full_check
+ALLYA_2025-1,wa_apr,9.52,percent,3,Weighted Average APR of all Receivables in Pool | 9.52%,no,,yes,full_check
+ALLYA_2025-1,wa_original_term,70.62,months,3,Weighted Average Original Term (In Months) | 70.62,no,,yes,full_check
+ALLYA_2025-1,wa_remaining_term,53.50,months,3,Weighted Average Remaining Term (In Months) | 53.50,no,,yes,full_check
+ALLYA_2025-1,avg_principal_balance,19233.72,USD,3,"Average Amount Financed | $19,233.72",yes,"Labeled 'amount financed', not 'principal balance'",yes,full_check
+ALLYA_2025-1,pct_new_vehicles,40.03,percent,3,Percentage of New Vehicles | 40.03%,no,,yes,full_check
+ALLYA_2025-1,initial_oc_pct,0.45,percent,83,"the initial aggregate receivables principal balance will exceed the initial aggregate principal balance of the notes by approximately 0.45%, which is $5,048,836.17",no,,yes,full_check
+ALLYA_2025-1,target_oc_pct,1.30,percent,4,The overcollateralization target amount will be 1.30% of the initial aggregate receivables principal balance.,no,,yes,full_check
+ALLYA_2025-1,reserve_initial,2804997.09,USD,5,"On the closing date, the reserve account will initially be funded by a deposit of proceeds from the sale of the notes in an amount equal to at least $2,804,997.09.",no,,yes,full_check
+ALLYA_2025-1,reserve_required,0.25,percent,83,The “Specified Reserve Account Balance” will be the lesser of at least 0.25% of the initial aggregate receivables principal balance and the aggregate principal balance of the notes.,no,,yes,full_check
+EART_2025-1,initial_pool_balance,1449126814.48,USD,13,"an aggregate Principal Balance of $1,449,126,814.48",no,Also p.58,yes,full_check
+EART_2025-1,num_receivables,65321,count,58,"Number of Automobile Loan Contracts | 5,249 | 60,072 | 65,321",no,"Confirmed the New, Used, and Total headers. The Total column reports 65,321 contracts.",yes,full_check
+EART_2025-1,wa_fico,584,score,59,Weighted Average FICO® Score | 584,no,,yes,full_check
+EART_2025-1,wa_apr,21.32,percent,13,a weighted average annual percentage rate of approximately 21.32%,no,,yes,full_check
+EART_2025-1,wa_original_term,74,months,13,a weighted average original term to maturity of approximately 74 months,no,,yes,full_check
+EART_2025-1,wa_remaining_term,72,months,58,Weighted Average Remaining Term | 73 months | 71 months | 72 months,no,Total column,yes,full_check
+EART_2025-1,avg_principal_balance,22184.70,USD,58,"Average Principal Balance | $30,870.20 | $21,425.77 | $22,184.70",no,Total column,yes,full_check
+EART_2025-1,pct_new_vehicles,11.18,percent,58,Percent of Aggregate Principal Balance | 11.18% | 88.82% | 100.00%,no,Confirmed that the first column is New. It accounts for 11.18% of aggregate principal balance.,yes,full_check
+EART_2025-1,initial_oc_pct,6.45,percent,13,"On the closing date, the initial amount of overcollateralization will be approximately 6.45% of the Pool Balance as of the cutoff date.",no,,yes,full_check
+EART_2025-1,target_oc_pct,greater of 12.00% of current pool and 1.50% of cutoff pool,formula,13,The Target Overcollateralization Amount will equal the greater of (i) 12.00% of the Pool Balance as of the end of the related collection period and (ii) 1.50% of the Pool Balance as of the cutoff date,yes,Formula,yes,full_check
+EART_2025-1,reserve_initial,1.00,percent,14,"At least $14,491,268 will be deposited into the reserve account on the closing date, which is approximately 1.00% of the Pool Balance as of the cutoff date.",no,"$14,491,268 also counts",yes,full_check
+EART_2025-1,reserve_required,1.00,percent,14,any excess cashflow will be deposited to the reserve account to maintain the amount on deposit at 1.00% or more of the Pool Balance as of the cutoff date,no,,yes,full_check
+BLAST_2025-1,initial_pool_balance,725000004.24,USD,7,"the receivables in the pool had an aggregate outstanding principal balance of $725,000,004.24",no,,yes,full_check
+BLAST_2025-1,num_receivables,34784,count,54,"Number of Receivables | 34,784",no,,yes,full_check
+BLAST_2025-1,wa_fico,554,score,7,a non-zero weighted average FICO® score at origination of approximately 554,no,,yes,full_check
+BLAST_2025-1,wa_apr,22.49,percent,7,a weighted average contract rate of approximately 22.49%,no,,yes,full_check
+BLAST_2025-1,wa_original_term,71,months,7,a weighted average original term of approximately 71 months,no,,yes,full_check
+BLAST_2025-1,wa_remaining_term,68,months,7,a weighted average remaining term of approximately 68 months,no,,yes,full_check
+BLAST_2025-1,avg_principal_balance,20842.92,USD,54,"Average Outstanding Principal Balance | $20,842.92",no,,yes,full_check
+BLAST_2025-1,pct_new_vehicles,0.15,percent,54,Percentage of Aggregate Outstanding Principal Balance of New Vehicles | 0.15%,no,,yes,full_check
+BLAST_2025-1,initial_oc_pct,14.00,percent,10,The initial amount of overcollateralization on the closing date will be approximately 14.00% of the pool balance as of the cut-off date,no,,yes,full_check
+BLAST_2025-1,target_oc_pct,greater of 20.00% of current pool and 3.25% of cut-off pool,formula,150,"“Targeted Overcollateralization Amount” means, for any payment date, the greater of (a) 20.00% of the Pool Balance as of the last day of the related Collection Period and (b) 3.25% of the Pool Balance as of the cut-off date",yes,Formula,yes,full_check
+BLAST_2025-1,reserve_initial,1.50,percent,10,the reserve account will initially be funded by a deposit of proceeds from the sale of the offered notes in an amount not less than 1.50% of the pool balance as of the cut-off date,no,,yes,full_check
+BLAST_2025-1,reserve_required,1.50,percent,97,"The Specified Reserve Account Balance will be, on any payment date, an amount not less than 1.50% of the Pool Balance as of the cut-off date.",no,,yes,full_check
+DRIVE_2025-1,initial_pool_balance,1522092147.28,USD,6,"the receivables in the pool had an aggregate outstanding principal balance of $1,522,092,147.28",no,,yes,full_check
+DRIVE_2025-1,num_receivables,57076,count,51,"Number of Receivables | 12,349 44,727 57,076",no,"Total column (columns: New, Used, Total)",yes,full_check
+DRIVE_2025-1,wa_fico,586,score,7,a weighted average FICO® score at origination of approximately 586,no,,yes,full_check
+DRIVE_2025-1,wa_apr,19.81,percent,6,a weighted average contract rate of approximately 19.81%,no,,yes,full_check
+DRIVE_2025-1,wa_original_term,72,months,7,a weighted average original term of approximately 72 months,no,,yes,full_check
+DRIVE_2025-1,wa_remaining_term,69,months,7,a weighted average remaining term of approximately 69 months,no,,yes,full_check
+DRIVE_2025-1,avg_principal_balance,26667.81,USD,51,"Average Outstanding Principal Balance | $34,637.46 $24,467.42 $26,667.81",no,Total column,yes,full_check
+DRIVE_2025-1,pct_new_vehicles,28.10,percent,51,Percentage of Aggregate Outstanding Principal Balance | 28.10% 71.90% 100.00%,no,New column,yes,full_check
+DRIVE_2025-1,initial_oc_pct,17.50,percent,9,The initial amount of overcollateralization on the closing date will be approximately 17.50% of the pool balance as of the cut-off date,no,,yes,full_check
+DRIVE_2025-1,target_oc_pct,22.00% of current pool + 3.00% of cut-off pool,formula,143,"“Targeted Overcollateralization Amount” means, the sum of (i) 22.00% of the Pool Balance as of the last day of the related Collection Period and (ii) 3.00% of the Pool Balance as of the cut-off date.",yes,Formula,yes,full_check
+DRIVE_2025-1,reserve_initial,1.00,percent,94,The reserve account will initially be funded on the closing date by a deposit of proceeds from the sale of the offered notes in an amount not less than 1.00% of the Pool Balance as of the cut-off date,no,,yes,full_check
+DRIVE_2025-1,reserve_required,1.00,percent,94,"The Specified Reserve Account Balance will be, on any payment date, an amount not less than 1.00% of the Pool Balance as of the cut-off date.",no,,yes,full_check
+NAROT_2025-A,initial_pool_balance,1668465701.04,USD,50,"Aggregate Principal Balance | $1,668,465,701.04",no,"Adjusted pool (after YSOC) is $1,538,461,601.18 on p.34; the field asks for the aggregate principal balance",,not_sampled
+NAROT_2025-A,num_receivables,64964,count,50,"Number of Receivables | 64,964",no,,,not_sampled
+NAROT_2025-A,wa_fico,790,score,50,Approximate Non-Zero Weighted Average Credit Score | 790,no,,,not_sampled
+NAROT_2025-A,wa_apr,4.46,percent,50,Weighted Average APR | 4.46%,no,,,not_sampled
+NAROT_2025-A,wa_original_term,63,months,50,Approximate Weighted Average Original Payments to Maturity | 63 payments,no,Normalized. The prospectus reports 63 original payments and confirms monthly payment frequency.,yes,must_find
+NAROT_2025-A,wa_remaining_term,52,months,50,Approximate Weighted Average Remaining Payments to Maturity | 52 payments,no,Normalized. The prospectus reports 52 remaining payments and confirms monthly payment frequency.,yes,must_find
+NAROT_2025-A,avg_principal_balance,25682.93,USD,50,"Average Principal Balance | $25,682.93",no,,,not_sampled
+NAROT_2025-A,pct_new_vehicles,93.03,percent,50,93.03% (New),no,"Verified. The prospectus reports 93.03% new, 6.97% near-new and 0.00% used.",yes,must_find
+NAROT_2025-A,initial_oc_pct,2.50,percent,9,"The initial amount of overcollateralization will be at least $38,461,601.18, or approximately 2.50% of the adjusted pool balance",no,,yes,random_sample
+NAROT_2025-A,target_oc_pct,NOT_FOUND,percent,9,"The initial amount of overcollateralization will be at least $38,461,601.18, or approximately 2.50%",no,The page 9 excerpt supports the initial OC figure. No separate target OC percentage was identified.,yes,must_find
+NAROT_2025-A,reserve_initial,3846154.00,USD,34,"Reserve Account – Initial Balance | $3,846,154.00",no,,yes,random_sample
+NAROT_2025-A,reserve_required,0.25,percent,9,the “specified reserve account balance” will be at least 0.25% of the adjusted pool balance as of the cut-off date,no,,,not_sampled
+BMWOT_2025-A,initial_pool_balance,1897363700.14,USD,8,"aggregate principal balance: $1,897,363,700.14",no,,,not_sampled
+BMWOT_2025-A,num_receivables,48610,count,8,"number of receivables: 48,610",no,,,not_sampled
+BMWOT_2025-A,wa_fico,790,score,61,Weighted Average FICO Score | 790,no,,,not_sampled
+BMWOT_2025-A,wa_apr,5.41,percent,8,weighted average annual percentage rate: 5.41%,no,,yes,random_sample
+BMWOT_2025-A,wa_original_term,65.37,months,8,weighted average original term to maturity: 65.37 months,no,,yes,random_sample
+BMWOT_2025-A,wa_remaining_term,53.28,months,8,weighted average remaining term to maturity: 53.28 months,no,,,not_sampled
+BMWOT_2025-A,avg_principal_balance,39032.37,USD,8,"average principal balance: $39,032.37",no,,,not_sampled
+BMWOT_2025-A,pct_new_vehicles,82.24,percent,60,82.24% of the Receivables by aggregate principal balance as of the Cutoff Date represented financing of new vehicles,no,Verified. New vehicles are 82.24% by aggregate principal balance.,yes,must_find
+BMWOT_2025-A,initial_oc_pct,2.50,percent,18,"The initial amount of overcollateralization will be $44,871,795.08, which is approximately 2.50% of the adjusted pool balance",no,,yes,random_sample
+BMWOT_2025-A,target_oc_pct,2.50,percent,77,"“Target Overcollateralization Amount” will mean, for each Payment Date, 2.50% of the Adjusted Pool Balance with respect to the Closing Date.",no,,,not_sampled
+BMWOT_2025-A,reserve_initial,0.25,percent,91,the Reserve Account to be funded with an initial deposit in an amount equal to at least 0.25% of the Adjusted Pool Balance,no,,,not_sampled
+BMWOT_2025-A,reserve_required,4487179.49,USD,94,"equal to the lesser of (a) $4,487,179.49 and (b) the aggregate outstanding principal amount of the Notes",yes,"Formula-based. Lesser of the $4,487,179.49 initial deposit and outstanding note principal after applicable payments.",yes,must_find
+VALET_2025-1,initial_pool_balance,1427473624.20,USD,5,"an aggregate outstanding principal balance of $1,427,473,624.20",no,,yes,random_sample
+VALET_2025-1,num_receivables,47897,count,53,"Number of Receivables 47,897",no,,,not_sampled
+VALET_2025-1,wa_fico,772,score,53,Weighted Average | 772,no,Verified in the transaction's collateral composition table.,yes,must_find
+VALET_2025-1,wa_apr,5.43,percent,5,a weighted average contract rate of 5.43%,no,,,not_sampled
+VALET_2025-1,wa_original_term,66.59,months,53,Weighted Average | 66.59,no,Verified in the transaction's collateral composition table.,yes,must_find
+VALET_2025-1,wa_remaining_term,53.38,months,53,Weighted Average | 53.38,no,Verified in the transaction's collateral composition table.,yes,must_find
+VALET_2025-1,avg_principal_balance,29802.99,USD,53,"Average | $29,802.99",no,Verified in the transaction's collateral composition table.,yes,must_find
+VALET_2025-1,pct_new_vehicles,79.00,percent,53,Percentage By Principal Balance of New Vehicles 79.00%,no,,,not_sampled
+VALET_2025-1,initial_oc_pct,4.00,percent,7,"$52,083,967.12, or approximately 4.00% of the adjusted pool balance",no,"Verified. $52,083,967.12, approximately 4.00% of the adjusted pool balance at closing.",yes,must_find
+VALET_2025-1,target_oc_pct,NOT_FOUND,percent,7,"The initial amount of overcollateralization will be $52,083,967.12",no,The page 7 excerpt supports the initial OC figure. No separate target OC percentage was identified.,yes,must_find
+VALET_2025-1,reserve_initial,3255209.92,USD,7,"the depositor will deposit from the proceeds of the sale of the notes at least $3,255,209.92",no,Stated as at least 0.25% of the adjusted pool too,,not_sampled
+VALET_2025-1,reserve_required,3255209.92,USD,7,"The “specified reserve account balance” is, on any payment date, $3,255,209.92 (0.25% of the adjusted pool balance",no,,,not_sampled
+GMCAR_2025-1,initial_pool_balance,1644919577.13,USD,13,"an aggregate principal balance of $1,644,919,577.13",no,,yes,random_sample
+GMCAR_2025-1,num_receivables,50723,count,54,"Number of Automobile Loan Contracts 36,642 14,081 50,723",no,Total column,,not_sampled
+GMCAR_2025-1,wa_fico,781,score,54,Weighted Average Credit Bureau Score | 781,no,Verified. The prospectus footnote identifies the weighted-average credit bureau score as a FICO Auto Score.,yes,must_find
+GMCAR_2025-1,wa_apr,7.03,percent,13,a weighted average annual percentage rate of 7.03%,no,,,not_sampled
+GMCAR_2025-1,wa_original_term,69,months,13,a weighted average original term to maturity of approximately 69 months,no,,,not_sampled
+GMCAR_2025-1,wa_remaining_term,58,months,14,a weighted average remaining term to maturity of approximately 58 months,no,,,not_sampled
+GMCAR_2025-1,avg_principal_balance,32429.46,USD,54,"Average Principal Balance $35,744.94 $23,801.82 $32,429.46",no,Total column,,not_sampled
+GMCAR_2025-1,pct_new_vehicles,79.62,percent,54,Percent of Aggregate Principal Balance 79.62% 20.38% 100.00%,no,Confirmed that the first column is New. It accounts for 79.62% of aggregate principal balance.,yes,random_sample
+GMCAR_2025-1,initial_oc_pct,2.75,percent,14,"On the closing date, the initial amount of overcollateralization will be approximately 2.75% of the adjusted pool balance",no,,yes,random_sample
+GMCAR_2025-1,target_oc_pct,2.75,percent,91,target amount of overcollateralization on any distribution date will equal 2.75% of the Adjusted Pool Balance,no,Verified target OC.,yes,must_find
+GMCAR_2025-1,reserve_initial,0.25,percent,15,"an amount determined by the sponsor prior to the closing date, provided, that such amount is not less than 0.25% of the adjusted pool balance",yes,"A floor, not an exact amount",,not_sampled
+GMCAR_2025-1,reserve_required,0.25,percent,91,not less than 0.25% of the Adjusted Pool Balance as of the cutoff date,no,"Formula-based. 0.25% of the adjusted cut-off pool balance equals $3,983,502.75, subject to the outstanding note principal cap. The prior result reported the dollar equivalent.",yes,must_find
+CARMX_2025-2,initial_pool_balance,1410579421.74,USD,11,"Pool Balance | $1,410,579,421.74",no,Also p.6,,not_sampled
+CARMX_2025-2,num_receivables,79102,count,11,"Number of Receivables | 79,102",no,,,not_sampled
+CARMX_2025-2,wa_fico,758.4,score,11,Weighted average FICO® score | 758.4,no,,,not_sampled
+CARMX_2025-2,wa_apr,9.30,percent,11,Weighted average contract rate | 9.30%,no,,,not_sampled
+CARMX_2025-2,wa_original_term,66.45,months,11,Weighted average original term | 66.45 months,no,,yes,random_sample
+CARMX_2025-2,wa_remaining_term,58.78,months,11,Weighted average remaining term | 58.78 months,no,,,not_sampled
+CARMX_2025-2,avg_principal_balance,17832.41,USD,11,"Average principal balance | $17,832.41",no,,,not_sampled
+CARMX_2025-2,pct_new_vehicles,0.02,percent,11,New motor vehicles at origination | 0.02%,no,,,not_sampled
+CARMX_2025-2,initial_oc_pct,0.75,percent,9,The initial amount of overcollateralization will be an amount equal to approximately 0.75% of the pool balance as of the cutoff date,no,,,not_sampled
+CARMX_2025-2,target_oc_pct,0.75,percent,9,The overcollateralization target amount will be an amount equal to 0.75% of the pool balance as of the cutoff date.,no,,yes,random_sample
+CARMX_2025-2,reserve_initial,3526448.55,USD,9,"The reserve account will be initially funded with a deposit of at least $3,526,448.55",no,,,not_sampled
+CARMX_2025-2,reserve_required,3526448.55,USD,145,"“Required Reserve Account Amount” means, for any Distribution Date, an amount equal to at least $3,526,448.55",no,Verified minimum. The requirement falls to zero when the applicable pool balance reaches zero.,yes,must_find
+TAOT_2025-B,initial_pool_balance,1988794756.78,USD,62,"As of the Cutoff Date, the Receivables had an aggregate Principal Balance of $1,988,794,756.78.",no,,yes,random_sample
+TAOT_2025-B,num_receivables,69955,count,12,"Number of Receivables | 69,955",no,,,not_sampled
+TAOT_2025-B,wa_fico,769,score,13,Weighted Average FICO® score | 769,no,,yes,random_sample
+TAOT_2025-B,wa_apr,6.05,percent,63,Weighted Average APR | 6.05%,no,,,not_sampled
+TAOT_2025-B,wa_original_term,65.73,months,63,Weighted Average Original Number of Scheduled Payments | 65.73,no,,,not_sampled
+TAOT_2025-B,wa_remaining_term,54.16,months,13,Weighted Average Remaining Number of Scheduled Payments | 54.16,no,,,not_sampled
+TAOT_2025-B,avg_principal_balance,28429.63,USD,12,"Average Principal Balance | $28,429.63",no,,,not_sampled
+TAOT_2025-B,pct_new_vehicles,87.96,percent,63,New vehicles | 87.96%,no,,,not_sampled
+TAOT_2025-B,initial_oc_pct,0.00,percent,49,Initial Overcollateralization | $235.59,yes,"Rounded zero. Initial OC is $235.59, which rounds to 0.00% of the adjusted pool balance.",yes,must_find
+TAOT_2025-B,target_oc_pct,0.85,percent,108,The “Overcollateralization Target Amount” with respect to any Payment Date is equal to 0.85% of the Adjusted Pool Balance as of the Cutoff Date.,no,,,not_sampled
+TAOT_2025-B,reserve_initial,4750000.59,USD,111,"the Depositor will cause to be deposited at least $4,750,000.59 into the Reserve Account",no,Verified closing deposit. Approximately 0.25% of the adjusted pool balance.,yes,must_find
+TAOT_2025-B,reserve_required,4750000.59,USD,21,"The “specified reserve account balance” is, on any payment date, the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes",yes,"Formula-based. The closing deposit serves as the threshold, capped at remaining outstanding note principal.",yes,must_find
+HAROT_2025-2,initial_pool_balance,2483139372.23,USD,10,"The initial pool balance will be $2,483,139,372.23.",no,,,not_sampled
+HAROT_2025-2,num_receivables,105325,count,10,"Number of receivables 105,325",no,,,not_sampled
+HAROT_2025-2,wa_fico,768,score,11,Non-Zero weighted average FICO score 768,no,,,not_sampled
+HAROT_2025-2,wa_apr,4.89,percent,10,Weighted average annual percentage rate 4.89%,no,,yes,random_sample
+HAROT_2025-2,wa_original_term,62.06,months,10,Weighted average original term to maturity 62.06 months,no,,yes,random_sample
+HAROT_2025-2,wa_remaining_term,50.07,months,10,Weighted average remaining term to maturity 50.07 months,no,,,not_sampled
+HAROT_2025-2,avg_principal_balance,23575.97,USD,10,"Average principal balance $23,575.97",no,,,not_sampled
+HAROT_2025-2,pct_new_vehicles,86.05,percent,64,Percentage by Principal Balance of Receivables of New Automobiles 86.05%,no,,,not_sampled
+HAROT_2025-2,initial_oc_pct,NOT_FOUND,,,,no,Reviewed the Honda 2025-2 prospectus for overcollateralization. No initial OC percentage was identified.,,not_sampled
+HAROT_2025-2,target_oc_pct,NOT_FOUND,,,,no,Reviewed the Honda 2025-2 prospectus for overcollateralization. No target OC percentage was identified.,,not_sampled
+HAROT_2025-2,reserve_initial,6207848.43,USD,164,"“Specified Reserve Fund Balance” means, on the Closing Date, $6,207,848.43",no,Glossary; the closing deposit sentence is on p.99,,not_sampled
+HAROT_2025-2,reserve_required,0.25,percent,164,"with respect to any Payment Date, an amount approximately 0.25% of the Initial Pool Balance",no,"Verified. Ongoing specified reserve is approximately 0.25% of the initial pool balance. Closing deposit was $6,207,848.43.",yes,must_find
+HART_2025-B,initial_pool_balance,2188239332.38,USD,3,"Aggregate Principal Balance of $2,188,239,332.38",no,,,not_sampled
+HART_2025-B,num_receivables,79603,count,3,"Number of Receivables is 79,603",no,,yes,random_sample
+HART_2025-B,wa_fico,770,score,54,Weighted Average FICO® as of origination 770 773 765,no,Total column,,not_sampled
+HART_2025-B,wa_apr,5.95,percent,3,Weighted Average Annual Percentage Rate of 5.95%,no,,,not_sampled
+HART_2025-B,wa_original_term,67.49,months,3,Weighted Average Original Number of Scheduled Payments of 67.49 months,no,,,not_sampled
+HART_2025-B,wa_remaining_term,55.08,months,3,Weighted Average Remaining Number of Scheduled Payments of 55.08 months,no,,,not_sampled
+HART_2025-B,avg_principal_balance,27489.41,USD,54,"Average Principal Balance $27,489.41 $26,831.95 $27,288.01",no,Total column,,not_sampled
+HART_2025-B,pct_new_vehicles,97.54,percent,54,Percentage of New Vehicle Receivables (by Principal Balance of Receivables) | 97.54%,no,Verified new-vehicle share.,yes,must_find
+HART_2025-B,initial_oc_pct,2.50,percent,6,"$51,879,777.34, which is approximately 2.50% of the adjusted pool balance",no,"Verified. Approximately $51,879,777.34, or 2.50% of the adjusted cut-off pool balance.",yes,must_find
+HART_2025-B,target_oc_pct,3.00,percent,86,"“Target Overcollateralization Amount” means, with respect to any Payment Date, 3.00% of the Adjusted Pool Balance as of the Cut-off Date.",no,,yes,random_sample
+HART_2025-B,reserve_initial,5185274.44,USD,5,"a reserve account with an initial deposit of at least $5,185,274.44",no,,,not_sampled
+HART_2025-B,reserve_required,0.25,percent,6,expected to be at least 0.25% of the adjusted pool balance as of the cut-off date,no,"Verified formula. 0.25% of the adjusted cut-off pool balance, capped at outstanding note principal and reduced to zero upon exercise of the clean-up call.",yes,must_find
+CRVNA_2025-P1,initial_pool_balance,602782241.60,USD,4,"Initial Pool Balance $602,782,241.60",no,,,not_sampled
+CRVNA_2025-P1,num_receivables,24964,count,4,"Number of Receivables 24,964",no,,,not_sampled
+CRVNA_2025-P1,wa_fico,702,score,4,Non-Zero Weighted Average FICO® Score 702,no,"Labeled prime ('P') by the issuer, though the FICO and APR are closer to near-prime",,not_sampled
+CRVNA_2025-P1,wa_apr,14.06,percent,4,Weighted Average APR 14.06%,no,,yes,random_sample
+CRVNA_2025-P1,wa_original_term,73,months,4,Weighted Average Original Term 73 months,no,,,not_sampled
+CRVNA_2025-P1,wa_remaining_term,71,months,4,Weighted Average Remaining Term 71 months,no,,,not_sampled
+CRVNA_2025-P1,avg_principal_balance,24146.06,USD,4,"Average Principal Balance $24,146.06",no,,,not_sampled
+CRVNA_2025-P1,pct_new_vehicles,0.00,percent,3,"secured by used automobiles, light-duty trucks, SUVs and vans",no,Derived from the used-vehicle collateral described on p. 3. The 0.20% figure is target OC.,yes,must_find
+CRVNA_2025-P1,initial_oc_pct,0.00,percent,5,"$2,241.60, or approximately 0.00% of the Initial Pool Balance",no,"Rounded zero. Initial OC is $2,241.60, approximately 0.00% of the initial pool balance.",yes,must_find
+CRVNA_2025-P1,target_oc_pct,0.20,percent,5,the “Overcollateralization Target Amount” will be an amount (expressed as a dollar value) equal to 0.20% of the Pool Balance as of the Cutoff Date,no,,yes,random_sample
+CRVNA_2025-P1,reserve_initial,3013911.21,USD,6,"On the Closing Date, an amount equal to $3,013,911.21, which equals approximately 0.50% of",no,About 0.50% of the pool,,not_sampled
+CRVNA_2025-P1,reserve_required,3013911.21,USD,6,The “Specified Reserve Account Balance” will be an amount not less than the Reserve Account Initial Deposit.,no,Defined by reference to the initial deposit,,not_sampled
+COPAR_2025-1,initial_pool_balance,1456229893.76,USD,57,"Aggregate Outstanding Principal Balance | $1,456,229,893.76",no,"Adjusted pool balance ($1,431,844,216.07, p.41) is a different figure",,not_sampled
+COPAR_2025-1,num_receivables,72469,count,57,"Number of Receivables | 72,469",no,,yes,random_sample
+COPAR_2025-1,wa_fico,787,score,6,a weighted average FICO® score at origination of approximately 787,no,,,not_sampled
+COPAR_2025-1,wa_apr,7.27,percent,6,a weighted average contract rate of approximately 7.27%,no,,,not_sampled
+COPAR_2025-1,wa_original_term,68,months,6,a weighted average original term of approximately 68 months,no,,,not_sampled
+COPAR_2025-1,wa_remaining_term,56,months,6,a weighted average remaining term of approximately 56 months,no,,,not_sampled
+COPAR_2025-1,avg_principal_balance,20094.52,USD,57,"Average Outstanding Principal Balance | $20,094.52",no,,,not_sampled
+COPAR_2025-1,pct_new_vehicles,26.46,percent,57,Percentage of New Vehicles | 26.46%,no,,yes,random_sample
+COPAR_2025-1,initial_oc_pct,0.00,percent,9,The initial overcollateralization level on the closing date will be approximately 0.00% of the adjusted pool balance,no,,,not_sampled
+COPAR_2025-1,target_oc_pct,0.25,percent,157,"“Target Overcollateralization Amount” means, for any payment date, 0.25% of adjusted pool balance as of the cut-off date",no,,,not_sampled
+COPAR_2025-1,reserve_initial,3579610.54,USD,cover,"a reserve account with an initial deposit of not less than $3,579,610.54",no,Cover page; also p.9,,not_sampled
+COPAR_2025-1,reserve_required,0.25,percent,104,"not less than $3,579,610.54 (which is not less than 0.25% of the adjusted pool balance as of the cut-off date)",no,"Verified minimum. 0.25% of the adjusted cut-off pool balance ($3,579,610.54), dropping to zero once the notes are paid in full. See also p. 104.",yes,must_find
+SDART_2025-2,initial_pool_balance,2060622270.00,USD,7,"the receivables in the pool had an aggregate outstanding principal balance of $2,060,622,270.00",no,,yes,random_sample
+SDART_2025-2,num_receivables,85190,count,49,"Number of Receivables 17,555 67,635 85,190",no,Total column,,not_sampled
+SDART_2025-2,wa_fico,604,score,7,a weighted average FICO® score at origination of approximately 604,no,,,not_sampled
+SDART_2025-2,wa_apr,18.12,percent,7,a weighted average contract rate of approximately 18.12%,no,,,not_sampled
+SDART_2025-2,wa_original_term,72,months,7,a weighted average original term of approximately 72 months,no,,,not_sampled
+SDART_2025-2,wa_remaining_term,67,months,7,a weighted average remaining term of approximately 67 months,no,,,not_sampled
+SDART_2025-2,avg_principal_balance,24188.55,USD,49,"Average Outstanding Principal Balance $32,456.13 $22,042.66 $24,188.55",no,Total column,yes,random_sample
+SDART_2025-2,pct_new_vehicles,27.65,percent,49,Percentage of Aggregate Outstanding Principal Balance 27.65% 72.35% 100.00%,no,Confirmed that the first column is New. It accounts for 27.65% of aggregate principal balance.,,not_sampled
+SDART_2025-2,initial_oc_pct,3.75,percent,10,The initial amount of overcollateralization on the closing date will be approximately 3.75% of the pool balance as of the cut-off date,no,,yes,random_sample
+SDART_2025-2,target_oc_pct,5.25% of current pool + 2.00% of cut-off pool,formula,10,a targeted overcollateralization level on each payment date equal to the sum of (i) 5.25% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,yes,Formula,,not_sampled
+SDART_2025-2,reserve_initial,1.00,percent,cover,a reserve account funded with an initial amount of not less than 1.00% of the pool balance as of the cut-off date,no,Also p.10,yes,random_sample
+SDART_2025-2,reserve_required,1.00,percent,10,an amount not less than 1.00% of the pool balance as of the cut-off date,no,Verified minimum. At least 1.00% of the cut-off pool balance.,yes,must_find
+SDART_2025-3,initial_pool_balance,2150309391.20,USD,8,"the receivables in the pool had an aggregate outstanding principal balance of $2,150,309,391.20",no,,,not_sampled
+SDART_2025-3,num_receivables,86957,count,53,"Number of Receivables | 19,216 67,741 86,957",no,"Total column (columns: New, Used, Total)",yes,random_sample
+SDART_2025-3,wa_fico,602,score,8,a weighted average FICO® score at origination of approximately 602,no,,yes,random_sample
+SDART_2025-3,wa_apr,17.99,percent,8,a weighted average contract rate of approximately 17.99%,no,,,not_sampled
+SDART_2025-3,wa_original_term,72,months,8,a weighted average original term of approximately 72 months,no,,,not_sampled
+SDART_2025-3,wa_remaining_term,68,months,8,a weighted average remaining term of approximately 68 months,no,,yes,random_sample
+SDART_2025-3,avg_principal_balance,24728.42,USD,53,"Average Outstanding Principal Balance | $33,146.84 $22,340.38 $24,728.42",no,Total column,,not_sampled
+SDART_2025-3,pct_new_vehicles,29.62,percent,53,Percentage of Aggregate Outstanding Principal Balance | 29.62% 70.38% 100.00%,no,New column,,not_sampled
+SDART_2025-3,initial_oc_pct,4.40,percent,9,The initial amount of overcollateralization on the closing date will be approximately 4.40% of the pool balance as of the cut-off date,no,,,not_sampled
+SDART_2025-3,target_oc_pct,5.90% of current pool + 2.00% of cut-off pool,formula,10,a targeted overcollateralization level on each payment date equal to the sum of (i) 5.90% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,yes,Formula,,not_sampled
+SDART_2025-3,reserve_initial,1.00,percent,cover,a reserve account funded with an initial amount of not less than 1.00% of the pool balance as of the cut-off date,no,,,not_sampled
+SDART_2025-3,reserve_required,1.00,percent,10,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.00% of the pool balance as of the cut-off date",no,,,not_sampled
+SDART_2025-4,initial_pool_balance,1919169333.93,USD,8,"the receivables in the pool had an aggregate outstanding principal balance of $1,919,169,333.93",no,,,not_sampled
+SDART_2025-4,num_receivables,86258,count,54,"Number of Receivables | 18,923 67,335 86,258",no,"Total column (columns: New, Used, Total)",yes,random_sample
+SDART_2025-4,wa_fico,605,score,8,a weighted average FICO® score at origination of approximately 605,no,,,not_sampled
+SDART_2025-4,wa_apr,18.04,percent,8,a weighted average contract rate of approximately 18.04%,no,,yes,random_sample
+SDART_2025-4,wa_original_term,72,months,8,a weighted average original term of approximately 72 months,no,,,not_sampled
+SDART_2025-4,wa_remaining_term,66,months,8,a weighted average remaining term of approximately 66 months,no,,yes,random_sample
+SDART_2025-4,avg_principal_balance,22249.17,USD,54,"Average Outstanding Principal Balance | $27,113.31 $20,882.22 $22,249.17",no,Total column,yes,random_sample
+SDART_2025-4,pct_new_vehicles,26.73,percent,54,Percentage of Aggregate Outstanding Principal Balance | 26.73% 73.27% 100.00%,no,New column,yes,random_sample
+SDART_2025-4,initial_oc_pct,3.50,percent,10,The initial amount of overcollateralization on the closing date will be approximately 3.50% of the pool balance as of the cut-off date,no,,,not_sampled
+SDART_2025-4,target_oc_pct,5.00% of current pool + 2.00% of cut-off pool,formula,10,a targeted overcollateralization level on each payment date equal to the sum of (i) 5.00% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,yes,Formula,,not_sampled
+SDART_2025-4,reserve_initial,1.00,percent,cover,a reserve account funded with an initial amount of not less than 1.00% of the pool balance as of the cut-off date,no,,yes,random_sample
+SDART_2025-4,reserve_required,1.00,percent,10,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.00% of the pool balance as of the cut-off date",no,,,not_sampled
+DRIVE_2025-2,initial_pool_balance,1866518467.04,USD,7,"the receivables in the pool had an aggregate outstanding principal balance of $1,866,518,467.04",no,,yes,random_sample
+DRIVE_2025-2,num_receivables,71695,count,53,"Number of Receivables | 16,090 55,605 71,695",no,"Total column (columns: New, Used, Total)",,not_sampled
+DRIVE_2025-2,wa_fico,585,score,8,a weighted average FICO® score at origination of approximately 585,no,,yes,random_sample
+DRIVE_2025-2,wa_apr,19.76,percent,7,a weighted average contract rate of approximately 19.76%,no,,,not_sampled
+DRIVE_2025-2,wa_original_term,72,months,7,a weighted average original term of approximately 72 months,no,,,not_sampled
+DRIVE_2025-2,wa_remaining_term,67,months,8,a weighted average remaining term of approximately 67 months,no,,,not_sampled
+DRIVE_2025-2,avg_principal_balance,26034.15,USD,53,"Average Outstanding Principal Balance | $33,119.78 $23,983.84 $26,034.15",no,Total column,,not_sampled
+DRIVE_2025-2,pct_new_vehicles,28.55,percent,53,Percentage of Aggregate Outstanding Principal Balance | 28.55% 71.45% 100.00%,no,New column,,not_sampled
+DRIVE_2025-2,initial_oc_pct,14.50,percent,9,The initial amount of overcollateralization on the closing date will be approximately 14.50% of the pool balance as of the cut-off date,no,,,not_sampled
+DRIVE_2025-2,target_oc_pct,19.00% of current pool + 3.00% of cut-off pool,formula,9,a targeted overcollateralization level on each payment date equal to the sum of (i) 19.00% of the pool balance as of the last day of the related collection period and (ii) 3.00% of the pool balance as of the cut-off date,yes,Formula,,not_sampled
+DRIVE_2025-2,reserve_initial,1.00,percent,cover,a reserve account funded with an initial amount of not less than 1.00% of the pool balance as of the cut-off date,no,,,not_sampled
+DRIVE_2025-2,reserve_required,1.00,percent,9,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.00% of the pool balance as of the cut-off date",no,,,not_sampled
+EART_2025-2,initial_pool_balance,1050316784.72,USD,13,"an aggregate Principal Balance of $1,050,316,784.72",no,,,not_sampled
+EART_2025-2,num_receivables,51440,count,59,"Number of Automobile Loan Contracts | 3,499 | 47,941 | 51,440",no,Total column,yes,random_sample
+EART_2025-2,wa_fico,566,score,59,Weighted Average FICO® Score | 566,no,,,not_sampled
+EART_2025-2,wa_apr,22.01,percent,13,a weighted average annual percentage rate of approximately 22.01%,no,,yes,random_sample
+EART_2025-2,wa_original_term,73,months,13,a weighted average original term to maturity of approximately 73 months,no,,,not_sampled
+EART_2025-2,wa_remaining_term,70,months,13,a weighted average remaining term to maturity of approximately 70 months,no,,yes,random_sample
+EART_2025-2,avg_principal_balance,20418.29,USD,59,"Average Principal Balance | $29,510.79 | $19,754.67 | $20,418.29",no,Total column,,not_sampled
+EART_2025-2,pct_new_vehicles,9.83,percent,59,Percent of Aggregate Principal Balance | 9.83%,no,Confirmed that the first column is New. It accounts for 9.83% of aggregate principal balance.,,not_sampled
+EART_2025-2,initial_oc_pct,3.15,percent,13,"On the closing date, the initial amount of overcollateralization will be approximately 3.15% of the Pool Balance as of the cutoff date",no,,,not_sampled
+EART_2025-2,target_oc_pct,greater of 13.45% of current pool and 1.50% of cutoff pool,formula,13,The Target Overcollateralization Amount will equal the greater of (i) 13.45% of the Pool Balance as of the end of the related collection period and (ii) 1.50% of the Pool Balance as of the cutoff date,yes,Formula,,not_sampled
+EART_2025-2,reserve_initial,1.00,percent,14,"At least $10,503,167 will be deposited into the reserve account on the closing date, which is approximately 1.00% of the Pool Balance as of the cutoff date",no,"$10,503,167 also counts",,not_sampled
+EART_2025-2,reserve_required,1.00,percent,14,maintain the amount on deposit at 1.00% or more of the Pool Balance as of the cutoff date,no,"Verified formula. At least 1.00% of the cut-off pool balance, capped at outstanding note principal after applicable distributions.",yes,must_find
+EART_2025-3,initial_pool_balance,1097995906.96,USD,13,"an aggregate Principal Balance of $1,097,995,906.96",no,,,not_sampled
+EART_2025-3,num_receivables,49284,count,60,"Number of Automobile Loan Contracts | 3,251 | 46,033 | 49,284",no,Total column,yes,random_sample
+EART_2025-3,wa_fico,564,score,61,Weighted Average FICO® Score | 564,no,,,not_sampled
+EART_2025-3,wa_apr,21.91,percent,13,a weighted average annual percentage rate of approximately 21.91%,no,,yes,random_sample
+EART_2025-3,wa_original_term,73,months,13,a weighted average original term to maturity of approximately 73 months,no,,,not_sampled
+EART_2025-3,wa_remaining_term,72,months,13,a weighted average remaining term to maturity of approximately 72 months,no,,,not_sampled
+EART_2025-3,avg_principal_balance,22278.95,USD,60,"Average Principal Balance | $32,530.15 | $21,554.98 | $22,278.95",no,Total column,,not_sampled
+EART_2025-3,pct_new_vehicles,9.63,percent,60,Percent of Aggregate Principal Balance | 9.63%,no,Confirmed that the first column is New. It accounts for 9.63% of aggregate principal balance.,,not_sampled
+EART_2025-3,initial_oc_pct,4.50,percent,13,"On the closing date, the initial amount of overcollateralization will be approximately 4.50% of the Pool Balance as of the cutoff date",no,,yes,random_sample
+EART_2025-3,target_oc_pct,greater of 11.80% of current pool and 1.50% of cutoff pool,formula,14,The Target Overcollateralization Amount will equal the greater of (i) 11.80% of the Pool Balance as of the end of the related collection period and (ii) 1.50% of the Pool Balance as of the cutoff date,yes,Formula,,not_sampled
+EART_2025-3,reserve_initial,1.00,percent,14,"At least $10,979,959 will be deposited into the reserve account on the closing date, which is approximately 1.00% of the Pool Balance as of the cutoff date",no,"$10,979,959 also counts",,not_sampled
+EART_2025-3,reserve_required,1.00,percent,14,maintain the amount on deposit at 1.00% or more of the Pool Balance as of the cutoff date,no,"Verified formula. At least 1.00% of the cut-off pool balance, capped at outstanding note principal after applicable distributions.",yes,must_find
+EART_2025-4,initial_pool_balance,1298227653.46,USD,13,"an aggregate Principal Balance of $1,298,227,653.46",no,,,not_sampled
+EART_2025-4,num_receivables,58192,count,60,"Number of Automobile Loan Contracts | 4,247 | 53,945 | 58,192",no,Total column,,not_sampled
+EART_2025-4,wa_fico,566,score,61,Weighted Average FICO® Score | 566,no,,,not_sampled
+EART_2025-4,wa_apr,21.55,percent,13,a weighted average annual percentage rate of approximately 21.55%,no,,,not_sampled
+EART_2025-4,wa_original_term,74,months,13,a weighted average original term to maturity of approximately 74 months,no,,yes,random_sample
+EART_2025-4,wa_remaining_term,72,months,13,a weighted average remaining term to maturity of approximately 72 months,no,,yes,random_sample
+EART_2025-4,avg_principal_balance,22309.38,USD,60,"Average Principal Balance | $33,476.24 | $21,430.24 | $22,309.38",no,Total column,,not_sampled
+EART_2025-4,pct_new_vehicles,10.95,percent,60,Percent of Aggregate Principal Balance | 10.95%,no,Confirmed that the first column is New. It accounts for 10.95% of aggregate principal balance.,,not_sampled
+EART_2025-4,initial_oc_pct,4.20,percent,13,"On the closing date, the initial amount of overcollateralization will be approximately 4.20% of the Pool Balance as of the cutoff date",no,,yes,random_sample
+EART_2025-4,target_oc_pct,greater of 11.20% of current pool and 1.50% of cutoff pool,formula,14,The Target Overcollateralization Amount will equal the greater of (i) 11.20% of the Pool Balance as of the end of the related collection period and (ii) 1.50% of the Pool Balance as of the cutoff date,yes,Formula,,not_sampled
+EART_2025-4,reserve_initial,1.00,percent,14,"At least $12,982,276 will be deposited into the reserve account on the closing date, which is approximately 1.00% of the Pool Balance as of the cutoff date",no,"$12,982,276 also counts",,not_sampled
+EART_2025-4,reserve_required,1.00,percent,14,maintain the amount on deposit at 1.00% or more of the Pool Balance as of the cutoff date,no,"Verified formula. At least 1.00% of the cut-off pool balance, capped at outstanding note principal after applicable distributions.",yes,must_find
+BLAST_2025-2,initial_pool_balance,850000059.00,USD,7,"the receivables in the pool had an aggregate outstanding principal balance of $850,000,059.00",no,,,not_sampled
+BLAST_2025-2,num_receivables,40030,count,54,"Number of Receivables 40,030",no,,,not_sampled
+BLAST_2025-2,wa_fico,554,score,54,Non-Zero Weighted Average FICO® Score 554,no,,yes,random_sample
+BLAST_2025-2,wa_apr,22.14,percent,7,a weighted average contract rate of approximately 22.14%,no,,,not_sampled
+BLAST_2025-2,wa_original_term,71,months,7,a weighted average original term of approximately 71 months,no,,,not_sampled
+BLAST_2025-2,wa_remaining_term,68,months,7,a weighted average remaining term of approximately 68 months,no,,,not_sampled
+BLAST_2025-2,avg_principal_balance,21234.08,USD,54,"Average Outstanding Principal Balance $21,234.08",no,,,not_sampled
+BLAST_2025-2,pct_new_vehicles,0.21,percent,54,Percentage of Aggregate Outstanding Principal Balance of New Vehicles 0.21%,no,,,not_sampled
+BLAST_2025-2,initial_oc_pct,15.10,percent,10,The initial amount of overcollateralization on the closing date will be approximately 15.10% of the pool balance as of the cut-off date and is expected to build to a targeted amount of overcollateralization on each payment date equal to the greater of (a) 20.90% of the pool balance as of the last day of the related collection period and (b) 3.25% of the pool balance as of the cut-off date (the “targeted overcollateralization amount”).,no,Reviewed,yes,must_find
+BLAST_2025-2,target_oc_pct,greater of 20.90% of current pool and 3.25% of cut-off pool,formula,101,a Targeted Overcollateralization Amount equal to the greater of (a) 20.90% of the Pool Balance as of the last day of the related Collection Period and (b) 3.25% of the Pool Balance as of the cut-off date,yes,Formula,,not_sampled
+BLAST_2025-2,reserve_initial,1.50,percent,cover,a reserve account funded with an initial amount of not less than 1.50% of the pool balance as of the cut-off date,no,,,not_sampled
+BLAST_2025-2,reserve_required,1.50,percent,10,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.50% of the pool balance as of the cut-off date",no,,,not_sampled
+BLAST_2025-3,initial_pool_balance,550000413.00,USD,8,"the receivables in the pool had an aggregate outstanding principal balance of $550,000,413.00",no,,,not_sampled
+BLAST_2025-3,num_receivables,26229,count,54,"Number of Receivables 26,229",no,,,not_sampled
+BLAST_2025-3,wa_fico,552,score,54,Weighted Average Credit Bureau Score 552,yes,"Labeled 'Credit Bureau Score', not FICO; decide before model runs",,not_sampled
+BLAST_2025-3,wa_apr,22.04,percent,8,a weighted average contract rate of approximately 22.04%,no,,,not_sampled
+BLAST_2025-3,wa_original_term,71,months,8,a weighted average original term of approximately 71 months,no,,,not_sampled
+BLAST_2025-3,wa_remaining_term,68,months,8,a weighted average remaining term of approximately 68 months,no,,,not_sampled
+BLAST_2025-3,avg_principal_balance,20969.17,USD,54,"Average Outstanding Principal Balance $20,969.17",no,,yes,random_sample
+BLAST_2025-3,pct_new_vehicles,0.25,percent,54,Percentage of Aggregate Outstanding Principal Balance of New Vehicles 0.25%,no,,yes,random_sample
+BLAST_2025-3,initial_oc_pct,15.00,percent,10,The initial amount of overcollateralization on the closing date will be approximately 15.00% of the pool balance as of the cut-off date and is expected to build to a targeted amount of overcollateralization on each payment date equal to the greater of (a) 20.75% of the pool balance as of the last day of the related collection period and (b) 3.00% of the pool balance as of the cut-off date (the “targeted overcollateralization amount”),no,initial amount of the oc on closing date,yes,must_find
+BLAST_2025-3,target_oc_pct,greater of 20.75% of current pool and 3.00% of cut-off pool,formula,103,a Targeted Overcollateralization Amount equal to the greater of (a) 20.75% of the Pool Balance as of the last day of the related Collection Period and (b) 3.00% of the Pool Balance as of the cut-off date,yes,Formula,,not_sampled
+BLAST_2025-3,reserve_initial,1.50,percent,cover,a reserve account funded with an initial amount of not less than 1.50% of the pool balance as of the cut-off date,no,,,not_sampled
+BLAST_2025-3,reserve_required,1.50,percent,10,"The “specified reserve account balance” will be, on any payment date, an amount not less than 1.50% of the pool balance as of the cut-off date",no,,,not_sampled
+ESART_2025-1,initial_pool_balance,336789248.02,USD,13,"an aggregate Principal Balance of $336,789,248.02",no,,,not_sampled
+ESART_2025-1,num_receivables,13810,count,61,"Number of Automobile Loan Contracts | 963 | 12,847 | 13,810",no,"Verified. Total includes 963 new-vehicle and 12,847 used-vehicle contracts.",yes,must_find
+ESART_2025-1,wa_fico,645,score,62,Weighted Average FICO® Score | 645,no,,,not_sampled
+ESART_2025-1,wa_apr,17.96,percent,13,a weighted average annual percentage rate of approximately 17.96%,no,,,not_sampled
+ESART_2025-1,wa_original_term,75,months,13,a weighted average original term to maturity of approximately 75 months,no,,yes,random_sample
+ESART_2025-1,wa_remaining_term,74,months,13,a weighted average remaining term to maturity of approximately 74 months,no,,,not_sampled
+ESART_2025-1,avg_principal_balance,24387.35,USD,61,"Average Principal Balance | $35,488.60 | $23,555.21 | $24,387.35",no,Total column,,not_sampled
+ESART_2025-1,pct_new_vehicles,10.15,percent,61,Percent of Aggregate Principal Balance | 10.15%,no,Confirmed that the first column is New. It accounts for 10.15% of aggregate principal balance.,,not_sampled
+ESART_2025-1,initial_oc_pct,2.75,percent,13,"On the closing date, the initial amount of overcollateralization will be approximately 2.75% of the Pool Balance as of the cutoff date",no,,yes,random_sample
+ESART_2025-1,target_oc_pct,greater of 6.80% of current pool and 1.50% of cutoff pool,formula,14,The Target Overcollateralization Amount will equal the greater of (i) 6.80% of the Pool Balance as of the end of the related collection period and (ii) 1.50% of the Pool Balance as of the cutoff date,yes,Formula,yes,random_sample
+ESART_2025-1,reserve_initial,1.00,percent,14,"At least $3,367,892 will be deposited into the reserve account on the closing date, which is approximately 1.00% of the Pool Balance as of the cutoff date",no,"$3,367,892 also counts",yes,random_sample
+ESART_2025-1,reserve_required,1.00,percent,14,at 1.00% or more of the Pool Balance as of the cutoff date,no,"Verified formula. At least 1.00% of the cut-off pool balance, capped at outstanding note principal after applicable distributions.",yes,must_find
