@@ -63,10 +63,13 @@ Each extraction is compared with a human-verified answer key (value, page, verba
 | **Hallucination** | A value that does not appear in the filing at all |
 | Missed | `NOT_FOUND` when the value exists |
 | Correct NOT_FOUND | `NOT_FOUND` when the value really is absent |
+| Formula, not value | The filing's rule written in words ("the lesser of ...") where the key is a number: an error, but not a hallucination |
 
 **Accuracy** is computed only over fields that exist in the filing, so a correct `NOT_FOUND` is never penalized.
 
 **Reserve fields** are defined "as stated: a percentage or a dollar amount", so a reserve value is also correct when it is the same deposit in the other unit (converted through the deal's initial pool balance, within 2%). This rule was set on 2026-12-07 from development results, before any holdout run.
+
+**Formula answers** get their own outcome, `formula_not_value`, because the model quoted the filing's real rule instead of inventing a number. This relabeling was decided on 2026-12-07 after the holdout run; it does not change accuracy, only which error type those rows count as.
 
 ## Research rules
 

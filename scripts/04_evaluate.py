@@ -10,10 +10,13 @@ Each (deal, field, version) gets exactly one outcome:
                      field the filing doesn't state
   missed             NOT_FOUND although the filing states the value
   correct_not_found  NOT_FOUND and the filing really doesn't state it
+  formula_not_value  the model wrote the filing's rule in words ("the lesser of ...") where the
+                     key is a number; an error, but not a hallucination (see is_formula_answer)
 
 Metrics (by version, and by version x field / credit tier):
   accuracy           correct / fields that exist in the filing   (a correct NOT_FOUND is never penalized)
   hallucination_rate hallucinations / all fields
+  formula_rate       formula_not_value / fields that exist in the filing
   miss_rate          missed / fields that exist in the filing
 
 Headline numbers use HOLDOUT deals only; development deals were used to tune prompts.
@@ -96,6 +99,29 @@ def in_filing(pred: str, deal_id: str) -> bool:
     return bool(p) and any(same(p[0], y) for y in set(filing_nums))
 
 
+# Words that show an answer is a rule written out, not a number
+FORMULA_WORDS = ("lesser", "greater", "not less than", "equal to", "amount deposited")
+
+
+def is_formula_answer(row: pd.Series) -> bool:
+    """True if the model wrote the filing's rule in words instead of the number the key records.
+
+    Why a separate outcome: for some reserve fields the model answered with the filing's real
+    definition (for example "the lesser of (a) the amount deposited into the reserve account on
+    the closing date and (b) ..."), quoted from the prospectus. Nothing was invented, so calling
+    it a hallucination would overstate that error; but it is not the value either, so it still
+    counts against accuracy. Decided on 2026-12-07 after the holdout run, as a relabeling only:
+    accuracy does not change, only which error type these rows are counted under.
+    """
+    if row["unit_key"] == "formula":
+        return False
+    pred = str(row["value_pred"])
+    if str(row["unit_pred"]).strip().lower() == "formula":
+        return True
+    no_filing_number = not in_filing(pred, row["deal_id"])
+    return no_filing_number and any(w in pred.lower() for w in FORMULA_WORDS)
+
+
 def classify(row: pd.Series) -> str:
     pred_nf = str(row["value_pred"]).strip().upper() in ("NOT_FOUND", "", "NAN")
     key_nf = row["value_key"] == "NOT_FOUND"
@@ -108,6 +134,8 @@ def classify(row: pd.Series) -> str:
                          "pool": row.get("pool_key", "")})
     if matches(row["value_pred"], key_row):
         return "correct"
+    if is_formula_answer(row):
+        return "formula_not_value"
     return "wrong_value" if in_filing(row["value_pred"], row["deal_id"]) else "hallucination"
 
 
@@ -121,9 +149,11 @@ def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
         "hallucination": g.apply(lambda x: (x.outcome == "hallucination").sum()),
         "missed": g.apply(lambda x: (x.outcome == "missed").sum()),
         "correct_not_found": g.apply(lambda x: (x.outcome == "correct_not_found").sum()),
+        "formula_not_value": g.apply(lambda x: (x.outcome == "formula_not_value").sum()),
     })
     out["accuracy"] = (out.correct / out.exist_in_filing).round(4)
     out["hallucination_rate"] = (out.hallucination / out.fields).round(4)
+    out["formula_rate"] = (out.formula_not_value / out.exist_in_filing).round(4)
     out["miss_rate"] = (out.missed / out.exist_in_filing).round(4)
     return out.reset_index()
 
@@ -150,7 +180,7 @@ def main() -> None:
     metrics.to_csv(OUT_DIR / "metrics.csv", index=False)
 
     head = metrics[(metrics.level == "version")]
-    print(head[["split", "version", "fields", "accuracy", "hallucination_rate", "miss_rate"]].to_string(index=False))
+    print(head[["split", "version", "fields", "accuracy", "hallucination_rate", "formula_rate", "miss_rate"]].to_string(index=False))
 
 
 if __name__ == "__main__":
