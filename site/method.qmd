@@ -40,7 +40,7 @@ of the rest was audited (0 errors in 52 rows). The key was frozen before any mod
 
 ## Limitations
 
-- 29 deals, all 2025 auto ABS prospectuses: results may not carry over to other asset classes or longer, less standardized documents.
+- 30 deals, all 2025 auto ABS prospectuses: results may not carry over to other asset classes or longer, less standardized documents.
 - One model (gemini-3.5-flash). A smaller-context or older model could benefit more from retrieval.
 - 154 answer-key rows on the added deals were covered by the random audit rather than checked one by one.
 

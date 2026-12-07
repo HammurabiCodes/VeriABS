@@ -2,8 +2,8 @@
 title: "Error analysis"
 ---
 
-Every holdout answer that was not correct, grouped by type. Of 936 holdout answers,
-31 were errors.
+Every holdout answer that was not correct, grouped by type. Of 972 holdout answers,
+32 were errors.
 
 ## What went wrong, in plain words
 
@@ -18,8 +18,8 @@ Every holdout answer that was not correct, grouped by type. Of 936 holdout answe
 ## Did verification catch anything?
 
 The code check (is the quote really in the filing, and is the number in the quote?) passed
-302 of
-303 answers with a value.
+314 of
+315 answers with a value.
 Because the model never invented a number, there was nothing for verification to catch, and its only measurable effect
 was withholding correct answers. This is the main evidence against H2.
 
@@ -63,8 +63,9 @@ was withholding correct answers. This is the main evidence against H2.
 | DRIVE_2025-2 | Initial reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
 | EART_2025-2 | Share of new vehicles | V3 | 9.83 | 9.83 percent | UNSUPPORTED |
 | EART_2025-3 | Required reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
-### Wrong value (1)
+### Wrong value (2)
 
 | Deal | Field | Version | Model answer | Answer key | V3 check |
 |---|---|---|---|---|---|
 | GMCAR_2025-1 | Initial reserve account | V1 | 3983502.75 | 0.25 percent |  |
+| ESART_2025-1 | Weighted average FICO score | V1 | 669 | 645 score |  |

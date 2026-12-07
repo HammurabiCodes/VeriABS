@@ -8,20 +8,20 @@ VeriABS asks Google Gemini to pull 12 numbers (pool balance, FICO, APR, reserve 
 from SEC prospectuses in three ways, and scores every answer against an answer key checked by hand.
 
 <div class="kpis">
-<div class="kpi"><div class="v">26</div><div class="l">holdout deals scored (3 more used for tuning)</div></div>
-<div class="kpi"><div class="v">936</div><div class="l">holdout answers scored</div></div>
-<div class="kpi"><div class="v">97.7%</div><div class="l">accuracy, full document (V1)</div></div>
+<div class="kpi"><div class="v">27</div><div class="l">holdout deals scored (3 more used for tuning)</div></div>
+<div class="kpi"><div class="v">972</div><div class="l">holdout answers scored</div></div>
+<div class="kpi"><div class="v">97.5%</div><div class="l">accuracy, full document (V1)</div></div>
 <div class="kpi"><div class="v">0</div><div class="l">invented numbers, all versions</div></div>
 </div>
 
 ## Findings
 
-1. **H1, retrieval improves accuracy: not supported.** Reading the whole prospectus (V1, 97.7%)
-   was as accurate as reading only the retrieved sections (V2, 97.1%).
+1. **H1, retrieval improves accuracy: not supported.** Reading the whole prospectus (V1, 97.5%)
+   was as accurate as reading only the retrieved sections (V2, 97.2%).
    Retrieval's real benefit is cost: it sent about 5x fewer input tokens.
 2. **H2, verification reduces hallucination: not supported.** No version invented a number, so there was nothing to catch.
    The V3 checker withheld 6 answers as unsupported and 6 of them were in fact correct,
-   which lowered V3's accuracy to 95.1%.
+   which lowered V3's accuracy to 95.3%.
 3. **The hard fields are the structural ones.** Seven of the eight pool statistics (balance, count, FICO, APR, terms,
    average balance) were 100% correct in every version. The errors sit in reserve accounts, overcollateralization and
    the share of new vehicles, where filings state rules, formulas or several competing numbers.
@@ -33,14 +33,14 @@ reading the full document is already reliable. The extra pipeline is worth it fo
 <svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Holdout accuracy by version">
 <text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Holdout accuracy by version</text>
 <text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
-<rect x="210" y="30" width="273.6" height="18" rx="3" fill="#4C6A92"/>
-<text x="489.6" y="43" font-size="12" fill="currentColor">97.7%</text>
+<rect x="210" y="30" width="273.0" height="18" rx="3" fill="#4C6A92"/>
+<text x="489.0" y="43" font-size="12" fill="currentColor">97.5%</text>
 <text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
-<rect x="210" y="64" width="271.8" height="18" rx="3" fill="#5B9A8B"/>
-<text x="487.8" y="77" font-size="12" fill="currentColor">97.1%</text>
+<rect x="210" y="64" width="272.1" height="18" rx="3" fill="#5B9A8B"/>
+<text x="488.1" y="77" font-size="12" fill="currentColor">97.2%</text>
 <text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
-<rect x="210" y="98" width="266.4" height="18" rx="3" fill="#C98B3C"/>
-<text x="482.4" y="111" font-size="12" fill="currentColor">95.1%</text>
+<rect x="210" y="98" width="266.9" height="18" rx="3" fill="#C98B3C"/>
+<text x="482.9" y="111" font-size="12" fill="currentColor">95.3%</text>
 </svg>
 
-*26 holdout deals, 12 fields each, model gemini-3.5-flash at temperature 0. Prompts were tuned on 3 development deals and frozen before the holdout run.*
+*27 holdout deals, 12 fields each, model gemini-3.5-flash at temperature 0. Prompts were tuned on 3 development deals and frozen before the holdout run.*

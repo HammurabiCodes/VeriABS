@@ -165,3 +165,8 @@ time_utc,deal_id,version,call,model,temperature,prompt_version,prompt_chars,inpu
 2026-12-07T23:48:01+00:00,ESART_2025-1,V1,full document,gemini-3.5-flash,0,v1,665912,176882,518,True
 2026-12-07T23:48:01+00:00,ESART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,62450,27035,177,True
 2026-12-07T23:48:01+00:00,ESART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,62686,27086,382,True
+2026-12-07T23:57:53+00:00,ESART_2025-1,V1,full document,gemini-3.5-flash,0,v1,665912,176882,518,True
+2026-12-07T23:57:53+00:00,ESART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,62450,27035,177,True
+2026-12-07T23:57:53+00:00,ESART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,62686,27086,382,True
+2026-12-07T23:58:43+00:00,ESART_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81615,16720,207,False
+2026-12-07T23:58:58+00:00,ESART_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,81851,16771,439,False

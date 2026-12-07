@@ -2,27 +2,27 @@
 title: "Results"
 ---
 
-All numbers on this page are from the **26 holdout deals**, which were not used while building the prompts.
+All numbers on this page are from the **27 holdout deals**, which were not used while building the prompts.
 
 ## By version
 
 | Version | Accuracy | Hallucination | Formula, not value | Missed | Input tokens |
 |---|---|---|---|---|---|
-| V1 Full document | 97.7% | 0.0% | 1.0% | 1.0% | 5,468,933 |
-| V2 Retrieval | 97.1% | 0.0% | 1.3% | 1.6% | 1,005,265 |
-| V3 Retrieval + verification | 95.1% | 0.0% | 1.3% | 3.6% | 1,007,917 |
+| V1 Full document | 97.5% | 0.0% | 0.9% | 0.9% | 5,645,815 |
+| V2 Retrieval | 97.2% | 0.0% | 1.2% | 1.6% | 1,049,020 |
+| V3 Retrieval + verification | 95.3% | 0.0% | 1.2% | 3.4% | 1,051,774 |
 
 <svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Input tokens sent to the model (holdout)">
 <text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Input tokens sent to the model (holdout)</text>
 <text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
 <rect x="210" y="30" width="280.0" height="18" rx="3" fill="#4C6A92"/>
-<text x="496.0" y="43" font-size="12" fill="currentColor">5.47M</text>
+<text x="496.0" y="43" font-size="12" fill="currentColor">5.65M</text>
 <text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
-<rect x="210" y="64" width="51.5" height="18" rx="3" fill="#5B9A8B"/>
-<text x="267.5" y="77" font-size="12" fill="currentColor">1.01M</text>
+<rect x="210" y="64" width="52.0" height="18" rx="3" fill="#5B9A8B"/>
+<text x="268.0" y="77" font-size="12" fill="currentColor">1.05M</text>
 <text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
-<rect x="210" y="98" width="51.6" height="18" rx="3" fill="#C98B3C"/>
-<text x="267.6" y="111" font-size="12" fill="currentColor">1.01M</text>
+<rect x="210" y="98" width="52.2" height="18" rx="3" fill="#C98B3C"/>
+<text x="268.2" y="111" font-size="12" fill="currentColor">1.05M</text>
 </svg>
 
 **Accuracy** = correct / fields the filing actually states. **Hallucination** = a number that does not appear anywhere in the filing.
@@ -32,9 +32,9 @@ All numbers on this page are from the **26 holdout deals**, which were not used 
 
 | Version | Correct | Correct NOT_FOUND | Missed | Wrong value | Formula, not value | Hallucination |
 |---|---|---|---|---|---|---|
-| V1 Full document | 301 | 4 | 3 | 1 | 3 | 0 |
-| V2 Retrieval | 299 | 4 | 5 | 0 | 4 | 0 |
-| V3 Retrieval + verification | 293 | 4 | 11 | 0 | 4 | 0 |
+| V1 Full document | 312 | 4 | 3 | 2 | 3 | 0 |
+| V2 Retrieval | 311 | 4 | 5 | 0 | 4 | 0 |
+| V3 Retrieval + verification | 305 | 4 | 11 | 0 | 4 | 0 |
 
 ## By field
 
@@ -42,25 +42,28 @@ All numbers on this page are from the **26 holdout deals**, which were not used 
 |---|---|---|---|---|
 | Initial pool balance | collateral | 100% | 100% | 100% |
 | Number of receivables | collateral | 100% | 100% | 100% |
-| Weighted average FICO score | collateral | 100% | 100% | 100% |
+| Weighted average FICO score | collateral | 96% | 100% | 100% |
 | Weighted average APR | collateral | 100% | 100% | 100% |
 | Weighted average original term | collateral | 100% | 100% | 100% |
 | Weighted average remaining term | collateral | 100% | 100% | 100% |
 | Average principal balance | collateral | 100% | 100% | 100% |
-| Share of new vehicles | collateral | 96% | 96% | 88% |
+| Share of new vehicles | collateral | 96% | 96% | 89% |
 | Initial overcollateralization | structure | 92% | 88% | 88% |
 | Target overcollateralization | structure | 100% | 100% | 100% |
-| Initial reserve account | structure | 96% | 100% | 88% |
-| Required reserve account | structure | 88% | 81% | 77% |
+| Initial reserve account | structure | 96% | 100% | 89% |
+| Required reserve account | structure | 89% | 81% | 78% |
 
 ## By credit tier
 
 | Tier | Version | Deals | Accuracy | Missed |
 |---|---|---|---|---|
+| near-prime | V1 Full document | 1 | 91.7% | 0.0% |
 | prime | V1 Full document | 14 | 95.7% | 1.8% |
 | subprime | V1 Full document | 12 | 100.0% | 0.0% |
+| near-prime | V2 Retrieval | 1 | 100.0% | 0.0% |
 | prime | V2 Retrieval | 14 | 94.5% | 3.0% |
 | subprime | V2 Retrieval | 12 | 100.0% | 0.0% |
+| near-prime | V3 Retrieval + verification | 1 | 100.0% | 0.0% |
 | prime | V3 Retrieval + verification | 14 | 94.5% | 3.0% |
 | subprime | V3 Retrieval + verification | 12 | 95.8% | 4.2% |
 
