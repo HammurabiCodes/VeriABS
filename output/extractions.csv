@@ -1,0 +1,109 @@
+deal_id,field_id,version,value,unit,source_quote,code_check,model_check,verification_status,truncated,retrieved_pages,raw_value,needs_review
+CARMX_2025-1,initial_pool_balance,V1,1515152457.31,USD,,,,,False,,,
+CARMX_2025-1,num_receivables,V1,82495,count,,,,,False,,,
+CARMX_2025-1,wa_fico,V1,759.1,score,,,,,False,,,
+CARMX_2025-1,wa_apr,V1,9.40,percent,,,,,False,,,
+CARMX_2025-1,wa_original_term,V1,66.25,months,,,,,False,,,
+CARMX_2025-1,wa_remaining_term,V1,59.15,months,,,,,False,,,
+CARMX_2025-1,avg_principal_balance,V1,18366.60,USD,,,,,False,,,
+CARMX_2025-1,pct_new_vehicles,V1,0.02,percent,,,,,False,,,
+CARMX_2025-1,initial_oc_pct,V1,1.00,percent,,,,,False,,,
+CARMX_2025-1,target_oc_pct,V1,1.00,percent,,,,,False,,,
+CARMX_2025-1,reserve_initial,V1,3787881.14,USD,,,,,False,,,
+CARMX_2025-1,reserve_required,V1,3787881.14,USD,,,,,False,,,
+CARMX_2025-1,initial_pool_balance,V2,1515152457.31,USD,,,,,,5;49;54;63;,,
+CARMX_2025-1,num_receivables,V2,82495,count,,,,,,5;49;54;63;,,
+CARMX_2025-1,wa_fico,V2,759.1,score,,,,,,5;49;54;63;,,
+CARMX_2025-1,wa_apr,V2,9.40,percent,,,,,,5;49;54;63;,,
+CARMX_2025-1,wa_original_term,V2,66.25,months,,,,,,5;49;54;63;,,
+CARMX_2025-1,wa_remaining_term,V2,59.15,months,,,,,,5;49;54;63;,,
+CARMX_2025-1,avg_principal_balance,V2,18366.60,USD,,,,,,5;49;54;63;,,
+CARMX_2025-1,pct_new_vehicles,V2,0.02,percent,,,,,,5;49;54;63;,,
+CARMX_2025-1,initial_pool_balance,V3,1515152457.31,USD,"The receivables transferred to the trust on the closing date will have a pool balance of $1,515,152,457.31 as of the cutoff date.",PASS,"The source quote explicitly states that the pool balance of receivables transferred to the trust as of the cutoff date is $1,515,152,457.31, which matches the field definition.",SUPPORTED,,5;49;54;63;,1515152457.31,False
+CARMX_2025-1,num_receivables,V3,82495,count,"Number of Receivables | 62 | 82,433 | 82,495",PASS,"The quote lists multiple numbers for 'Number of Receivables' without column headers, making it unclear which value represents the total pool as of the cutoff date versus a sub-group or different date.",AMBIGUOUS,,5;49;54;63;,82495,True
+CARMX_2025-1,wa_fico,V3,759.1,score,"As of the Cutoff Date, the weighted average FICO * score of the Receivables is 759.1, with the minimum FICO score being 650 and the maximum FICO score being 900.",PASS,The source quote explicitly confirms that the weighted average FICO score of the receivables as of the cutoff date is 759.1.,SUPPORTED,,5;49;54;63;,759.1,False
+CARMX_2025-1,wa_apr,V3,9.40,percent,Weighted Average Contract Rate | 4.18% | 9.41% | 9.40%,PASS,"The quote lists multiple values for Weighted Average Contract Rate without column headers, making it unclear which specific pool or sub-group 9.40 percent represents.",AMBIGUOUS,,5;49;54;63;,9.40,True
+CARMX_2025-1,wa_original_term,V3,66.25,months,Weighted Average Original Term | 66.47 months | 66.25 months | 66.25 months,PASS,"The quote lists multiple values including 66.25 months, but without column headers, it is unclear which specific pool or sub-group this value represents.",AMBIGUOUS,,5;49;54;63;,66.25,True
+CARMX_2025-1,wa_remaining_term,V3,59.15,months,Weighted Average Remaining Term | 11.62 months | 59.16 months | 59.15 months,PASS,"The source quote lists multiple values for 'Weighted Average Remaining Term' without column headers to clarify which pool, sub-group, or statistic the value of 59.15 months represents.",AMBIGUOUS,,5;49;54;63;,59.15,True
+CARMX_2025-1,avg_principal_balance,V3,18366.60,USD,"Average Principal Balance | $4,186.16 | $18,377.26 | $18,366.60",PASS,"The quote lists multiple values for Average Principal Balance without column headers, making it unclear whether $18,366.60 represents the total pool as of the cutoff date or a specific sub-group.",AMBIGUOUS,,5;49;54;63;,18366.60,True
+CARMX_2025-1,pct_new_vehicles,V3,0.02,percent,Percentage of Pool Balance | 0.02% | 99.98% | 100.00%,PASS,"The quote shows 0.02% as a percentage of pool balance, but it lacks the row or column label explicitly identifying it as the share of new vehicles.",AMBIGUOUS,,5;49;54;63;,0.02,True
+CARMX_2025-1,initial_oc_pct,V2,NOT_FOUND,percent,,,,,,5;19;70;130;134,,
+CARMX_2025-1,target_oc_pct,V2,NOT_FOUND,percent,,,,,,5;19;70;130;134,,
+CARMX_2025-1,reserve_initial,V2,3787881.14,USD,,,,,,5;19;70;130;134,,
+CARMX_2025-1,reserve_required,V2,NOT_FOUND,USD,,,,,,5;19;70;130;134,,
+CARMX_2025-1,initial_oc_pct,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,5;19;70;130;134,,
+CARMX_2025-1,target_oc_pct,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,5;19;70;130;134,,
+CARMX_2025-1,reserve_initial,V3,3787881.14,USD,"This Reserve Account is structured to be an eligible horizontal cash reserve account and will be funded in an amount equal to at least $3,787,881.14, which is expected to represent approximately 0.24% of the fair value of the Notes and the Certificates on the Closing Date.",PASS,"The source quote directly states that the reserve account will be funded at closing in an amount equal to at least $3,787,881.14, which matches the definition for the initial reserve account.",SUPPORTED,,5;19;70;130;134,3787881.14,False
+CARMX_2025-1,reserve_required,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,5;19;70;130;134,,
+SDART_2025-1,initial_pool_balance,V1,2248757111.37,USD,,,,,True,,,
+SDART_2025-1,num_receivables,V1,99060,count,,,,,True,,,
+SDART_2025-1,wa_fico,V1,605,score,,,,,True,,,
+SDART_2025-1,wa_apr,V1,18.06,percent,,,,,True,,,
+SDART_2025-1,wa_original_term,V1,72,months,,,,,True,,,
+SDART_2025-1,wa_remaining_term,V1,65,months,,,,,True,,,
+SDART_2025-1,avg_principal_balance,V1,22700.96,USD,,,,,True,,,
+SDART_2025-1,pct_new_vehicles,V1,32.41,percent,,,,,True,,,
+SDART_2025-1,initial_oc_pct,V1,5.15,percent,,,,,True,,,
+SDART_2025-1,target_oc_pct,V1,sum of 10.15% of the pool balance as of the last day of the related collection period and 2.00% of the pool balance as of the cut-off date,formula,,,,,True,,,
+SDART_2025-1,reserve_initial,V1,1.00,percent,,,,,True,,,
+SDART_2025-1,reserve_required,V1,1.00,percent,,,,,True,,,
+SDART_2025-1,initial_pool_balance,V2,2248757111.37,USD,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,num_receivables,V2,99060,count,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,wa_fico,V2,NOT_FOUND,score,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,wa_apr,V2,18.06,percent,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,wa_original_term,V2,72,months,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,wa_remaining_term,V2,65,months,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,avg_principal_balance,V2,22700.96,USD,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,pct_new_vehicles,V2,32.41,percent,,,,,,13;47;65;85;A-1,,
+SDART_2025-1,initial_pool_balance,V3,2248757111.37,USD,"Aggregate Outstanding Principal Balance | $728,762,474.58 | $1,519,994,636.79 | $2,248,757,111.37",PASS,"The quote includes the value under Aggregate Outstanding Principal Balance, but without column headers or cutoff date context, it is ambiguous whether this represents the total initial pool balance as of the cutoff date.",AMBIGUOUS,,13;47;65;85;A-1,2248757111.37,True
+SDART_2025-1,num_receivables,V3,99060,count,"Number of Receivables | 25,413 | 73,647 | 99,060",PASS,"The quote explicitly lists the total Number of Receivables as 99,060, which matches the extracted value and field definition.",SUPPORTED,,13;47;65;85;A-1,99060,False
+SDART_2025-1,wa_fico,V3,NOT_FOUND,score,NOT_FOUND,,,NOT_FOUND,,13;47;65;85;A-1,,
+SDART_2025-1,wa_apr,V3,18.06,percent,Weighted Average Contract Rate | 15.15% | 19.46% | 18.06%,PASS,"The quote lists multiple values for the Weighted Average Contract Rate without column headers, making it unclear whether 18.06% represents the total pool or a specific sub-group.",AMBIGUOUS,,13;47;65;85;A-1,18.06,True
+SDART_2025-1,wa_original_term,V3,72,months,Weighted Average Original Term | 72 months | 71 months | 72 months,PASS,"The quote lists multiple terms across different unlabeled columns or pool subsets, making it unclear which specific pool or group the 72 months value applies to.",AMBIGUOUS,,13;47;65;85;A-1,72,True
+SDART_2025-1,wa_remaining_term,V3,65,months,Weighted Average Remaining Term | 64 months | 65 months | 65 months,PASS,The quote lists multiple values for the weighted average remaining term across different columns without identifying which pool or cutoff date the extracted value corresponds to.,AMBIGUOUS,,13;47;65;85;A-1,65,True
+SDART_2025-1,avg_principal_balance,V3,22700.96,USD,"Average Outstanding Principal Balance | $28,676.76 | $20,638.92 | $22,700.96",PASS,"The quote lists multiple values for the average outstanding principal balance without specifying which subgroup or pool segment the value of $22,700.96 represents.",AMBIGUOUS,,13;47;65;85;A-1,22700.96,True
+SDART_2025-1,pct_new_vehicles,V3,32.41,percent,Percentage of Aggregate Outstanding Principal Balance | 32.41% | 67.59% | 100.00%,PASS,"The quote contains the percentage 32.41%, but lacks the row or column labels needed to confirm that this figure specifically represents new vehicles.",AMBIGUOUS,,13;47;65;85;A-1,32.41,True
+SDART_2025-1,initial_oc_pct,V2,5.15,percent,,,,,,8;33;79;85;103,,
+SDART_2025-1,target_oc_pct,V2,the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,formula,,,,,,8;33;79;85;103,,
+SDART_2025-1,reserve_initial,V2,1.00,percent,,,,,,8;33;79;85;103,,
+SDART_2025-1,reserve_required,V2,1.00,percent,,,,,,8;33;79;85;103,,
+SDART_2025-1,initial_oc_pct,V3,5.15,percent,The initial amount of overcollateralization on the closing date will be approximately 5.15% of the pool balance as of the cut-off date and is expected to build to a targeted overcollateralization level on each payment date equal to the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date.,PASS,The source quote explicitly states that the initial overcollateralization on the closing date will be approximately 5.15% of the pool balance as of the cut-off date.,SUPPORTED,,8;33;79;85;103,5.15,False
+SDART_2025-1,target_oc_pct,V3,the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,formula,The initial amount of overcollateralization on the closing date will be approximately 5.15% of the pool balance as of the cut-off date and is expected to build to a targeted overcollateralization level on each payment date equal to the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date.,PASS,"The quote directly states the formula for the targeted overcollateralization level on each payment date, which matches the definition and extracted value.",SUPPORTED,,8;33;79;85;103,the sum of (i) 10.15% of the pool balance as of the last day of the related collection period and (ii) 2.00% of the pool balance as of the cut-off date,False
+SDART_2025-1,reserve_initial,V3,1.00,percent,"On the closing date, the reserve account will initially be funded by a deposit of proceeds from the sale of the offered notes in an amount not less than 1.00% of the pool balance as of the cut-off date.",PASS,"The quote specifies that the initial deposit will be an amount 'not less than 1.00%' of the pool balance, which indicates a minimum threshold rather than a definitive exact percentage.",AMBIGUOUS,,8;33;79;85;103,1.00,True
+SDART_2025-1,reserve_required,V3,1.00,percent,"The “ specified reserve account balance ” will be, on any payment date, an amount not less than 1.00% of the pool balance as of the cut-off date.",PASS,The source quote explicitly states that the specified reserve account balance is an amount equal to 1.00% of the pool balance as of the cut-off date.,SUPPORTED,,8;33;79;85;103,1.00,False
+HAROT_2025-1,initial_pool_balance,V1,2429150798.03,USD,,,,,False,,,
+HAROT_2025-1,num_receivables,V1,104073,count,,,,,False,,,
+HAROT_2025-1,wa_fico,V1,768,score,,,,,False,,,
+HAROT_2025-1,wa_apr,V1,4.96,percent,,,,,False,,,
+HAROT_2025-1,wa_original_term,V1,61.73,months,,,,,False,,,
+HAROT_2025-1,wa_remaining_term,V1,50.39,months,,,,,False,,,
+HAROT_2025-1,avg_principal_balance,V1,23340.84,USD,,,,,False,,,
+HAROT_2025-1,pct_new_vehicles,V1,86.15,percent,,,,,False,,,
+HAROT_2025-1,initial_oc_pct,V1,NOT_FOUND,percent,,,,,False,,,
+HAROT_2025-1,target_oc_pct,V1,NOT_FOUND,percent,,,,,False,,,
+HAROT_2025-1,reserve_initial,V1,0.25,percent,,,,,False,,,
+HAROT_2025-1,reserve_required,V1,0.25,percent,,,,,False,,,
+HAROT_2025-1,initial_pool_balance,V2,2429150798.03,USD,,,,,,9;51;66;90;139,,
+HAROT_2025-1,num_receivables,V2,104073,count,,,,,,9;51;66;90;139,,
+HAROT_2025-1,wa_fico,V2,768,score,,,,,,9;51;66;90;139,,
+HAROT_2025-1,wa_apr,V2,4.96,percent,,,,,,9;51;66;90;139,,
+HAROT_2025-1,wa_original_term,V2,61.73,months,,,,,,9;51;66;90;139,,
+HAROT_2025-1,wa_remaining_term,V2,50.39,months,,,,,,9;51;66;90;139,,
+HAROT_2025-1,avg_principal_balance,V2,23340.84,USD,,,,,,9;51;66;90;139,,
+HAROT_2025-1,pct_new_vehicles,V2,86.15,percent,,,,,,9;51;66;90;139,,
+HAROT_2025-1,initial_pool_balance,V3,2429150798.03,USD,"The initial pool balance will be $2,429,150,798.03.",PASS,"The quote directly states the initial pool balance as $2,429,150,798.03, which perfectly matches the extracted value and field definition.",SUPPORTED,,9;51;66;90;139,2429150798.03,False
+HAROT_2025-1,num_receivables,V3,104073,count,"Number of receivables | 104,073",PASS,"The source quote explicitly states that the number of receivables is 104,073, which directly matches the field definition.",SUPPORTED,,9;51;66;90;139,104073,False
+HAROT_2025-1,wa_fico,V3,768,score,Non-Zero weighted average FICO score | 768,PASS,"The quote specifies a 'Non-Zero' weighted average FICO score, which excludes obligors without credit scores and may represent a sub-group calculation rather than the weighted average FICO score for the entire pool.",AMBIGUOUS,,9;51;66;90;139,768,True
+HAROT_2025-1,wa_apr,V3,4.96,percent,Weighted average annual percentage rate | 4.96%,PASS,"The source quote explicitly states the weighted average annual percentage rate as 4.96%, which directly matches the field definition.",SUPPORTED,,9;51;66;90;139,4.96,False
+HAROT_2025-1,wa_original_term,V3,61.73,months,Weighted average original term to maturity | 61.73 months,PASS,"The source quote explicitly states that the weighted average original term to maturity is 61.73 months, directly matching the field definition.",SUPPORTED,,9;51;66;90;139,61.73,False
+HAROT_2025-1,wa_remaining_term,V3,50.39,months,Weighted average remaining term to maturity | 50.39 months,PASS,"The source quote directly states that the weighted average remaining term to maturity is 50.39 months, matching the field definition.",SUPPORTED,,9;51;66;90;139,50.39,False
+HAROT_2025-1,avg_principal_balance,V3,23340.84,USD,"Average principal balance | $23,340.84",PASS,"The quote provides the average principal balance value of $23,340.84, but it does not specify whether this applies to the total pool as of the cutoff date or a specific sub-group of receivables.",AMBIGUOUS,,9;51;66;90;139,23340.84,True
+HAROT_2025-1,pct_new_vehicles,V3,86.15,percent,Percentage by Principal Balance of Receivables of New Automobiles | 86.15%,PASS,"The source quote directly states that the percentage by principal balance of receivables of new automobiles is 86.15%, matching the field definition.",SUPPORTED,,9;51;66;90;139,86.15,False
+HAROT_2025-1,initial_oc_pct,V2,NOT_FOUND,percent,,,,,,12;26;41;84;90,,
+HAROT_2025-1,target_oc_pct,V2,NOT_FOUND,percent,,,,,,12;26;41;84;90,,
+HAROT_2025-1,reserve_initial,V2,0.25,percent,,,,,,12;26;41;84;90,,
+HAROT_2025-1,reserve_required,V2,NOT_FOUND,percent,,,,,,12;26;41;84;90,,
+HAROT_2025-1,initial_oc_pct,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,12;26;41;84;90,,
+HAROT_2025-1,target_oc_pct,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,12;26;41;84;90,,
+HAROT_2025-1,reserve_initial,V3,0.25,percent,"On the Closing Date, the depositor will cause to be deposited into the reserve fund $6,072,877.00, which represents approximately 0.25% of the Initial Pool Balance.",PASS,The quote explicitly states that approximately 0.25% of the initial pool balance will be deposited into the reserve fund on the closing date.,SUPPORTED,,12;26;41;84;90,0.25,False
+HAROT_2025-1,reserve_required,V3,NOT_FOUND,NOT_FOUND,NOT_FOUND,,,NOT_FOUND,,12;26;41;84;90,,

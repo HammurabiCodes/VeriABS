@@ -1,0 +1,16 @@
+time_utc,deal_id,version,call,model,temperature,prompt_version,prompt_chars,input_tokens,output_tokens,cached
+2026-12-07T18:53:20+00:00,CARMX_2025-1,V1,full document,gemini-3.5-flash,0,v0,619011,167858,276,False
+2026-12-07T18:53:32+00:00,CARMX_2025-1,V2,collateral: 5 sections,gemini-3.5-flash,0,v0,74224,27314,336,False
+2026-12-07T18:53:44+00:00,CARMX_2025-1,V3,collateral: 5 sections + quotes,gemini-3.5-flash,0,v0,74460,27365,479,False
+2026-12-07T18:54:34+00:00,CARMX_2025-1,V2,structure: 5 sections,gemini-3.5-flash,0,v0,72893,14982,167,False
+2026-12-07T18:54:55+00:00,CARMX_2025-1,V3,structure: 5 sections + quotes,gemini-3.5-flash,0,v0,73129,15033,282,False
+2026-12-07T18:55:12+00:00,SDART_2025-1,V1,full document (TRUNCATED),gemini-3.5-flash,0,v0,802891,244157,519,False
+2026-12-07T18:55:23+00:00,SDART_2025-1,V2,collateral: 5 sections,gemini-3.5-flash,0,v0,77290,30312,330,False
+2026-12-07T18:55:38+00:00,SDART_2025-1,V3,collateral: 5 sections + quotes,gemini-3.5-flash,0,v0,77526,30363,621,False
+2026-12-07T18:56:17+00:00,SDART_2025-1,V2,structure: 5 sections,gemini-3.5-flash,0,v0,69947,14325,128,False
+2026-12-07T18:56:30+00:00,SDART_2025-1,V3,structure: 5 sections + quotes,gemini-3.5-flash,0,v0,70183,14376,526,False
+2026-12-07T18:57:13+00:00,HAROT_2025-1,V1,full document,gemini-3.5-flash,0,v0,534050,120446,486,False
+2026-12-07T18:57:22+00:00,HAROT_2025-1,V2,collateral: 5 sections,gemini-3.5-flash,0,v0,69351,22538,184,False
+2026-12-07T18:57:36+00:00,HAROT_2025-1,V3,collateral: 5 sections + quotes,gemini-3.5-flash,0,v0,69587,22589,526,False
+2026-12-07T18:58:24+00:00,HAROT_2025-1,V2,structure: 5 sections,gemini-3.5-flash,0,v0,63446,12755,161,False
+2026-12-07T18:58:40+00:00,HAROT_2025-1,V3,structure: 5 sections + quotes,gemini-3.5-flash,0,v0,63682,12806,162,False
