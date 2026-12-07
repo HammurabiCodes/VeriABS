@@ -29,3 +29,139 @@ time_utc,deal_id,version,call,model,temperature,prompt_version,prompt_chars,inpu
 2026-12-07T22:50:54+00:00,HAROT_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,73071,20504,344,False
 2026-12-07T22:51:04+00:00,HAROT_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81849,16654,88,False
 2026-12-07T22:51:19+00:00,HAROT_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,82085,16705,209,False
+2026-12-07T22:58:49+00:00,TAOT_2025-A,V1,full document,gemini-3.5-flash,0,v1,773149,219901,529,False
+2026-12-07T22:58:56+00:00,TAOT_2025-A,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,73421,23683,335,False
+2026-12-07T22:59:05+00:00,TAOT_2025-A,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,73657,23734,327,False
+2026-12-07T22:59:59+00:00,TAOT_2025-A,V2,structure: 7 sections,gemini-3.5-flash,0,v1,55448,11105,206,False
+2026-12-07T23:00:14+00:00,TAOT_2025-A,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,55684,11156,411,False
+2026-12-07T23:00:40+00:00,WOART_2025-A,V1,full document,gemini-3.5-flash,0,v1,660523,190759,577,False
+2026-12-07T23:00:47+00:00,WOART_2025-A,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,62664,32682,335,False
+2026-12-07T23:00:55+00:00,WOART_2025-A,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,62900,32733,521,False
+2026-12-07T23:01:54+00:00,WOART_2025-A,V2,structure: 7 sections,gemini-3.5-flash,0,v1,52717,11043,242,False
+2026-12-07T23:02:05+00:00,WOART_2025-A,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,52953,11094,498,False
+2026-12-07T23:02:37+00:00,HART_2025-A,V1,full document,gemini-3.5-flash,0,v1,840955,260339,493,False
+2026-12-07T23:02:47+00:00,HART_2025-A,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,21756,7966,335,False
+2026-12-07T23:03:01+00:00,HART_2025-A,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,21992,8017,665,False
+2026-12-07T23:03:50+00:00,HART_2025-A,V2,structure: 7 sections,gemini-3.5-flash,0,v1,46198,10721,170,False
+2026-12-07T23:03:59+00:00,HART_2025-A,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,46434,10772,424,False
+2026-12-07T23:04:27+00:00,ALLYA_2025-1,V1,full document,gemini-3.5-flash,0,v1,594049,189008,518,False
+2026-12-07T23:04:36+00:00,ALLYA_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,59118,14247,186,False
+2026-12-07T23:04:51+00:00,ALLYA_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,59354,14298,569,False
+2026-12-07T23:05:34+00:00,ALLYA_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,53447,11102,192,False
+2026-12-07T23:05:44+00:00,ALLYA_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,53683,11153,367,False
+2026-12-07T23:06:18+00:00,EART_2025-1,V1,full document,gemini-3.5-flash,0,v1,650540,174164,521,False
+2026-12-07T23:06:27+00:00,EART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,54845,25487,330,False
+2026-12-07T23:06:41+00:00,EART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,55081,25538,595,False
+2026-12-07T23:07:35+00:00,EART_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81428,16725,209,False
+2026-12-07T23:07:55+00:00,EART_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,81664,16776,351,False
+2026-12-07T23:08:26+00:00,BLAST_2025-1,V1,full document,gemini-3.5-flash,0,v1,707180,192522,302,False
+2026-12-07T23:08:35+00:00,BLAST_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,58287,14939,328,False
+2026-12-07T23:08:49+00:00,BLAST_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,58523,14990,548,False
+2026-12-07T23:09:46+00:00,BLAST_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,39994,8678,203,False
+2026-12-07T23:10:00+00:00,BLAST_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,40230,8729,443,False
+2026-12-07T23:10:33+00:00,DRIVE_2025-1,V1,full document,gemini-3.5-flash,0,v1,679258,169810,528,False
+2026-12-07T23:10:41+00:00,DRIVE_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,68018,19762,330,False
+2026-12-07T23:10:52+00:00,DRIVE_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,68254,19813,600,False
+2026-12-07T23:11:38+00:00,DRIVE_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,38098,8349,129,False
+2026-12-07T23:11:51+00:00,DRIVE_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,38334,8400,442,False
+2026-12-07T23:12:30+00:00,NAROT_2025-A,V1,full document,gemini-3.5-flash,0,v1,746721,213295,262,False
+2026-12-07T23:12:38+00:00,NAROT_2025-A,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,81669,29126,329,False
+2026-12-07T23:12:50+00:00,NAROT_2025-A,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,81905,29177,545,False
+2026-12-07T23:13:48+00:00,NAROT_2025-A,V2,structure: 7 sections,gemini-3.5-flash,0,v1,67110,13446,171,False
+2026-12-07T23:14:03+00:00,NAROT_2025-A,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,67346,13497,377,False
+2026-12-07T23:14:39+00:00,BMWOT_2025-A,V1,full document,gemini-3.5-flash,0,v1,710818,169185,534,False
+2026-12-07T23:14:45+00:00,BMWOT_2025-A,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,98147,36336,335,False
+2026-12-07T23:14:57+00:00,BMWOT_2025-A,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,98383,36387,380,False
+2026-12-07T23:15:47+00:00,BMWOT_2025-A,V2,structure: 7 sections,gemini-3.5-flash,0,v1,58206,11707,211,False
+2026-12-07T23:16:03+00:00,BMWOT_2025-A,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,58442,11758,437,False
+2026-12-07T23:16:41+00:00,VALET_2025-1,V1,full document,gemini-3.5-flash,0,v1,600917,148704,498,False
+2026-12-07T23:16:48+00:00,VALET_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,63206,29119,335,False
+2026-12-07T23:16:58+00:00,VALET_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,63442,29170,537,False
+2026-12-07T23:17:44+00:00,VALET_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,34889,8028,175,False
+2026-12-07T23:18:01+00:00,VALET_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,35125,8079,362,False
+2026-12-07T23:18:33+00:00,GMCAR_2025-1,V1,full document,gemini-3.5-flash,0,v1,530013,153415,487,False
+2026-12-07T23:18:43+00:00,GMCAR_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,61339,21497,329,False
+2026-12-07T23:18:58+00:00,GMCAR_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,61575,21548,622,False
+2026-12-07T23:20:00+00:00,GMCAR_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,87242,20752,84,False
+2026-12-07T23:20:31+00:00,GMCAR_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,87478,20803,577,False
+2026-12-07T23:21:05+00:00,CARMX_2025-2,V1,full document,gemini-3.5-flash,0,v1,621869,168886,276,False
+2026-12-07T23:21:13+00:00,CARMX_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,56901,16546,184,False
+2026-12-07T23:21:28+00:00,CARMX_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,57137,16597,512,False
+2026-12-07T23:22:06+00:00,CARMX_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,75638,15431,176,False
+2026-12-07T23:22:18+00:00,CARMX_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,75874,15482,340,False
+2026-12-07T23:22:50+00:00,TAOT_2025-B,V1,full document,gemini-3.5-flash,0,v1,782680,226427,529,False
+2026-12-07T23:23:00+00:00,TAOT_2025-B,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,74826,24246,183,False
+2026-12-07T23:23:15+00:00,TAOT_2025-B,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,75062,24297,402,False
+2026-12-07T23:24:06+00:00,TAOT_2025-B,V2,structure: 7 sections,gemini-3.5-flash,0,v1,55448,11102,206,False
+2026-12-07T23:24:20+00:00,TAOT_2025-B,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,55684,11153,413,False
+2026-12-07T23:24:40+00:00,HAROT_2025-2,V1,full document,gemini-3.5-flash,0,v1,593335,133947,492,False
+2026-12-07T23:24:48+00:00,HAROT_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,74335,20414,184,False
+2026-12-07T23:25:01+00:00,HAROT_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,74571,20465,344,False
+2026-12-07T23:25:49+00:00,HAROT_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,86435,17408,87,False
+2026-12-07T23:26:00+00:00,HAROT_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,86671,17459,257,False
+2026-12-07T23:26:21+00:00,HART_2025-B,V1,full document,gemini-3.5-flash,0,v1,861358,271723,493,False
+2026-12-07T23:26:30+00:00,HART_2025-B,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,21759,7969,183,False
+2026-12-07T23:26:40+00:00,HART_2025-B,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,21995,8020,665,False
+2026-12-07T23:27:33+00:00,HART_2025-B,V2,structure: 7 sections,gemini-3.5-flash,0,v1,46240,10751,90,False
+2026-12-07T23:27:45+00:00,HART_2025-B,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,46476,10802,325,False
+2026-12-07T23:28:32+00:00,CRVNA_2025-P1,V1,full document,gemini-3.5-flash,0,v1,1000965,502807,491,False
+2026-12-07T23:28:44+00:00,CRVNA_2025-P1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,109171,58664,327,False
+2026-12-07T23:28:54+00:00,CRVNA_2025-P1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,109407,58715,305,False
+2026-12-07T23:29:35+00:00,CRVNA_2025-P1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,101425,37548,176,False
+2026-12-07T23:29:51+00:00,CRVNA_2025-P1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,101661,37599,341,False
+2026-12-07T23:30:21+00:00,COPAR_2025-1,V1,full document,gemini-3.5-flash,0,v1,801618,234391,487,False
+2026-12-07T23:30:31+00:00,COPAR_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,63809,15657,329,False
+2026-12-07T23:30:39+00:00,COPAR_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,64045,15708,500,False
+2026-12-07T23:31:23+00:00,COPAR_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,30807,7447,170,False
+2026-12-07T23:31:36+00:00,COPAR_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,31043,7498,463,False
+2026-12-07T23:32:10+00:00,SDART_2025-2,V1,full document,gemini-3.5-flash,0,v1,815856,242013,532,False
+2026-12-07T23:32:19+00:00,SDART_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,83793,33258,178,False
+2026-12-07T23:32:34+00:00,SDART_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,84029,33309,600,False
+2026-12-07T23:33:12+00:00,SDART_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,41063,8965,206,False
+2026-12-07T23:33:24+00:00,SDART_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,41299,9016,440,False
+2026-12-07T23:33:46+00:00,SDART_2025-3,V1,full document,gemini-3.5-flash,0,v1,842661,252470,302,False
+2026-12-07T23:33:54+00:00,SDART_2025-3,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,83564,33265,330,False
+2026-12-07T23:34:03+00:00,SDART_2025-3,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,83800,33316,600,False
+2026-12-07T23:34:40+00:00,SDART_2025-3,V2,structure: 7 sections,gemini-3.5-flash,0,v1,41075,8971,207,False
+2026-12-07T23:34:49+00:00,SDART_2025-3,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,41311,9022,442,False
+2026-12-07T23:35:11+00:00,SDART_2025-4,V1,full document,gemini-3.5-flash,0,v1,860770,260669,526,False
+2026-12-07T23:35:18+00:00,SDART_2025-4,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,83779,33662,178,False
+2026-12-07T23:35:31+00:00,SDART_2025-4,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,84015,33713,600,False
+2026-12-07T23:36:16+00:00,SDART_2025-4,V2,structure: 7 sections,gemini-3.5-flash,0,v1,41163,8987,127,False
+2026-12-07T23:36:27+00:00,SDART_2025-4,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,41399,9038,438,False
+2026-12-07T23:36:49+00:00,DRIVE_2025-2,V1,full document,gemini-3.5-flash,0,v1,689506,173204,527,False
+2026-12-07T23:36:56+00:00,DRIVE_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,61575,19028,178,False
+2026-12-07T23:37:07+00:00,DRIVE_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,61811,19079,600,False
+2026-12-07T23:37:39+00:00,DRIVE_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,38009,8331,209,False
+2026-12-07T23:37:49+00:00,DRIVE_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,38245,8382,442,False
+2026-12-07T23:38:11+00:00,EART_2025-2,V1,full document,gemini-3.5-flash,0,v1,655493,177002,520,False
+2026-12-07T23:38:19+00:00,EART_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,54489,25268,329,False
+2026-12-07T23:38:27+00:00,EART_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,54725,25319,580,False
+2026-12-07T23:39:15+00:00,EART_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81258,16657,209,False
+2026-12-07T23:39:27+00:00,EART_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,81494,16708,443,False
+2026-12-07T23:39:55+00:00,EART_2025-3,V1,full document,gemini-3.5-flash,0,v1,666704,182088,520,False
+2026-12-07T23:40:05+00:00,EART_2025-3,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,51520,22905,329,False
+2026-12-07T23:40:14+00:00,EART_2025-3,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,51756,22956,574,False
+2026-12-07T23:40:58+00:00,EART_2025-3,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81432,16679,203,False
+2026-12-07T23:41:14+00:00,EART_2025-3,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,81668,16730,454,False
+2026-12-07T23:41:41+00:00,EART_2025-4,V1,full document,gemini-3.5-flash,0,v1,673311,186701,521,False
+2026-12-07T23:41:51+00:00,EART_2025-4,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,52583,23788,178,False
+2026-12-07T23:42:02+00:00,EART_2025-4,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,52819,23839,605,False
+2026-12-07T23:42:40+00:00,EART_2025-4,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81508,16703,129,False
+2026-12-07T23:42:55+00:00,EART_2025-4,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,81744,16754,443,False
+2026-12-07T23:43:19+00:00,BLAST_2025-2,V1,full document,gemini-3.5-flash,0,v1,704719,185173,526,False
+2026-12-07T23:43:25+00:00,BLAST_2025-2,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,103890,38823,328,False
+2026-12-07T23:43:38+00:00,BLAST_2025-2,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,104126,38874,505,False
+2026-12-07T23:44:19+00:00,BLAST_2025-2,V2,structure: 7 sections,gemini-3.5-flash,0,v1,39996,8682,203,False
+2026-12-07T23:44:29+00:00,BLAST_2025-2,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,40232,8733,443,False
+2026-12-07T23:44:54+00:00,BLAST_2025-3,V1,full document,gemini-3.5-flash,0,v1,721746,190330,531,False
+2026-12-07T23:45:10+00:00,BLAST_2025-3,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,124932,42914,328,False
+2026-12-07T23:45:23+00:00,BLAST_2025-3,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,125168,42965,352,False
+2026-12-07T23:46:00+00:00,BLAST_2025-3,V2,structure: 7 sections,gemini-3.5-flash,0,v1,40031,8696,206,False
+2026-12-07T23:46:14+00:00,BLAST_2025-3,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,40267,8747,350,False
+2026-12-07T23:46:45+00:00,ESART_2025-1,V1,full document,gemini-3.5-flash,0,v1,665912,176882,518,False
+2026-12-07T23:46:57+00:00,ESART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,62450,27035,177,False
+2026-12-07T23:47:19+00:00,ESART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,62686,27086,382,False
+2026-12-07T23:48:01+00:00,ESART_2025-1,V1,full document,gemini-3.5-flash,0,v1,665912,176882,518,True
+2026-12-07T23:48:01+00:00,ESART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,62450,27035,177,True
+2026-12-07T23:48:01+00:00,ESART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,62686,27086,382,True
