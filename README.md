@@ -96,9 +96,18 @@ Each step reads only files the previous step saved, so a fix in one step never r
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # then add your name/email and API key
-python scripts/01_acquire.py
+cp .env.example .env        # then add SEC_USER_AGENT (your name + email) and GEMINI_API_KEY
+python scripts/01_acquire.py                       # download the 30 prospectuses from EDGAR
+python scripts/02_parse.py                         # clean text + sections
+python scripts/llm.py                              # one-word health check of the Gemini key
+python scripts/03_extract.py --split development   # V1/V2/V3 on the 3 tuning deals
+python scripts/04_evaluate.py                      # score against the answer key
+# after freezing prompts:
+python scripts/03_extract.py --split holdout && python scripts/04_evaluate.py
 ```
+
+Model: `gemini-3.5-flash`, temperature 0, for all three versions (`config/settings.yaml`).
+Prompts are plain text files in `prompts/`, so every word the model sees is visible and versioned.
 
 ## Timeline
 

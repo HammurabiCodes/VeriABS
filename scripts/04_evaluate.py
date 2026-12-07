@@ -1,0 +1,129 @@
+"""
+Step 4 - EVALUATE: score every extraction against the human-verified answer key.
+
+Each (deal, field, version) gets exactly one outcome:
+
+  correct            matches the answer key
+  wrong_value        a number that IS in the filing, but the wrong one (e.g. required reserve
+                     instead of initial reserve, or the "New" column instead of the total)
+  hallucination      a number that does NOT appear anywhere in the filing, or any value for a
+                     field the filing doesn't state
+  missed             NOT_FOUND although the filing states the value
+  correct_not_found  NOT_FOUND and the filing really doesn't state it
+
+Metrics (by version, and by version x field / credit tier):
+  accuracy           correct / fields that exist in the filing   (a correct NOT_FOUND is never penalized)
+  hallucination_rate hallucinations / all fields
+  miss_rate          missed / fields that exist in the filing
+
+Headline numbers use HOLDOUT deals only; development deals were used to tune prompts.
+
+    python scripts/04_evaluate.py
+"""
+
+import re
+from pathlib import Path
+
+import pandas as pd
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+OUT_DIR = PROJECT_DIR / "output"
+PROC_DIR = PROJECT_DIR / "data" / "processed"
+
+
+def numbers(text: str) -> list[float]:
+    """All numbers in a string: '$1,515,152,457.31' -> [1515152457.31]; '10.15% + 2.00%' -> [10.15, 2.0]."""
+    return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(text).replace(",", ""))]
+
+
+def same(a: float, b: float) -> bool:
+    """Equal after rounding: 9.4 == 9.40 and 759 == 759.1 (tolerance: 0.05% of the value, at least 0.005)."""
+    if a == b:
+        return True
+    return abs(a - b) <= max(0.005, 0.0005 * abs(b))
+
+
+def matches(pred: str, key_row: pd.Series) -> bool:
+    p = numbers(pred)
+    if not p:
+        return False
+    k = numbers(key_row["value"])
+    if key_row["unit"] == "formula":
+        # a formula is correct if every percentage in the key formula is in the answer
+        return all(any(same(x, y) for x in p) for y in k)
+    if any(same(p[0], y) or same(p[0] * 100, y) for y in k):  # also accept 0.094 for 9.40%
+        return True
+    # Reserve fields: the filing often states both a $ amount and the % it equals; either counts
+    if key_row["field_id"].startswith("reserve_"):
+        return any(same(p[0], y) for y in numbers(key_row["source_quote"]))
+    return False
+
+
+_text_cache: dict[str, str] = {}
+
+
+def in_filing(pred: str, deal_id: str) -> bool:
+    """Does the predicted number appear anywhere in the filing's text?"""
+    if deal_id not in _text_cache:
+        f = PROC_DIR / deal_id / "full_text.txt"
+        _text_cache[deal_id] = f.read_text(encoding="utf-8") if f.exists() else ""
+    filing_nums = numbers(_text_cache[deal_id])
+    p = numbers(pred)
+    return bool(p) and any(same(p[0], y) for y in set(filing_nums))
+
+
+def classify(row: pd.Series) -> str:
+    pred_nf = str(row["value_pred"]).strip().upper() in ("NOT_FOUND", "", "NAN")
+    key_nf = row["value_key"] == "NOT_FOUND"
+    if key_nf:
+        return "correct_not_found" if pred_nf else "hallucination"
+    if pred_nf:
+        return "missed"
+    key_row = pd.Series({"value": row["value_key"], "unit": row["unit_key"],
+                         "field_id": row["field_id"], "source_quote": row["source_quote_key"]})
+    if matches(row["value_pred"], key_row):
+        return "correct"
+    return "wrong_value" if in_filing(row["value_pred"], row["deal_id"]) else "hallucination"
+
+
+def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
+    g = df.groupby(by)
+    out = pd.DataFrame({
+        "fields": g.size(),
+        "exist_in_filing": g.apply(lambda x: (x.value_key != "NOT_FOUND").sum()),
+        "correct": g.apply(lambda x: (x.outcome == "correct").sum()),
+        "wrong_value": g.apply(lambda x: (x.outcome == "wrong_value").sum()),
+        "hallucination": g.apply(lambda x: (x.outcome == "hallucination").sum()),
+        "missed": g.apply(lambda x: (x.outcome == "missed").sum()),
+        "correct_not_found": g.apply(lambda x: (x.outcome == "correct_not_found").sum()),
+    })
+    out["accuracy"] = (out.correct / out.exist_in_filing).round(4)
+    out["hallucination_rate"] = (out.hallucination / out.fields).round(4)
+    out["miss_rate"] = (out.missed / out.exist_in_filing).round(4)
+    return out.reset_index()
+
+
+def main() -> None:
+    key = pd.read_csv(PROJECT_DIR / "data" / "ground_truth" / "answer_key.csv", dtype=str, keep_default_na=False)
+    ext = pd.read_csv(OUT_DIR / "extractions.csv", dtype=str, keep_default_na=False)
+    deals = pd.read_csv(PROJECT_DIR / "config" / "deals.csv", dtype=str)[["deal_id", "split", "credit_tier"]]
+
+    df = ext.merge(key[["deal_id", "field_id", "value", "unit", "source_quote", "ambiguous"]],
+                   on=["deal_id", "field_id"], suffixes=("_pred", "_key"), how="left")
+    df = df.merge(deals, on="deal_id")
+    df["outcome"] = df.apply(classify, axis=1)
+    df.to_csv(OUT_DIR / "scored.csv", index=False)
+
+    metrics = pd.concat([
+        summarize(df, ["split", "version"]).assign(level="version"),
+        summarize(df, ["split", "version", "field_id"]).assign(level="field"),
+        summarize(df, ["split", "version", "credit_tier"]).assign(level="credit_tier"),
+    ], ignore_index=True)
+    metrics.to_csv(OUT_DIR / "metrics.csv", index=False)
+
+    head = metrics[(metrics.level == "version")]
+    print(head[["split", "version", "fields", "accuracy", "hallucination_rate", "miss_rate"]].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

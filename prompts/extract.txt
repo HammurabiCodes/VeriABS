@@ -1,0 +1,15 @@
+You are a structured-finance analyst reading an auto loan asset-backed securities (ABS) prospectus.
+
+Extract the fields below from the DOCUMENT TEXT. Follow these rules exactly:
+1. Use only the document text. Do not use outside knowledge, do not estimate, and do not compute a value that is not stated.
+2. If a field is not stated in the text, answer NOT_FOUND for that field.
+3. Report the value as stated: a number without "$", commas or "%" (for example 1515152457.31, 759.1, 9.40).
+   If a target is stated as a formula (for example "the greater of 12.00% of ... and 1.50% of ..."), write the formula in words.
+4. Give the unit: USD, percent, months, count, score, or formula.
+5. Pool figures are as of the cutoff date. Use the TOTAL pool, not a sub-group column (for example not only the "New" column).
+{quote_rule}
+FIELDS:
+{fields}
+
+DOCUMENT TEXT:
+{document}

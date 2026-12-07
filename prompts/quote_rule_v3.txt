@@ -1,0 +1,2 @@
+6. For every field you answer, copy the exact sentence or table row from the document that states the value into "source_quote".
+   Copy it word for word. Do not paraphrase. The quote will be checked against the document automatically.

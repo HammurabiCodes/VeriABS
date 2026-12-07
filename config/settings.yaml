@@ -1,13 +1,31 @@
 # VeriABS run settings: every script reads from here, so a run is fully described by this file.
 # Change a value here (not in code) and note the change in output/run_log.csv.
 
-model: "TBD"            # one model for ALL three versions, so we compare methods, not models
+model: "gemini-3.5-flash"  # one model for ALL three versions, so we compare methods, not models
+                           # (tested 2026-12-07; gemini-2.5-flash is closed to new accounts)
 temperature: 0          # 0 = as repeatable as possible
 prompt_version: "v0"    # bump when a prompt changes; prompts freeze after the development deals
-max_input_tokens: 120000  # V1 baseline sends the full prospectus up to this limit and records any truncation
+max_input_chars: 800000  # V1 baseline sends the full prospectus up to this many characters (~200k tokens)
+                         # and records any truncation in the run log
 
 retrieval:
-  top_k_sections: 5     # V2/V3: how many sections are passed to the model for each field group
+  top_k_sections: 5          # V2/V3: how many sections are passed to the model for each field group
+  max_section_chars: 15000   # long sections are cut to this length so one section can't crowd out the rest
+  # Keyword lists for each field group. A section's score is how many times these words appear in it,
+  # with heading matches counted 5x. Simple, transparent, and easy to explain (no embeddings needed).
+  keywords:
+    collateral: ["weighted average", "fico", "credit score", "contract rate", "annual percentage rate", "apr",
+                 "original term", "remaining term", "principal balance", "number of receivables", "new vehicles",
+                 "new automobiles", "composition", "characteristics", "receivables pool", "cutoff date", "cut-off date"]
+    structure:  ["overcollateralization", "target", "reserve account", "reserve fund", "specified reserve",
+                 "required reserve", "initial deposit", "closing date", "credit enhancement"]
+
+gemini:
+  # Zaina's key works only when sent as a ?key= query parameter (tested 2026-12-07).
+  # The code never prints or logs the request address, because it contains the key.
+  base_url: "https://generativelanguage.googleapis.com/v1beta"
+  seconds_between_calls: 1
+  max_retries: 3
 
 sec:
   # SEC asks every automated client to identify itself. Set SEC_USER_AGENT in your .env file.
