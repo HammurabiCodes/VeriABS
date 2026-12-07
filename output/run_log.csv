@@ -14,3 +14,18 @@ time_utc,deal_id,version,call,model,temperature,prompt_version,prompt_chars,inpu
 2026-12-07T18:57:36+00:00,HAROT_2025-1,V3,collateral: 5 sections + quotes,gemini-3.5-flash,0,v0,69587,22589,526,False
 2026-12-07T18:58:24+00:00,HAROT_2025-1,V2,structure: 5 sections,gemini-3.5-flash,0,v0,63446,12755,161,False
 2026-12-07T18:58:40+00:00,HAROT_2025-1,V3,structure: 5 sections + quotes,gemini-3.5-flash,0,v0,63682,12806,162,False
+2026-12-07T22:47:28+00:00,CARMX_2025-1,V1,full document,gemini-3.5-flash,0,v1,619859,168206,500,False
+2026-12-07T22:47:36+00:00,CARMX_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,57402,16701,336,False
+2026-12-07T22:47:44+00:00,CARMX_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,57638,16752,512,False
+2026-12-07T22:48:24+00:00,CARMX_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,75640,15421,97,False
+2026-12-07T22:48:36+00:00,CARMX_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,75876,15472,340,False
+2026-12-07T22:49:06+00:00,SDART_2025-1,V1,full document,gemini-3.5-flash,0,v1,845311,252608,303,False
+2026-12-07T22:49:15+00:00,SDART_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,83909,33678,330,False
+2026-12-07T22:49:27+00:00,SDART_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,84145,33729,420,False
+2026-12-07T22:49:56+00:00,SDART_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,41114,8967,128,False
+2026-12-07T22:50:08+00:00,SDART_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,41350,9018,458,False
+2026-12-07T22:50:32+00:00,HAROT_2025-1,V1,full document,gemini-3.5-flash,0,v1,534816,120724,492,False
+2026-12-07T22:50:42+00:00,HAROT_2025-1,V2,collateral: 7 sections,gemini-3.5-flash,0,v1,72835,20453,184,False
+2026-12-07T22:50:54+00:00,HAROT_2025-1,V3,collateral: 7 sections + quotes,gemini-3.5-flash,0,v1,73071,20504,344,False
+2026-12-07T22:51:04+00:00,HAROT_2025-1,V2,structure: 7 sections,gemini-3.5-flash,0,v1,81849,16654,88,False
+2026-12-07T22:51:19+00:00,HAROT_2025-1,V3,structure: 7 sections + quotes,gemini-3.5-flash,0,v1,82085,16705,209,False

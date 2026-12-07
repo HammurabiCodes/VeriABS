@@ -7,6 +7,9 @@ Extract the fields below from the DOCUMENT TEXT. Follow these rules exactly:
    If a target is stated as a formula (for example "the greater of 12.00% of ... and 1.50% of ..."), write the formula in words.
 4. Give the unit: USD, percent, months, count, score, or formula.
 5. Pool figures are as of the cutoff date. Use the TOTAL pool, not a sub-group column (for example not only the "New" column).
+6. Reserve fields: for reserve_initial, if the text states both a dollar amount and a percentage for the deposit at closing
+   (for example "$6,072,877.00, which represents approximately 0.25% of the Initial Pool Balance"), report the dollar amount with unit USD.
+   For reserve_required, report the amount required on later payment dates, in the form the text states it.
 {quote_rule}
 FIELDS:
 {fields}
