@@ -4,13 +4,18 @@
 model: "gemini-3.5-flash"  # one model for ALL three versions, so we compare methods, not models
                            # (tested 2026-12-07; gemini-2.5-flash is closed to new accounts)
 temperature: 0          # 0 = as repeatable as possible
-prompt_version: "v0"    # bump when a prompt changes; prompts freeze after the development deals
-max_input_chars: 800000  # V1 baseline sends the full prospectus up to this many characters (~200k tokens)
+prompt_version: "v1"    # bump when a prompt changes; prompts freeze after the development deals
+                        # v1 (2026-12-07): added rule 6 (reserve fields: dollar amount at closing)
+max_input_chars: 1000000  # V1 baseline sends the full prospectus up to this many characters (~250k tokens)
+                          # raised from 800000: SDART_2025-1 (842k characters) was cut off in V1
                          # and records any truncation in the run log
 
 retrieval:
-  top_k_sections: 5          # V2/V3: how many sections are passed to the model for each field group
-  max_section_chars: 15000   # long sections are cut to this length so one section can't crowd out the rest
+  top_k_sections: 7          # V2/V3: how many sections are passed to the model for each field group
+                             # raised from 5 (tuned on development deals only, see check_retrieval.py):
+                             # the parser now finds sub-headings, so sections are smaller and more of them are needed
+  max_section_chars: 30000   # long sections are cut to this length so one section can't crowd out the rest
+                             # raised from 15000: definitions such as the required reserve sit deep in the GLOSSARY
   # Keyword lists for each field group. A section's score is how many times these words appear in it,
   # with heading matches counted 5x. Simple, transparent, and easy to explain (no embeddings needed).
   keywords:
