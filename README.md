@@ -110,6 +110,8 @@ python scripts/03_extract.py --split development   # V1/V2/V3 on the 3 tuning de
 python scripts/04_evaluate.py                      # score against the answer key
 # after freezing prompts:
 python scripts/03_extract.py --split holdout && python scripts/04_evaluate.py
+# results website (needs Quarto from quarto.org; no AI calls, no extra Python packages):
+python scripts/05_build_site.py && cd site && quarto preview
 ```
 
 Model: `gemini-3.5-flash`, temperature 0, for all three versions (`config/settings.yaml`).
@@ -120,11 +122,11 @@ Prompts are plain text files in `prompts/`, so every word the model sees is visi
 | Date | Milestone | Status |
 |---|---|---|
 | Dec 2 | Repository, deal list, data dictionary, downloader | ✅ |
-| Dec 3 | Parse filings into sections (script written) | 🔄 |
-| Dec 3–5 | Answer key for 30 deals (360 rows located; Zaina verifying) | 🔄 |
-| Dec 5–6 | V1/V2/V3 built and tuned on development deals; prompts frozen | |
-| Dec 7 | Holdout run and scoring | |
-| Dec 8 | Quarto website and presentation | |
+| Dec 3 | Parse filings into sections | ✅ |
+| Dec 3–7 | Answer key for 30 deals, verified and frozen | ✅ |
+| Dec 7 | V1/V2/V3 built and tuned on development deals; prompts frozen | ✅ |
+| Dec 7 | Holdout run and scoring (26 of 27 deals; last one pending API spend cap) | 🔄 |
+| Dec 7–8 | Quarto website and presentation | 🔄 |
 | **Dec 9** | **Presentation** | |
 | **Dec 16** | **Final report** | |
 

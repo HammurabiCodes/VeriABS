@@ -1,0 +1,72 @@
+---
+title: "Results"
+---
+
+All numbers on this page are from the **26 holdout deals**, which were not used while building the prompts.
+
+## By version
+
+| Version | Accuracy | Hallucination | Formula, not value | Missed | Input tokens |
+|---|---|---|---|---|---|
+| V1 Full document | 97.7% | 0.0% | 1.0% | 1.0% | 5,468,933 |
+| V2 Retrieval | 97.1% | 0.0% | 1.3% | 1.6% | 1,005,265 |
+| V3 Retrieval + verification | 95.1% | 0.0% | 1.3% | 3.6% | 1,007,917 |
+
+<svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Input tokens sent to the model (holdout)">
+<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Input tokens sent to the model (holdout)</text>
+<text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
+<rect x="210" y="30" width="280.0" height="18" rx="3" fill="#4C6A92"/>
+<text x="496.0" y="43" font-size="12" fill="currentColor">5.47M</text>
+<text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
+<rect x="210" y="64" width="51.5" height="18" rx="3" fill="#5B9A8B"/>
+<text x="267.5" y="77" font-size="12" fill="currentColor">1.01M</text>
+<text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
+<rect x="210" y="98" width="51.6" height="18" rx="3" fill="#C98B3C"/>
+<text x="267.6" y="111" font-size="12" fill="currentColor">1.01M</text>
+</svg>
+
+**Accuracy** = correct / fields the filing actually states. **Hallucination** = a number that does not appear anywhere in the filing.
+**Formula, not value** = the model wrote the filing's rule in words ("the lesser of ...") where the answer key has a number.
+
+### Outcome counts
+
+| Version | Correct | Correct NOT_FOUND | Missed | Wrong value | Formula, not value | Hallucination |
+|---|---|---|---|---|---|---|
+| V1 Full document | 301 | 4 | 3 | 1 | 3 | 0 |
+| V2 Retrieval | 299 | 4 | 5 | 0 | 4 | 0 |
+| V3 Retrieval + verification | 293 | 4 | 11 | 0 | 4 | 0 |
+
+## By field
+
+| Field | Group | V1 | V2 | V3 |
+|---|---|---|---|---|
+| Initial pool balance | collateral | 100% | 100% | 100% |
+| Number of receivables | collateral | 100% | 100% | 100% |
+| Weighted average FICO score | collateral | 100% | 100% | 100% |
+| Weighted average APR | collateral | 100% | 100% | 100% |
+| Weighted average original term | collateral | 100% | 100% | 100% |
+| Weighted average remaining term | collateral | 100% | 100% | 100% |
+| Average principal balance | collateral | 100% | 100% | 100% |
+| Share of new vehicles | collateral | 96% | 96% | 88% |
+| Initial overcollateralization | structure | 92% | 88% | 88% |
+| Target overcollateralization | structure | 100% | 100% | 100% |
+| Initial reserve account | structure | 96% | 100% | 88% |
+| Required reserve account | structure | 88% | 81% | 77% |
+
+## By credit tier
+
+| Tier | Version | Deals | Accuracy | Missed |
+|---|---|---|---|---|
+| prime | V1 Full document | 14 | 95.7% | 1.8% |
+| subprime | V1 Full document | 12 | 100.0% | 0.0% |
+| prime | V2 Retrieval | 14 | 94.5% | 3.0% |
+| subprime | V2 Retrieval | 12 | 100.0% | 0.0% |
+| prime | V3 Retrieval + verification | 14 | 94.5% | 3.0% |
+| subprime | V3 Retrieval + verification | 12 | 95.8% | 4.2% |
+
+## Development deals (tuning set, for reference)
+
+On the 3 development deals, after tuning, all three versions scored 100.0%,
+100.0% and 100.0%.
+Before tuning, V2 and V3 scored 82%: retrieval was missing the sections that held the answers, which led to two fixes
+(the parser was skipping text in some filings, and retrieval now passes 7 sections instead of 5).

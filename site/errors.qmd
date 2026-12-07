@@ -1,0 +1,70 @@
+---
+title: "Error analysis"
+---
+
+Every holdout answer that was not correct, grouped by type. Of 936 holdout answers,
+31 were errors.
+
+## What went wrong, in plain words
+
+- **Formula instead of a number.** For the *required* reserve, some filings define the amount as a rule
+  ("the lesser of the closing deposit and the note balance"). The model reported that rule; the answer key has the
+  dollar amount it works out to at closing. This is a definition problem, not an invented number.
+- **Missed.** In V2 and V3 the right section sometimes was not retrieved, so the model honestly said NOT_FOUND.
+  In V3, the checker also withheld 6 answers it judged unsupported, and 6 of those were correct.
+- **Wrong value.** One reserve deposit (GM Financial) was given in dollars where the key has a percentage of an
+  *adjusted* pool balance, so the conversion was 3% off and outside the 2% tolerance.
+
+## Did verification catch anything?
+
+The code check (is the quote really in the filing, and is the number in the quote?) passed
+302 of
+303 answers with a value.
+Because the model never invented a number, there was nothing for verification to catch, and its only measurable effect
+was withholding correct answers. This is the main evidence against H2.
+
+## All errors
+
+### Formula, not value (11)
+
+| Deal | Field | Version | Model answer | Answer key | V3 check |
+|---|---|---|---|---|---|
+| TAOT_2025-A | Required reserve account | V1 | the lesser of (a) the amount deposited into the reserve account on the closing date and (b | 4750000.00 USD |  |
+| TAOT_2025-A | Required reserve account | V2 | the lesser of (a) the amount deposited into the reserve account on the closing date and (b | 4750000.00 USD |  |
+| TAOT_2025-A | Required reserve account | V3 | lesser of (a) the amount deposited into the reserve account on the closing date and (b) th | 4750000.00 USD | SUPPORTED |
+| BMWOT_2025-A | Required reserve account | V1 | the lesser of (a) the aggregate outstanding principal amount of the notes on such payment  | 4487179.49 USD |  |
+| BMWOT_2025-A | Required reserve account | V2 | lesser of (a) the aggregate outstanding principal amount of the notes on such payment date | 4487179.49 USD |  |
+| BMWOT_2025-A | Required reserve account | V3 | lesser of (a) the aggregate outstanding principal amount of the notes on such payment date | 4487179.49 USD | SUPPORTED |
+| TAOT_2025-B | Required reserve account | V1 | the lesser of (a) the amount deposited into the reserve account on the closing date and (b | 4750000.59 USD |  |
+| TAOT_2025-B | Required reserve account | V2 | the lesser of (a) the amount deposited into the reserve account on the closing date and (b | 4750000.59 USD |  |
+| TAOT_2025-B | Required reserve account | V3 | lesser of (a) the amount deposited into the reserve account on the closing date and (b) th | 4750000.59 USD | SUPPORTED |
+| CRVNA_2025-P1 | Required reserve account | V2 | an amount not less than the Reserve Account Initial Deposit | 3013911.21 USD |  |
+| CRVNA_2025-P1 | Required reserve account | V3 | an amount not less than the Reserve Account Initial Deposit | 3013911.21 USD | SUPPORTED |
+### Missed (19)
+
+| Deal | Field | Version | Model answer | Answer key | V3 check |
+|---|---|---|---|---|---|
+| TAOT_2025-A | Initial overcollateralization | V1 | NOT_FOUND | 0.00 percent |  |
+| TAOT_2025-A | Initial overcollateralization | V2 | NOT_FOUND | 0.00 percent |  |
+| TAOT_2025-A | Initial overcollateralization | V3 | NOT_FOUND | 0.00 percent | NOT_FOUND |
+| WOART_2025-A | Initial overcollateralization | V2 | NOT_FOUND | 0.00 percent |  |
+| WOART_2025-A | Initial overcollateralization | V3 | NOT_FOUND | 0.00 percent | NOT_FOUND |
+| EART_2025-1 | Share of new vehicles | V3 | 11.18 | 11.18 percent | UNSUPPORTED |
+| DRIVE_2025-1 | Initial reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
+| TAOT_2025-B | Initial overcollateralization | V1 | NOT_FOUND | 0.00 percent |  |
+| TAOT_2025-B | Initial overcollateralization | V2 | NOT_FOUND | 0.00 percent |  |
+| TAOT_2025-B | Initial overcollateralization | V3 | NOT_FOUND | 0.00 percent | NOT_FOUND |
+| HAROT_2025-2 | Required reserve account | V2 | NOT_FOUND | 0.25 percent |  |
+| HAROT_2025-2 | Required reserve account | V3 | NOT_FOUND | 0.25 percent | NOT_FOUND |
+| CRVNA_2025-P1 | Share of new vehicles | V1 | NOT_FOUND | 0.00 percent |  |
+| CRVNA_2025-P1 | Share of new vehicles | V2 | NOT_FOUND | 0.00 percent |  |
+| CRVNA_2025-P1 | Share of new vehicles | V3 | NOT_FOUND | 0.00 percent | NOT_FOUND |
+| SDART_2025-4 | Initial reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
+| DRIVE_2025-2 | Initial reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
+| EART_2025-2 | Share of new vehicles | V3 | 9.83 | 9.83 percent | UNSUPPORTED |
+| EART_2025-3 | Required reserve account | V3 | 1.00 | 1.00 percent | UNSUPPORTED |
+### Wrong value (1)
+
+| Deal | Field | Version | Model answer | Answer key | V3 check |
+|---|---|---|---|---|---|
+| GMCAR_2025-1 | Initial reserve account | V1 | 3983502.75 | 0.25 percent |  |

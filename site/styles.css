@@ -1,0 +1,11 @@
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:1rem 0 1.5rem}
+.kpi{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:12px 14px}
+.kpi .v{font-size:1.7rem;font-weight:700;line-height:1.1}
+.kpi .l{font-size:.85rem;opacity:.8}
+table.deal td,table.deal th{font-size:.85rem;padding:4px 6px;vertical-align:top}
+.o-correct,.o-correct_not_found{background:rgba(60,160,90,.18)}
+.o-missed{background:rgba(220,170,40,.25)}
+.o-wrong_value,.o-formula_not_value{background:rgba(230,120,40,.25)}
+.o-hallucination{background:rgba(210,50,50,.28)}
+details{margin:.4rem 0}

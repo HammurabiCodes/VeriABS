@@ -1,0 +1,64 @@
+---
+title: "Method & code"
+---
+
+## Pipeline
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 Acquire | `scripts/01_acquire.py` | Downloads each prospectus (Form 424B5) from SEC EDGAR, at a polite rate |
+| 2 Parse | `scripts/02_parse.py` | HTML → clean text; tables become `label \| value` lines; splits into sections with printed page numbers |
+| 3 Extract | `scripts/03_extract.py` | Runs V1, V2 and V3 with Gemini (structured JSON output, temperature 0) |
+| 4 Evaluate | `scripts/04_evaluate.py` | Scores every answer against the answer key and writes the metrics |
+| 5 Site | `scripts/05_build_site.py` | Builds this website from the saved results (no AI calls) |
+| Check | `scripts/check_retrieval.py` | Measures retrieval on its own: was the answer even in the text sent to the model? |
+
+## The three versions
+
+| Version | The model sees | It must return |
+|---|---|---|
+| V1 Full document | The whole prospectus (≈120k–250k tokens) | Value or NOT_FOUND |
+| V2 Retrieval | The 7 sections with the most keyword hits, per field group | Value or NOT_FOUND |
+| V3 Retrieval + verification | The same 7 sections | Value **and a verbatim quote**, then a code check and a model check |
+
+**Why keyword retrieval, not embeddings?** It is transparent (you can see exactly why a section was picked), free,
+and prospectuses use very standard vocabulary. The separate retrieval check found the answer inside the retrieved text
+for 100% of development fields and 88% of holdout fields.
+
+## Answer key
+
+360 rows (12 fields × 30 deals), each with value, printed page and verbatim source quote. The first 10 deals were checked
+in full by hand; for the other 20, every value the text search could not locate was found by hand, and a random 25%
+of the rest was audited (0 errors in 52 rows). The key was frozen before any model output existed.
+
+## Research rules
+
+- Prompts and retrieval settings were tuned on 3 development deals only, then frozen on 2026-12-07, before the holdout run.
+- Every model response is saved, and every call is logged with model, temperature and prompt version.
+- Two scoring rules were added and documented: reserve values may be given in dollars or percent (decided before the holdout run),
+  and formula answers are labelled separately from hallucinations (decided after; it does not change accuracy).
+
+## Limitations
+
+- 29 deals, all 2025 auto ABS prospectuses: results may not carry over to other asset classes or longer, less standardized documents.
+- One model (gemini-3.5-flash). A smaller-context or older model could benefit more from retrieval.
+- 154 answer-key rows on the added deals were covered by the random audit rather than checked one by one.
+
+## Fields
+
+| Field_Name | Group | Definition | Unit |
+|---|---|---|---|
+| Initial pool balance | collateral | Aggregate principal balance of the receivables in the pool as of the cutoff date (the statistical pool if the final pool is not stated) | USD |
+| Number of receivables | collateral | Number of loan contracts in the pool as of the cutoff date | count |
+| Weighted average FICO score | collateral | Weighted average credit score of the obligors at origination, weighted by principal balance | score |
+| Weighted average APR | collateral | Weighted average annual percentage rate (contract rate) of the receivables | percent |
+| Weighted average original term | collateral | Weighted average original term to maturity of the receivables | months |
+| Weighted average remaining term | collateral | Weighted average remaining term to maturity as of the cutoff date | months |
+| Average principal balance | collateral | Average principal balance per receivable as of the cutoff date | USD |
+| Share of new vehicles | collateral | Percentage of the pool (by principal balance) secured by new vehicles | percent |
+| Initial overcollateralization | structure | Overcollateralization at closing, as a percentage of the initial pool balance | percent |
+| Target overcollateralization | structure | Target (required) overcollateralization level as a percentage of the initial (or current) pool balance, as stated | percent |
+| Initial reserve account | structure | Amount deposited into the reserve account (or reserve fund) at closing, as stated: a percentage of the initial pool balance, or a dollar amount | percent or USD |
+| Required reserve account | structure | Specified (required) reserve account balance after closing, as stated: a percentage of the initial pool balance, or a dollar amount | percent or USD |
+
+Code: [github.com/HammurabiCodes/VeriABS](https://github.com/HammurabiCodes/VeriABS) (private).

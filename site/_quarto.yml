@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "VeriABS"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: results.qmd
+        text: Results
+      - href: errors.qmd
+        text: Error analysis
+      - href: explorer.qmd
+        text: Deal explorer
+      - href: method.qmd
+        text: Method & code
+  page-footer: "VeriABS · Zaina Tamimi · Rutgers MSBA · Public SEC EDGAR data only. Not investment advice."
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    css: styles.css
