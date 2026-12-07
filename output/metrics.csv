@@ -1,5 +1,5 @@
 split,version,fields,exist_in_filing,correct,wrong_value,hallucination,missed,correct_not_found,accuracy,hallucination_rate,miss_rate,level,field_id,credit_tier
-development,V1,36,34,33,1,0,0,2,0.9706,0.0,0.0,version,,
+development,V1,36,34,34,0,0,0,2,1.0,0.0,0.0,version,,
 development,V2,36,34,34,0,0,0,2,1.0,0.0,0.0,version,,
 development,V3,36,34,34,0,0,0,2,1.0,0.0,0.0,version,,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,avg_principal_balance,
@@ -7,7 +7,7 @@ development,V1,3,2,2,0,0,0,1,1.0,0.0,0.0,field,initial_oc_pct,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,initial_pool_balance,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,num_receivables,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,pct_new_vehicles,
-development,V1,3,3,2,1,0,0,0,0.6667,0.0,0.0,field,reserve_initial,
+development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,reserve_initial,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,reserve_required,
 development,V1,3,2,2,0,0,0,1,1.0,0.0,0.0,field,target_oc_pct,
 development,V1,3,3,3,0,0,0,0,1.0,0.0,0.0,field,wa_apr,
@@ -39,7 +39,7 @@ development,V3,3,3,3,0,0,0,0,1.0,0.0,0.0,field,wa_fico,
 development,V3,3,3,3,0,0,0,0,1.0,0.0,0.0,field,wa_original_term,
 development,V3,3,3,3,0,0,0,0,1.0,0.0,0.0,field,wa_remaining_term,
 development,V1,24,22,22,0,0,0,2,1.0,0.0,0.0,credit_tier,,prime
-development,V1,12,12,11,1,0,0,0,0.9167,0.0,0.0,credit_tier,,subprime
+development,V1,12,12,12,0,0,0,0,1.0,0.0,0.0,credit_tier,,subprime
 development,V2,24,22,22,0,0,0,2,1.0,0.0,0.0,credit_tier,,prime
 development,V2,12,12,12,0,0,0,0,1.0,0.0,0.0,credit_tier,,subprime
 development,V3,24,22,22,0,0,0,2,1.0,0.0,0.0,credit_tier,,prime

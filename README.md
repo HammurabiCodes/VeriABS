@@ -66,6 +66,8 @@ Each extraction is compared with a human-verified answer key (value, page, verba
 
 **Accuracy** is computed only over fields that exist in the filing, so a correct `NOT_FOUND` is never penalized.
 
+**Reserve fields** are defined "as stated: a percentage or a dollar amount", so a reserve value is also correct when it is the same deposit in the other unit (converted through the deal's initial pool balance, within 2%). This rule was set on 2026-12-07 from development results, before any holdout run.
+
 ## Research rules
 
 1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 27 holdout deals.

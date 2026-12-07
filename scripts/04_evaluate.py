@@ -55,8 +55,32 @@ def matches(pred: str, key_row: pd.Series) -> bool:
         return True
     # Reserve fields: the filing often states both a $ amount and the % it equals; either counts
     if key_row["field_id"].startswith("reserve_"):
-        return any(same(p[0], y) for y in numbers(key_row["source_quote"]))
+        if any(same(p[0], y) for y in numbers(key_row["source_quote"])):
+            return True
+        return same_deposit_other_unit(p[0], key_row)
     return False
+
+
+def same_deposit_other_unit(pred: float, key_row: pd.Series) -> bool:
+    """Reserve fields: accept the same deposit stated in the other unit ($ vs % of the pool).
+
+    Why: the data dictionary defines both reserve fields "as stated: a percentage of the initial
+    pool balance, or a dollar amount". Filings often give both ("$22,487,571.11" and "1.00% of the
+    Pool Balance"), so either form is a correct reading. We convert through the deal's
+    initial_pool_balance from the answer key and allow 2% relative difference, because filings
+    say "approximately". Rule decided on 2026-12-07 from development results, before any holdout run.
+    """
+    pool = numbers(key_row.get("pool", ""))
+    key = numbers(key_row["value"])
+    if not pool or not key or pool[0] == 0:
+        return False
+    pool, key = pool[0], key[0]
+    pred_is_pct = pred <= 100       # a deposit of $100 or less is not realistic, so small values are %
+    key_is_pct = key_row["unit"] == "percent"
+    if pred_is_pct == key_is_pct:
+        return False                 # same unit: already handled by the normal comparison
+    converted = pred / pool * 100 if key_is_pct else pred / 100 * pool
+    return abs(converted - key) <= 0.02 * abs(key)
 
 
 _text_cache: dict[str, str] = {}
@@ -80,7 +104,8 @@ def classify(row: pd.Series) -> str:
     if pred_nf:
         return "missed"
     key_row = pd.Series({"value": row["value_key"], "unit": row["unit_key"],
-                         "field_id": row["field_id"], "source_quote": row["source_quote_key"]})
+                         "field_id": row["field_id"], "source_quote": row["source_quote_key"],
+                         "pool": row.get("pool_key", "")})
     if matches(row["value_pred"], key_row):
         return "correct"
     return "wrong_value" if in_filing(row["value_pred"], row["deal_id"]) else "hallucination"
@@ -111,6 +136,9 @@ def main() -> None:
     df = ext.merge(key[["deal_id", "field_id", "value", "unit", "source_quote", "ambiguous"]],
                    on=["deal_id", "field_id"], suffixes=("_pred", "_key"), how="left")
     df = df.merge(deals, on="deal_id")
+    # Each deal's initial pool balance from the answer key, used to compare reserve $ and % (see above)
+    pool = key[key.field_id == "initial_pool_balance"][["deal_id", "value"]].rename(columns={"value": "pool_key"})
+    df = df.merge(pool, on="deal_id", how="left")
     df["outcome"] = df.apply(classify, axis=1)
     df.to_csv(OUT_DIR / "scored.csv", index=False)
 
