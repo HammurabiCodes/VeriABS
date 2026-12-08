@@ -152,10 +152,13 @@ PARAS = {
          "With 12 to 14 deals per tier, none of these patterns is conclusive."),
     64: (None,
          "Across 972 holdout answers (324 per version), 12 were errors under strict revised scoring (11 with derived "
-         "credit), against 32 in the first scoring. I read every one. The 21 that are no longer errors were "
-         "definitional: 11 rule answers that match the filing's own rule, 9 zero or not-stated values that the "
-         "corrected key now treats the way the filing does, and one dollar reserve that the filing states in both "
-         "units. None of the remaining errors is an invented number. They fall into four groups."),
+         "credit), against 32 in the first scoring. I read every one. The revisions resolved 20 errors under strict "
+         "scoring and 21 with derived credit. The 21 were definitional: 11 rule answers that match the filing's own "
+         "rule, 9 zero or not-stated values that the corrected key now treats the way the filing does, and one dollar "
+         "reserve that the filing states in both units. Under strict scoring, one answer that the first scoring "
+         "counted as correct becomes an error (V1's Carvana reserve floor), which is why the strict figure is 20. None "
+         "of the remaining errors is an invented number. They fall into three groups, and I discuss what verification "
+         "flagged separately."),
     65: ("1. Correct answers withheld by verification (6 errors, V3 only).",
          " The model check rated five correct values UNSUPPORTED: three were reserves stated as \"not less than "
          "1.00%\" (Drive 2025-1 and 2025-2, Santander Drive 2025-4), where the checker doubted that a minimum is the "
@@ -172,7 +175,7 @@ PARAS = {
          "reading the retrieved table, were correct. For Carvana 2025-P1, V1 gave the required reserve as "
          "$3,013,911.21, which is the minimum the filing sets, not the requirement itself; it counts only with derived "
          "credit."),
-    68: ("4. What verification flagged.",
+    68: ("What verification flagged.",
          " Besides the 6 withheld answers, V3 rated 94 answers AMBIGUOUS and kept them with a review flag; all 94 "
          "matched the key. In total the gate accepted 215 of V3's 324 holdout answers (66%), flagged 94 (29%) and "
          "withheld 6 (2%), and 9 had no candidate. A withheld candidate matched the key every time. As a separate "
