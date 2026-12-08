@@ -28,11 +28,11 @@ are future extensions, not part of these results.
 | Version | The model sees | It must return |
 |---|---|---|
 | V1 Full document | The whole prospectus (≈120k–250k tokens), all 12 fields in one call | Value or NOT_FOUND |
-| V2 Retrieval | The 7 sections with the most keyword hits, in two calls (6 collateral fields, 6 structure fields) | Value or NOT_FOUND |
+| V2 Retrieval | The 7 sections with the most keyword hits, in two calls (8 collateral fields, 4 structural fields) | Value or NOT_FOUND |
 | V3 Retrieval + verification | The same 7 sections and grouping | Value **and a verbatim quote**, then a code check and a model check |
 
 - **V1 → V2** changes two things at once: the text the model sees (whole document vs retrieved sections) *and* the grouping
-  (one call for 12 fields vs two calls of 6). A difference between them cannot be put on retrieval alone.
+  (one 12-field call vs two calls covering eight collateral fields and four structural fields). A difference between them cannot be put on retrieval alone.
 - **V2 → V3** also changes two things: the model must write a quote, *and* a verification gate can withhold the answer.
   Scoring V3's answer before the gate separates the two: before the gate V3 matched V2 exactly (315/317);
   all of V3's loss came from the gate.

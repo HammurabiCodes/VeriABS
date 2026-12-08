@@ -109,7 +109,13 @@ def write(name: str, title: str, body: str) -> None:
 
 
 def n_right(v: str) -> int:
+    """Right with derived credit (sensitivity check)."""
     return int(comp.loc[v, "rev_correct_any"])
+
+
+def n_strict(v: str) -> int:
+    """Right under strict scoring (stated values and rules only): the headline."""
+    return int(hold_v.loc[v, ["correct", "correct_rule"]].sum())
 
 
 SITE.mkdir(exist_ok=True)
@@ -165,8 +171,8 @@ details{margin:.4rem 0}
 v1, v2, v3, v3c = (hold_v.loc[v] for v in ("V1", "V2", "V3", "V3_candidate"))
 disc = int(v1.disclosed_in_filing)
 total_answers = int(hold_v.loc[["V1", "V2", "V3"]].fields.sum())
-p_v3v2 = st.loc[("revised", "V3 minus V2"), "mcnemar_exact_p"]
-p_v2v1 = st.loc[("revised", "V2 minus V1"), "mcnemar_exact_p"]
+p_v3v2 = st.loc[("revised_strict", "V3 minus V2"), "mcnemar_exact_p"]
+p_v2v1 = st.loc[("revised_strict", "V2 minus V1"), "mcnemar_exact_p"]
 ext_saving = 1 - tok_ext_in["V2"] / tok_ext_in["V1"]
 
 home = f"""
@@ -178,20 +184,27 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 <div class="kpis">
 <div class="kpi"><div class="v">{n_hold}</div><div class="l">holdout deals scored ({n_dev} more used for tuning)</div></div>
 <div class="kpi"><div class="v">{total_answers}</div><div class="l">holdout answers scored</div></div>
-<div class="kpi"><div class="v">{n_right('V1')}/{disc}</div><div class="l">disclosed fields right, full document (V1)</div></div>
-<div class="kpi"><div class="v">{int(hold_v.loc[['V1', 'V2', 'V3']].hallucination.sum())}</div><div class="l">numbers not found anywhere in the filing, all versions</div></div>
+<div class="kpi"><div class="v">{n_strict('V1')}/{disc}</div><div class="l">disclosed fields right, full document (V1, strict)</div></div>
+<div class="kpi"><div class="v">{int(hold_v.loc[['V1', 'V2', 'V3']].hallucination.sum())}</div><div class="l">numeric hallucinations flagged by the scorer (filing-wide rule), all versions</div></div>
 </div>
 
-## Findings (revised scoring, 8 December 2026)
+## Findings (revised strict scoring, post-hoc)
 
-1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, {n_right('V1')}/{disc})
-   and reading only retrieved sections (V2, {n_right('V2')}/{disc}) were practically tied (paired test p = {p_v2v1:.2f}).
+These results rescore the saved answers of the holdout run with revised field rules and seven logged answer-key
+corrections, made after the holdout results were seen. **Strict** scoring counts stated values and rules only; crediting
+amounts derived from stated inputs is shown as a sensitivity check on the [Results](results.qmd) page.
+
+
+1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, {n_strict('V1')}/{disc})
+   and reading only retrieved sections (V2, {n_strict('V2')}/{disc}) were tied (paired test p = {p_v2v1:.2f}).
    V2 sent {pct(ext_saving)} fewer extraction input tokens. V1 and V2 differ in two ways at once (the text they see, and
-   12 fields in one call versus two groups of 6), so this compares two designs, not retrieval alone.
-2. **H2, verification reduces hallucination: not testable here.** Under the strict rule (a number that appears nowhere in the
-   filing) no version hallucinated, so there was nothing to remove. The V3 gate withheld {withheld_n} answers and
-   {withheld_right} of the {withheld_n} were correct, so V3's final answers ({n_right('V3')}/{disc}) were less accurate than
-   its own answers before the gate ({int(comp.loc['V3_candidate (before verifier)', 'rev_correct_any'])}/{disc};
+   one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
+   designs, not retrieval alone.
+2. **H2, verification reduces hallucination: not testable here.** The scorer flagged zero numeric
+   hallucinations under its filing-wide rule (every number in an answer appears somewhere in the filing), so there was
+   nothing to remove. The V3 gate withheld {withheld_n} candidates and {withheld_right} of the {withheld_n} matched the
+   key, so V3's final answers ({n_strict('V3')}/{disc}) were less accurate than its own answers before the gate
+   ({n_strict('V3_candidate')}/{disc};
    V3 vs V2 p = {p_v3v2:.3f}).
 3. **Most of the original "structural" errors were about definitions, not reading.** With rules, zeros and
    dollar/percent forms scored as the filing states them, every version answers the required reserve and
@@ -202,21 +215,21 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
 values. These results come from issuers that also appear in the development set, so they say little about unseen issuers.
 
-{bar_chart({k: hold_v.loc[k].accuracy for k in ['V1', 'V2', 'V3', 'V3_candidate']}, "Holdout accuracy (revised scoring)", xmax=1)}
+{bar_chart({k: hold_v.loc[k].strict_accuracy for k in ['V1', 'V2', 'V3', 'V3_candidate']}, "Holdout accuracy (revised strict scoring)", xmax=1)}
 
 *{n_hold} holdout deals, 12 fields each, gemini-3.5-flash at temperature 0. Prompts were tuned on {n_dev} development deals
 and frozen before the holdout run. The original benchmark (V1 312/320, V2 311/320, V3 305/320) is kept for comparison on the
-[Results](results.qmd) page.*
+[Results](results.qmd) page. With credit for a derived amount, V1 is {n_right('V1')}/{disc} (Carvana 2025-P1's minimum
+required reserve given in dollars).*
 """
 write("index.qmd", "VeriABS: Verified AI for Asset-Backed Securities", home)
 
 # ---------- Results ---------------------------------------------------------------------------
 vt_disp = pd.DataFrame({
     "Version": [VERSIONS.get(v, "V3 before the verifier") for v in ["V1", "V2", "V3", "V3_candidate"]],
-    "Right / disclosed": [f"{int(hold_v.loc[v, ['correct', 'correct_rule', 'correct_derived']].sum())}/{int(hold_v.loc[v].disclosed_in_filing)}"
-                          for v in ["V1", "V2", "V3", "V3_candidate"]],
-    "Accuracy": [pct(hold_v.loc[v].accuracy) for v in ["V1", "V2", "V3", "V3_candidate"]],
+    "Right, strict": [f"{n_strict(v)}/{int(hold_v.loc[v].disclosed_in_filing)}" for v in ["V1", "V2", "V3", "V3_candidate"]],
     "Strict accuracy": [pct(hold_v.loc[v].strict_accuracy) for v in ["V1", "V2", "V3", "V3_candidate"]],
+    "With derived credit": [pct(hold_v.loc[v].accuracy) for v in ["V1", "V2", "V3", "V3_candidate"]],
     "Missed": [int(hold_v.loc[v].missed) for v in ["V1", "V2", "V3", "V3_candidate"]],
     "Withheld": [int(hold_v.loc[v].withheld) for v in ["V1", "V2", "V3", "V3_candidate"]],
     "Hallucination": [int(hold_v.loc[v].hallucination) for v in ["V1", "V2", "V3", "V3_candidate"]],
@@ -241,7 +254,8 @@ for v in VERSIONS:
     orig_rows.append({"Version": VERSIONS[v],
                       "Original: correct": f"{int(c.orig_correct)}/{int(c.orig_disclosed)} ({pct(c.orig_accuracy)})",
                       "Original: errors": f"{int(c.orig_missed)} missed, {int(c.orig_formula_not_value)} formula, {int(c.orig_wrong_value)} wrong",
-                      "Revised: right": f"{int(c.rev_correct_any)}/{int(c.rev_disclosed)} ({pct(c.rev_accuracy)})",
+                      "Revised: right, strict": f"{n_strict(v)}/{int(c.rev_disclosed)} ({pct(c.rev_strict_accuracy)})",
+                      "Revised: with derived credit": f"{int(c.rev_correct_any)}/{int(c.rev_disclosed)} ({pct(c.rev_accuracy)})",
                       "Revised: errors": f"{int(c.rev_missed)} missed, {int(c.rev_withheld)} withheld, {int(c.rev_wrong_value)} wrong"})
 chg = changes[changes.split == "holdout"].groupby("reason").size().reset_index(name="Answers").rename(columns={"reason": "Why the outcome changed"})
 
@@ -255,7 +269,7 @@ for v in VERSIONS:
                      "Verifier input tokens": f"{int(vr.input_tokens.sum()):,}" if len(vr) else "0",
                      "Thinking tokens": f"{int(t.thinking_tokens.sum()):,}",
                      "Total tokens": f"{int(t.total_tokens.sum()):,}"})
-st_disp = stats[stats.scoring == "revised"][["comparison", "a_right_b_wrong", "a_wrong_b_right", "difference",
+st_disp = stats[stats.scoring == "revised_strict"][["comparison", "a_right_b_wrong", "a_wrong_b_right", "difference",
                                              "mcnemar_exact_p", "boot_ci_low", "boot_ci_high"]]
 st_disp = st_disp.assign(difference=st_disp.difference.map(lambda x: f"{100 * x:+.1f} pts"),
                          interval=[f"{100 * a:+.1f} to {100 * b:+.1f} pts" for a, b in zip(st_disp.boot_ci_low, st_disp.boot_ci_high)])
@@ -265,15 +279,17 @@ st_disp = st_disp[["comparison", "a_right_b_wrong", "a_wrong_b_right", "differen
 
 results = f"""
 All numbers on this page are from the **{n_hold} holdout deals**, which were not used while building the prompts.
-They use the **revised scoring** of 8 December 2026; the original numbers are in the comparison table below.
+They use the **revised strict scoring** (rules and labels revised on 7 December 2026, after the holdout run); the original numbers are in the comparison table below.
 
 ## By version
 
 {md_table(vt_disp)}
 
-**Accuracy** = answers that give the value or rule the filing states, or an amount correctly derived from stated inputs,
-divided by the {disc} fields the filings disclose. **Strict accuracy** does not count derived amounts.
-**Hallucination** = a number that appears nowhere in the filing. That rule does *not* say whether a number belongs to the
+**Strict accuracy** (the headline) = answers that give the value or rule the filing states, divided by the {disc} fields
+the filings disclose. **With derived credit** also counts an amount correctly worked out from stated inputs; it is a
+sensitivity check, and it changes one answer (V1's Carvana 2025-P1 required reserve, a minimum given in dollars).
+Both rescore the same saved answers with rules and labels revised after the holdout run.
+**Hallucination** = a number that appears nowhere in the filing (the scorer's filing-wide rule). That rule does *not* say whether a number belongs to the
 field: a real number from the wrong line is a wrong value, and V3's quotes are checked separately ([Error analysis](errors.qmd)).
 **V3 before the verifier** scores the answer V3's model gave before its verification gate.
 
@@ -281,13 +297,16 @@ field: a real number from the wrong line is a wrong value, and V3's quotes are c
 
 {md_table(counts)}
 
-## Paired tests (revised)
+## Paired tests (revised strict scoring)
 
 Each version answered the same questions, so the tests compare them question by question.
 
 {md_table(st_disp)}
 
 With three comparisons, a cautious reader would ask for p below about 0.017 (0.05 / 3); none of the differences passes that bar.
+With derived credit (V1 also gets the Carvana reserve floor), V3 vs V1 becomes {int(st.loc[("revised_with_derived_credit", "V3 minus V1"), "a_right_b_wrong"])} to
+{int(st.loc[("revised_with_derived_credit", "V3 minus V1"), "a_wrong_b_right"])}, p = {st.loc[("revised_with_derived_credit", "V3 minus V1"), "mcnemar_exact_p"]:.3f};
+the other two comparisons do not change in direction, and none passes the bar.
 The direction is consistent, though: the verification gate is the only step that lowered accuracy.
 
 ## Original versus revised scoring
@@ -351,7 +370,9 @@ v3n = int(ver_h.answers.sum())
 
 errors = f"""
 Every holdout answer that was not right under the revised scoring, grouped by type. Of {total_answers} holdout answers,
-{len(errs)} were errors.
+{len(errs)} were errors when an amount derived from stated inputs gets credit. Under strict scoring there are
+{len(errs) + int(hold_v.loc[['V1', 'V2', 'V3']].correct_derived.sum())}: V1 also gave Carvana 2025-P1's required reserve as its
+minimum in dollars ($3,013,911.21) instead of the filing's floor rule.
 
 ## What went wrong, in plain words
 
@@ -375,8 +396,9 @@ withheld {withheld_n} ({pct(withheld_n / v3n)}), and had no candidate for {int(g
 
 {md_table(ver_disp)}
 
-**Zero hallucinations is not the same as "the evidence supports the field".** A separate, rule-based check asks whether
-V3's quote names the field and its date (for example "closing date" for the initial reserve, "payment date" or "specified"
+**Zero numeric hallucinations is not the same as "the evidence supports the field".** The scorer's filing-wide rule only
+asks whether each number in an answer appears somewhere in the filing. A separate automated quote check looks for number,
+field and date cues: it asks whether V3's quote contains the number and names the field and its date (for example "closing date" for the initial reserve, "payment date" or "specified"
 for the required reserve). {int(kept.quote_supports_field.sum())} of the {int(kept.answers.sum())} answers V3 kept pass it.
 The ones that do not are mostly table rows quoted without the header that says what the column is, which is exactly where
 an analyst should look.
@@ -513,13 +535,13 @@ are future extensions, not part of these results.
 | Version | The model sees | It must return |
 |---|---|---|
 | V1 Full document | The whole prospectus (≈120k–250k tokens), all 12 fields in one call | Value or NOT_FOUND |
-| V2 Retrieval | The 7 sections with the most keyword hits, in two calls (6 collateral fields, 6 structure fields) | Value or NOT_FOUND |
+| V2 Retrieval | The 7 sections with the most keyword hits, in two calls (8 collateral fields, 4 structural fields) | Value or NOT_FOUND |
 | V3 Retrieval + verification | The same 7 sections and grouping | Value **and a verbatim quote**, then a code check and a model check |
 
 - **V1 → V2** changes two things at once: the text the model sees (whole document vs retrieved sections) *and* the grouping
-  (one call for 12 fields vs two calls of 6). A difference between them cannot be put on retrieval alone.
+  (one 12-field call vs two calls covering eight collateral fields and four structural fields). A difference between them cannot be put on retrieval alone.
 - **V2 → V3** also changes two things: the model must write a quote, *and* a verification gate can withhold the answer.
-  Scoring V3's answer before the gate separates the two: before the gate V3 matched V2 exactly ({int(comp.loc['V3_candidate (before verifier)', 'rev_correct_any'])}/{disc});
+  Scoring V3's answer before the gate separates the two: before the gate V3 matched V2 exactly ({n_strict('V3_candidate')}/{disc});
   all of V3's loss came from the gate.
 
 ## Scoring rules (revised 8 December 2026)

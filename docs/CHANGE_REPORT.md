@@ -1,28 +1,30 @@
-# VeriABS review: change report (December 7, 2026)
+# VeriABS review: change report (December 7, 2026; updated December 8 after Zaina’s review)
 
 This report lists what changed in the evaluator, the answer key and the claims, what was checked, and what is still missing. **No new API calls were made**: every number below comes from the saved model responses of the December 7 holdout run. The original scorer, key and results are kept unchanged and can still be reproduced.
 
 ## 1. Headline numbers, original vs revised (27 holdout deals)
 
-| | Original scoring | Revised scoring |
-|---|---|---|
-| Fields the filings disclose | 320 of 324 | 317 of 324 (3 labels became NOT_FOUND) |
-| V1 full document | 97.5% (312) | **99.7% (316)**, 1 of them derived |
-| V2 retrieval | 97.2% (311) | **99.4% (315)** |
-| V3 retrieval + verification | 95.3% (305) | **97.5% (309)** |
-| V3 before the gate ("candidate") | not measured | 99.4% (315) |
-| Hallucinations, every version | 0 | 0 |
-| Errors in 972 answers | 32 | 11 |
-| V2 − V1 (McNemar p; bootstrap 95% CI) | −0.3 pts (1.00; −1.6 to +0.9) | −0.3 pts (1.00; −1.3 to +0.6) |
-| V3 − V2 | −1.9 pts (0.031; −3.1 to −0.6) | −1.9 pts (0.031; −3.2 to −0.6) |
-| V3 − V1 | −2.2 pts (0.065; −4.1 to −0.3) | −2.2 pts (0.039; −3.8 to −0.6) |
+**Headline = revised strict scoring** (stated values and rules only). Derived credit is a sensitivity check that changes one answer: V1's Carvana 2025-P1 required reserve, given as its $3,013,911.21 minimum where the filing defines a floor. All revised figures are post-hoc: rules and labels were revised after the holdout run and applied to the same saved responses.
+
+| | Original scoring | Revised strict (headline) | Revised with derived credit |
+|---|---|---|---|
+| Fields the filings disclose | 320 of 324 | 317 of 324 (3 labels became NOT_FOUND) | same |
+| V1 full document | 97.5% (312) | **99.4% (315)** | 99.7% (316) |
+| V2 retrieval | 97.2% (311) | **99.4% (315)** | 99.4% (315) |
+| V3 retrieval + verification | 95.3% (305) | **97.5% (309)** | 97.5% (309) |
+| V3 before the gate ("candidate") | not measured | 99.4% (315) | 99.4% (315) |
+| Numeric hallucinations (filing-wide rule), every version | 0 | 0 | 0 |
+| Errors in 972 answers | 32 | 12 | 11 |
+| V2 − V1 (McNemar p; bootstrap 95% CI) | −0.3 pts (1.00; −1.6 to +0.9) | 0.0 pts, 2 vs 2 (1.00; −1.3 to +1.3) | −0.3 pts (1.00; −1.3 to +0.6) |
+| V3 − V2 | −1.9 pts (0.031; −3.1 to −0.6) | −1.9 pts, 6 vs 0 (0.031; −3.2 to −0.6) | same |
+| V3 − V1 | −2.2 pts (0.065; −4.1 to −0.3) | −1.9 pts, 8 vs 2 (0.11; −3.8 to 0.0) | −2.2 pts, 8 vs 1 (0.039; −3.8 to −0.6) |
 | Extraction input tokens V1 / V2 / V3 | 5.65M / 1.05M / 1.05M | same (81.4% fewer for V2) |
 | Verifier tokens (V3) | not logged | 56,559 input, 183,261 total (recovered from saved responses) |
 | Total tokens V1 / V2 / V3 | not reported | 5.73M / 1.15M / 1.38M |
 
 No paired comparison passes a Bonferroni bar of 0.05 / 3 = 0.017.
 
-The 11 remaining errors are: 6 correct answers withheld by V3's verifier, 4 retrieval misses (World Omni 2025-A initial OC and Honda 2025-2 required reserve, each in V2 and V3), and 1 wrong value (V1, Exeter Select 2025-1 FICO 669 vs 645).
+Under strict scoring the 12 remaining errors are V1's Carvana reserve floor plus the 11 below. With derived credit, the 11 remaining errors are: 6 correct answers withheld by V3's verifier, 4 retrieval misses (World Omni 2025-A initial OC and Honda 2025-2 required reserve, each in V2 and V3), and 1 wrong value (V1, Exeter Select 2025-1 FICO 669 vs 645).
 
 Of the 70 answers whose outcome changed (`output/revised/changes.csv`):
 - 42 were rule answers already scored correct, now labelled "correct rule" (no accuracy change; 3 of them development);
@@ -32,11 +34,11 @@ Of the 70 answers whose outcome changed (`output/revised/changes.csv`):
 
 ## 2. Which conclusions changed, and why
 
-- **Unchanged:** the ranking (V1 ≥ V2 > V3), H1 not supported, H2 not supported, zero hallucinations, the 81% token saving.
+- **Unchanged:** V3 last, V1 and V2 tied or nearly tied (exactly tied under strict scoring), H1 not supported, H2 not supported, zero hallucinations, the 81% token saving.
 - **Changed: where the errors come from.** The original "formula instead of a number" (11) and "zero read as not stated" (9) errors were mostly definitional. The key or the scorer treated a rule or an unstated zero as a number. Once the key states what each filing actually discloses, those are not model errors.
 - **Changed: "structural fields are hard."** The lowest field accuracy went from 78% to 89% (V3, initial reserve, entirely from withheld answers). V1 is 100% on every structural field.
 - **Changed: credit tier.** "Subprime filings were easier" no longer holds. V1 is 100% on prime and subprime alike, and V3's withheld answers are all on subprime deals.
-- **Changed: V3 vs V1.** The p-value is now 0.039 instead of 0.065. It is still above the Bonferroni bar, so I describe it as a small, consistent loss, not a firm result.
+- **Changed: V3 vs V1.** Under strict scoring p = 0.11 (bootstrap upper bound 0.0); with derived credit 0.039; originally 0.065. None is below the Bonferroni bar, so I describe it as a small, consistent loss, not a firm result.
 - **New: H2's only effect is the gate.** V3's candidate answers are exactly as accurate as V2's, so asking for quotes did not change accuracy. The loss comes entirely from the gate withholding correct answers.
 - **New caveats stated everywhere:**
   - V1 vs V2 changes both the context and the field grouping.
@@ -131,12 +133,17 @@ Of the 70 answers whose outcome changed (`output/revised/changes.csv`):
 
 ## 8. Missing evidence and what I need from you
 
-1. **Confirm the seven label corrections and the spot checks.** I checked them against the parsed local 424B5 text, not the PDF pages. Please open the three Toyota/BMW/Carvana reserve passages (accessions are in `label_corrections.csv`) and say whether you agree.
-2. **Decide which numbers to present on Dec 9.** The original deck is untouched. Revised slides are in `presentation/deck_revised/`; they need to be swapped into the deck in project files.
-3. **Review the revised report.** `report/VeriABS_Final_Report_revised.docx` was made from your .docx with python-docx. The report's build script (`build.js`) needs Node, which is not installed here, so `build.js` itself was not updated.
-4. **The 52-row audit has no log of its own.** If you have notes from it, add them; otherwise the report says the workbook is the only record.
-5. **Not measured:** latency, dollar cost and analyst time savings. The report calls time savings a hypothesis.
-6. **Not in git:**
-   - `data/processed/` (42 MB, needed for the hallucination check) and `output/raw_responses/` (33 MB, needed for token accounting) are untracked, as before. The report's line "every saved model response is in the repository" is only true if you commit them or attach them elsewhere.
+Resolved on December 8:
+- **Label corrections:** Zaina confirmed all seven against the SEC prospectuses (recorded in `label_corrections.csv` and `key_evidence.csv`). The Toyota and BMW rules now keep the payment timing ("after giving effect to all payments of principal on that payment date"), and the Carvana rule is recorded as a floor whose dollar amount counts only with derived credit. Rescoring with this wording changes no outcome.
+- **Numbers for Dec 9:** the revised slides lead with strict scores, with derived credit and the original scores in the footnote and the rescore labelled post-hoc. The cost slide now describes the grouping as one 12-field call versus two calls covering eight collateral fields and four structural fields (the earlier "two calls of 6" was wrong, and was fixed in the README, site and report too). The error slide labels its 11 as the count with derived credit (12 strict).
+- **Report:** strict scores first everywhere, the audit described as documented, the verification claim narrowed, and the reproducibility statement corrected (see `report/revise_report.py`).
+
+Still open:
+1. **Layout.** The revised slides are HTML replacements; the assembled deck was not available here for a layout check. The error slide gained one line.
+2. **Final Word pass on the revised report.** `report/VeriABS_Final_Report_revised.docx` was made from your .docx with python-docx. The report's build script (`build.js`) needs Node, which is not installed here, so `build.js` itself was not updated.
+3. **The 52-row audit has no log of its own.** If you have notes from it, add them; otherwise the report says the workbook is the only record.
+4. **Not measured:** latency, dollar cost and analyst time savings. The report calls time savings a hypothesis.
+5. **Not in git:**
+   - `data/processed/` (42 MB, needed for the hallucination check) and `output/raw_responses/` (33 MB, needed for token accounting) are untracked, as before. The report now says they are retained separately, outside the repository.
    - The report .docx files are untracked, as the original was.
-7. **Decision changed.** The earlier rules (reserves in either $ or % with 2% slack, and a "formula, not value" category) are replaced by the rules in section 3. The original results remain available for comparison.
+6. **Decision changed.** The earlier rules (reserves in either $ or % with 2% slack, and a "formula, not value" category) are replaced by the rules in section 3. The original results remain available for comparison.

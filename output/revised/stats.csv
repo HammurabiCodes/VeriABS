@@ -2,6 +2,9 @@ scoring,comparison,n_fields,accuracy_a,accuracy_b,difference,a_right_b_wrong,a_w
 original,V2 minus V1,320,0.975,0.9719,-0.0031,3,2,1.0,-0.0159,0.0094
 original,V3 minus V2,320,0.9719,0.9531,-0.0188,6,0,0.0312,-0.0314,-0.0063
 original,V3 minus V1,320,0.975,0.9531,-0.0219,9,2,0.0654,-0.0406,-0.0031
-revised,V2 minus V1,317,0.9968,0.9937,-0.0032,2,1,1.0,-0.013,0.0063
-revised,V3 minus V2,317,0.9937,0.9748,-0.0189,6,0,0.0312,-0.0317,-0.0063
-revised,V3 minus V1,317,0.9968,0.9748,-0.0221,8,1,0.0391,-0.0382,-0.0063
+revised_strict,V2 minus V1,317,0.9937,0.9937,0.0,2,2,1.0,-0.0127,0.0126
+revised_strict,V3 minus V2,317,0.9937,0.9748,-0.0189,6,0,0.0312,-0.0317,-0.0063
+revised_strict,V3 minus V1,317,0.9937,0.9748,-0.0189,8,2,0.1094,-0.0377,0.0
+revised_with_derived_credit,V2 minus V1,317,0.9968,0.9937,-0.0032,2,1,1.0,-0.013,0.0063
+revised_with_derived_credit,V3 minus V2,317,0.9937,0.9748,-0.0189,6,0,0.0312,-0.0317,-0.0063
+revised_with_derived_credit,V3 minus V1,317,0.9968,0.9748,-0.0221,8,1,0.0391,-0.0382,-0.0063

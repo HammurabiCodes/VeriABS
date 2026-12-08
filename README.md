@@ -52,7 +52,7 @@ Defined precisely, with units and NOT_FOUND rules, in [`config/data_dictionary.c
 1. **Code check (objective, free):** is the quote actually in the filing, and is the number actually in the quote? A made-up quote fails here with certainty.
 2. **Model check:** does the quote support this field's definition? → `Supported`, `Ambiguous`, or `Unsupported` (one retry).
 
-**What each comparison changes.** V1 → V2 changes two things at once: the text the model sees (whole document vs retrieved sections) *and* the grouping (all 12 fields in one call vs two calls of 6). V2 → V3 also changes two things: the model must write a quote, *and* a verification gate can withhold the answer. V3 is therefore scored twice, before and after the gate, to separate the two.
+**What each comparison changes.** V1 → V2 changes two things at once: the text the model sees (whole document vs retrieved sections) *and* the grouping (one 12-field call vs two calls covering eight collateral fields and four structural fields). V2 → V3 also changes two things: the model must write a quote, *and* a verification gate can withhold the answer. V3 is therefore scored twice, before and after the gate, to separate the two.
 
 **Controls:** same model for all versions, temperature 0, fixed JSON output, every raw response saved, every run logged with model and prompt version.
 
@@ -71,24 +71,28 @@ Each extraction is compared with the answer key using the rules in [`scripts/sco
 | Wrong value / wrong rule / formula, not value | A real filing number or rule that is not this field's |
 | **Hallucination** | A number that appears nowhere in the filing (exact match after formatting, sign kept) |
 
-**Accuracy** = correct + correct rule + correct derived, over the fields the filing discloses. **Strict accuracy** leaves derived amounts out. Field-specific tolerances: counts must be whole and exact, dollars within $1, percentages within 0.005 points; decimals become percentages only for percent fields, only for a bare fraction; signs are kept.
+**Strict accuracy** (the headline) = correct + correct rule, over the fields the filing discloses. **Accuracy with derived credit** also counts correct derived amounts; it is reported as a sensitivity check. Field-specific tolerances: counts must be whole and exact, dollars within $1, percentages within 0.005 points; decimals become percentages only for percent fields, only for a bare fraction; signs are kept.
 
 **What changed, and when.** On 2026-12-07, before the holdout run, reserve values were accepted in either unit after converting through the unadjusted pool balance with 2% slack. After the holdout run (also 2026-12-07) formula answers were relabelled "formula, not value". A later revision, **also on 2026-12-07 and after the holdout results were seen,** replaces both: the other unit counts only if the filing states it for the same fact (`data/ground_truth/key_evidence.csv`), conversions through the filing's own denominator are reported as derived, and formulas are compared by structure. Seven answer-key labels were corrected after seeing the outputs, each logged with its source ([`label_corrections.csv`](data/ground_truth/label_corrections.csv)). The original scorer and its results are kept in [`scripts/legacy/`](scripts/legacy/) and [`output/original/`](output/original/).
 
-## Results (27 holdout deals, revised scoring)
+## Results (27 holdout deals, revised strict scoring, post-hoc)
 
-| Version | Right / disclosed | Accuracy | Missed | Withheld | Hallucination | Extraction input tokens | Total tokens* |
-|---|---|---|---|---|---|---|---|
-| V1 Full document | 316/317 | 99.7% | 0 | 0 | 0 | 5,645,815 | 5,730,095 |
-| V2 Retrieval | 315/317 | 99.4% | 2 | 0 | 0 | 1,049,020 | 1,146,319 |
-| V3 Retrieval + verification | 309/317 | 97.5% | 2 | 6 | 0 | 1,051,774 (+56,559 verifier) | 1,377,286 |
-| V3 before the verifier | 315/317 | 99.4% | 2 | 0 | 0 | | |
+These rescore the same saved answers with the field rules and seven label corrections introduced after the holdout run.
+
+| Version | Right / disclosed (strict) | Strict accuracy | With derived credit | Missed | Withheld | Hallucination | Extraction input tokens | Total tokens* |
+|---|---|---|---|---|---|---|---|---|
+| V1 Full document | 315/317 | 99.4% | 316/317 (99.7%) | 0 | 0 | 0 | 5,645,815 | 5,730,095 |
+| V2 Retrieval | 315/317 | 99.4% | 315/317 (99.4%) | 2 | 0 | 0 | 1,049,020 | 1,146,319 |
+| V3 Retrieval + verification | 309/317 | 97.5% | 309/317 (97.5%) | 2 | 6 | 0 | 1,051,774 (+56,559 verifier) | 1,377,286 |
+| V3 before the verifier | 315/317 | 99.4% | 315/317 (99.4%) | 2 | 0 | 0 | | |
+
+V1's one derived answer is Carvana 2025-P1's required reserve, given as its $3,013,911.21 minimum; the filing defines a floor, so strict scoring does not credit it.
 
 \*Total tokens include thinking tokens and V3's verifier calls, recovered from the saved responses (`scripts/token_accounting.py`); the original run log left both out. Latency and dollar cost were not measured.
 
-- **H1 not supported in this sample:** V1 and V2 tie (2 vs 1 disagreements, McNemar p = 1.00); V2 used 81.4% fewer logged extraction input tokens (80.0% fewer total tokens).
-- **H2 not testable here:** no version produced a number absent from the filing, so there was nothing to remove. The gate withheld 6 answers and all 6 were correct (V3 vs V2: 6 vs 0 disagreements, p = 0.031; with three comparisons, not below 0.05/3).
-- "Zero hallucinations" means no invented numbers; it does not mean every quote supports its field. A rule-based check finds that 292 of the 309 answers V3 kept quote a passage that names the field and its date.
+- **H1 not supported in this sample:** V1 and V2 tie (315 each under strict scoring; 2 vs 2 disagreements, McNemar p = 1.00); V2 used 81.4% fewer logged extraction input tokens (80.0% fewer total tokens).
+- **H2 not testable here:** the scorer flagged zero numeric hallucinations under its filing-wide rule (every number in an answer appears somewhere in the filing), so there was nothing to remove. The gate withheld 6 candidates that matched the key (V3 vs V2: 6 vs 0 disagreements, p = 0.031; V3 vs V1 strict: 8 vs 2, p = 0.11; with three comparisons, none below 0.05/3).
+- Zero numeric hallucinations does not mean every quote supports its field. 292 of the 309 answers V3 kept pass an automated quote check that looks for number, field and date cues.
 
 **Original benchmark, kept for comparison:** V1 312/320 (97.5%), V2 311/320 (97.2%), V3 305/320 (95.3%). The ranking is unchanged. What changed is the reading of the errors: most original "structural" errors were rules, zeros and dollar/percent forms the scorer or the key handled differently from the filing, not misreadings. Full comparison: [`output/revised/comparison.csv`](output/revised/comparison.csv), every changed answer: [`output/revised/changes.csv`](output/revised/changes.csv), report: [`docs/CHANGE_REPORT.md`](docs/CHANGE_REPORT.md).
 

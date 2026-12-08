@@ -7,10 +7,10 @@ so the deck shown with the original numbers still works.
 
 | Slide | What changed |
 |---|---|
-| headline.html | Revised counts (316, 315, 309 of 317), original numbers in the footer |
-| cost.html | Total tokens incl. thinking and verifier calls; grouping caveat |
+| headline.html | Revised strict counts (315, 315, V3 315 before and 309 after the gate, of 317); derived-credit V1 316 and original numbers in the footer; marked post-hoc |
+| cost.html | Total tokens incl. thinking and verifier calls; grouping caveat (one 12-field call vs 8 collateral + 4 structural) |
 | verify.html | Before/after the gate; accept/flag/withhold rates; evidence vs hallucination |
 | fields.html | Revised field accuracy: structural terms no longer the weak spot |
-| errors.html | 9 remaining errors by type; formula errors explained |
+| errors.html | 11 remaining errors (with derived credit; 12 strict) by type; formula errors explained |
 | takeaways.html | Sample caveat; time savings marked as untested |
 | limits.html | Issuer overlap, two changes per comparison, audit, measurement |

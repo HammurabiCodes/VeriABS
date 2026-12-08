@@ -4,7 +4,7 @@ Step 6 - COMPARE the original benchmark (output/original/) with the revised scor
 No AI calls. Writes output/revised/:
   comparison.csv   headline numbers per version, original vs revised, side by side
   changes.csv      every answer whose outcome changed, with the reason
-  stats.csv        paired tests on the revised holdout results
+  stats.csv        paired tests: original, revised strict (headline) and revised with derived credit
 
 The paired tests (same method as the significance-test branch, applied to the revised outcomes):
   * McNemar's exact test: every field is answered by every version, so we compare versions on the
@@ -115,7 +115,10 @@ def main() -> None:
     # ---- paired tests, holdout, fields the filing discloses
     hr = r[(r.split == "holdout") & (r.key_exists == "True")]
     ho = o[(o.split == "holdout") & (o.outcome != "correct_not_found")]
-    stats = pd.DataFrame(paired(ho, {"correct"}, "original") + paired(hr, RIGHT_NEW, "revised"))
+    # headline: strict (stated values and rules); sensitivity: also credit derived amounts
+    stats = pd.DataFrame(paired(ho, {"correct"}, "original") +
+                         paired(hr, {"correct", "correct_rule"}, "revised_strict") +
+                         paired(hr, RIGHT_NEW, "revised_with_derived_credit"))
     stats.to_csv(REV / "stats.csv", index=False)
 
     print(comp.to_string(index=False))
