@@ -1,0 +1,13 @@
+field_id,kind,abs_tolerance,integer_exact,decimal_to_percent,evidence_terms,date_terms,why
+initial_pool_balance,usd,1.00,no,no,pool balance|principal balance|aggregate principal|receivables,,Dollar amounts to the cent; allow dropping cents (under $1) but nothing more
+num_receivables,count,0,yes,no,number of|receivables|contracts|loans,,A count must be a whole number and exactly equal: 583.35 is not 58335
+wa_fico,score,0.50,no,no,fico|credit score|score,,Filings print FICO to one decimal or as a whole number; rounding to the nearest whole score is allowed
+wa_apr,percent,0.005,no,yes,apr|annual percentage rate|contract rate|interest rate,,Percent to two decimals; 0.0782 is accepted for 7.82% only because a bare decimal at or below 1 is a fraction
+wa_original_term,months,0.05,no,no,original term|original number of scheduled payments|original term to maturity,,Months to two decimals; one-decimal rounding allowed
+wa_remaining_term,months,0.05,no,no,remaining term|remaining number of scheduled payments|remaining term to maturity,,Months to two decimals; one-decimal rounding allowed
+avg_principal_balance,usd,1.00,no,no,average,,Dollar amounts to the cent; allow dropping cents
+pct_new_vehicles,percent,0.005,no,yes,new,,Percent to two decimals
+initial_oc_pct,percent,0.005,no,yes,overcollateralization,initial|closing date|cut-off date|cutoff date,Percent to two decimals
+target_oc_pct,percent,0.005,no,yes,overcollateralization,target|targeted,Percent to two decimals; formulas are compared by operator and components
+reserve_initial,percent_or_usd,0.005,no,yes,reserve,closing date|initial|initially|deposit,Percent to two decimals or dollars within $1; the other unit only if the filing states it for the same deposit
+reserve_required,percent_or_usd,0.005,no,yes,reserve,payment date|distribution date|specified|required,Percent to two decimals or dollars within $1; formulas are compared by operator and components

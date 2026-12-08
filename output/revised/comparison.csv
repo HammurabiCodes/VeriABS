@@ -1,0 +1,5 @@
+version,orig_correct,orig_disclosed,orig_accuracy,orig_hallucinations,orig_missed,orig_formula_not_value,orig_wrong_value,rev_correct_any,rev_disclosed,rev_accuracy,rev_strict_accuracy,rev_correct_derived,rev_hallucinations,rev_missed,rev_withheld,rev_wrong_value,rev_wrong_rule,rev_formula_not_value,rev_value_for_absent_field
+V1,312.0,320.0,0.975,0.0,3.0,3.0,2.0,316,317,0.9968,0.9937,1.0,0,0,0.0,1.0,0.0,0.0,0.0
+V2,311.0,320.0,0.9719,0.0,5.0,4.0,0.0,315,317,0.9937,0.9937,0.0,0,2,0.0,0.0,0.0,0.0,0.0
+V3,305.0,320.0,0.9531,0.0,11.0,4.0,0.0,309,317,0.9748,0.9748,0.0,0,2,6.0,0.0,0.0,0.0,0.0
+V3_candidate (before verifier),,,,,,,,315,317,0.9937,0.9937,,0,2,,,,,

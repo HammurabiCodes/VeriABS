@@ -4,43 +4,52 @@ title: "VeriABS: Verified AI for Asset-Backed Securities"
 
 **Do retrieval and source-quote verification make a large language model more accurate when it reads auto asset-backed securities (ABS) prospectuses?**
 
-VeriABS asks Google Gemini to pull 12 numbers (pool balance, FICO, APR, reserve account, overcollateralization...)
-from SEC prospectuses in three ways, and scores every answer against an answer key checked by hand.
+VeriABS asks Google Gemini to pull 12 deal-level numbers and terms (pool balance, FICO, APR, reserve account, overcollateralization...)
+from SEC prospectuses (Form 424B5) in three ways, and scores every answer against an answer key checked against the filings.
 
 <div class="kpis">
 <div class="kpi"><div class="v">27</div><div class="l">holdout deals scored (3 more used for tuning)</div></div>
 <div class="kpi"><div class="v">972</div><div class="l">holdout answers scored</div></div>
-<div class="kpi"><div class="v">97.5%</div><div class="l">accuracy, full document (V1)</div></div>
-<div class="kpi"><div class="v">0</div><div class="l">invented numbers, all versions</div></div>
+<div class="kpi"><div class="v">316/317</div><div class="l">disclosed fields right, full document (V1)</div></div>
+<div class="kpi"><div class="v">0</div><div class="l">numbers not found anywhere in the filing, all versions</div></div>
 </div>
 
-## Findings
+## Findings (revised scoring, 8 December 2026)
 
-1. **H1, retrieval improves accuracy: not supported.** Reading the whole prospectus (V1, 97.5%)
-   was as accurate as reading only the retrieved sections (V2, 97.2%).
-   Retrieval's real benefit is cost: it sent about 5x fewer input tokens.
-2. **H2, verification reduces hallucination: not supported.** No version invented a number, so there was nothing to catch.
-   The V3 checker withheld 6 answers as unsupported and 6 of them were in fact correct,
-   which lowered V3's accuracy to 95.3%.
-3. **The hard fields are the structural ones.** 6 of the 8 pool statistics were 100% correct in every
-   version. The errors concentrate in reserve accounts, overcollateralization and the share of new vehicles, where
-   filings state rules, formulas or several competing numbers.
+1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, 316/317)
+   and reading only retrieved sections (V2, 315/317) were practically tied (paired test p = 1.00).
+   V2 sent 81.4% fewer extraction input tokens. V1 and V2 differ in two ways at once (the text they see, and
+   12 fields in one call versus two groups of 6), so this compares two designs, not retrieval alone.
+2. **H2, verification reduces hallucination: not testable here.** Under the strict rule (a number that appears nowhere in the
+   filing) no version hallucinated, so there was nothing to remove. The V3 gate withheld 6 answers and
+   6 of the 6 were correct, so V3's final answers (309/317) were less accurate than
+   its own answers before the gate (315/317;
+   V3 vs V2 p = 0.031).
+3. **Most of the original "structural" errors were about definitions, not reading.** With rules, zeros and
+   dollar/percent forms scored as the filing states them, every version answers the required reserve and
+   overcollateralization almost perfectly. What remains is small: one FICO confusion (V1), two misses in V2/V3, and the
+   verifier's 6 withheld answers.
 
-**What this means in practice:** for standardized disclosures like auto ABS prospectuses, a current long-context model
-reading the full document is already reliable. The extra pipeline is worth it for cost and for auditability
-(every V3 answer arrives with a quote you can click to check), not for accuracy.
+**What this means in practice:** within these 27 standardized prospectuses, a current long-context model reading the full
+document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
+values. These results come from issuers that also appear in the development set, so they say little about unseen issuers.
 
-<svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Holdout accuracy by version">
-<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Holdout accuracy by version</text>
+<svg viewBox="0 0 560 166" width="100%" role="img" aria-label="Holdout accuracy (revised scoring)">
+<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Holdout accuracy (revised scoring)</text>
 <text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
-<rect x="210" y="30" width="273.0" height="18" rx="3" fill="#4C6A92"/>
-<text x="489.0" y="43" font-size="12" fill="currentColor">97.5%</text>
+<rect x="210" y="30" width="279.1" height="18" rx="3" fill="#4C6A92"/>
+<text x="495.1" y="43" font-size="12" fill="currentColor">99.7%</text>
 <text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
-<rect x="210" y="64" width="272.1" height="18" rx="3" fill="#5B9A8B"/>
-<text x="488.1" y="77" font-size="12" fill="currentColor">97.2%</text>
+<rect x="210" y="64" width="278.2" height="18" rx="3" fill="#5B9A8B"/>
+<text x="494.2" y="77" font-size="12" fill="currentColor">99.4%</text>
 <text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
-<rect x="210" y="98" width="266.9" height="18" rx="3" fill="#C98B3C"/>
-<text x="482.9" y="111" font-size="12" fill="currentColor">95.3%</text>
+<rect x="210" y="98" width="272.9" height="18" rx="3" fill="#C98B3C"/>
+<text x="488.9" y="111" font-size="12" fill="currentColor">97.5%</text>
+<text x="0" y="145" font-size="12" fill="currentColor">V3 before the verifier</text>
+<rect x="210" y="132" width="278.2" height="18" rx="3" fill="#E0B577"/>
+<text x="494.2" y="145" font-size="12" fill="currentColor">99.4%</text>
 </svg>
 
-*27 holdout deals, 12 fields each, model gemini-3.5-flash at temperature 0. Prompts were tuned on 3 development deals and frozen before the holdout run.*
+*27 holdout deals, 12 fields each, gemini-3.5-flash at temperature 0. Prompts were tuned on 3 development deals
+and frozen before the holdout run. The original benchmark (V1 312/320, V2 311/320, V3 305/320) is kept for comparison on the
+[Results](results.qmd) page.*

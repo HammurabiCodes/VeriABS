@@ -1,0 +1,35 @@
+{
+ "deal_id": "TAOT_2025-A",
+ "facts": [
+  {
+   "field_id": "reserve_initial",
+   "value_type": "stated",
+   "stated_forms": "4750000.00 USD; 0.25 percent",
+   "rule_text": "",
+   "derived_forms": "",
+   "measurement": "closing date",
+   "source": "Reserve Account, p20; Capitalization of the Issuing Entity, p49 (Reserve Account Initial Deposit)",
+   "inputs": "denominator: adjusted pool balance as of the cutoff date (≈ $1,900,000,000, the notes' initial principal, p21)"
+  },
+  {
+   "field_id": "reserve_required",
+   "value_type": "rule",
+   "stated_forms": "",
+   "rule_text": "the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes",
+   "derived_forms": "4750000.00 USD; 0.25 percent",
+   "measurement": "each payment date",
+   "source": "Reserve Account, pp20-21",
+   "inputs": "closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date"
+  },
+  {
+   "field_id": "initial_oc_pct",
+   "value_type": "derivable_only",
+   "stated_forms": "",
+   "rule_text": "",
+   "derived_forms": "0.00 percent",
+   "measurement": "closing date",
+   "source": "Capitalization of the Issuing Entity, p49 (Initial Overcollateralization | $ 0.00)",
+   "inputs": "stated only in dollars; the data dictionary says NOT_FOUND when no percentage is given"
+  }
+ ]
+}

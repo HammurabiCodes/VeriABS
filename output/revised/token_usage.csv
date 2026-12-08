@@ -1,0 +1,9 @@
+split,version,call_type,calls_expected,calls_found,shared_prompts,input_tokens,output_tokens,thinking_tokens,total_tokens,latency,cost
+development,V1,extraction,3,3,0,541538,1295,6842,549675,not recorded,not computed (no billing export)
+development,V2,extraction,6,6,0,111874,1163,7421,120458,not recorded,not computed (no billing export)
+development,V3,extraction,6,6,0,112180,2283,11426,125889,not recorded,not computed (no billing export)
+development,V3,verifier,34,34,0,6618,1661,11409,19688,not recorded,not computed (no billing export)
+holdout,V1,extraction,27,27,0,5645815,13040,71240,5730095,not recorded,not computed (no billing export)
+holdout,V2,extraction,54,54,0,1049020,12233,85066,1146319,not recorded,not computed (no billing export)
+holdout,V3,extraction,54,54,0,1051774,25197,117054,1194025,not recorded,not computed (no billing export)
+holdout,V3,verifier,314,314,31,56559,13358,113344,183261,not recorded,not computed (no billing export)

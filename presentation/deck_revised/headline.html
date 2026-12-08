@@ -1,0 +1,15 @@
+<section id="headline" class="dark has-foot">
+<div class="head">
+<p class="eyebrow">Headline result · 27 holdout deals · revised scoring</p>
+<h2>Full document and retrieval tie; the verification gate costs accuracy</h2>
+</div>
+<table class="res">
+<tr><th style="width:40%">Version</th><th style="text-align:right">Right / disclosed</th><th style="text-align:right">Hallucination</th><th style="text-align:right">Missed + withheld</th></tr>
+<tr><td>V1 Full document</td><td style="text-align:right">316/317 · 99.7%</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr>
+<tr><td>V2 Retrieval</td><td style="text-align:right">315/317 · 99.4%</td><td style="text-align:right">0</td><td style="text-align:right">2</td></tr>
+<tr><td>V3 Retrieval + verification</td><td style="text-align:right">309/317 · 97.5%</td><td style="text-align:right">0</td><td style="text-align:right">2 + 6</td></tr>
+</table>
+<p class="lede">Neither hypothesis is supported in this sample. No version gave a number that is absent from the filing.</p>
+<p class="foot">Original scorer: 312/320, 311/320, 305/320 (same ranking). Revised: field-level rules, 7 logged label corrections. gemini-3.5-flash, temperature 0.</p>
+<aside>Here is the main result, with the revised scoring. V1, reading the whole document, got 316 of the 317 disclosed fields right. Retrieval got 315. Verification was lowest at 309, and all of that drop came from the gate withholding six answers that were correct. Hallucination here means a number that appears nowhere in the filing, and no version produced one. The original scorer gave 312, 311 and 305 out of 320: the ranking is the same, and the next slides explain what changed.</aside>
+</section>

@@ -1,0 +1,58 @@
+VeriABS walkthrough: Toyota Auto Receivables 2025-A (Form 424B5, accession 0000929638-25-000276)
+
+====================================================================================================
+FIELD reserve_initial | measured on: closing date | key type: stated
+  source: Reserve Account, p20; Capitalization of the Issuing Entity, p49 (Reserve Account Initial Deposit)
+  stated in the filing as: 4750000.00 USD; 0.25 percent
+
+  V1 answered: 4750000.00 (USD)
+    3. score: correct
+    4. ACCEPT after a search: the value is right, but V1/V2 give no quote, so the analyst finds the source
+
+  V2 answered: 4750000.00 (USD)
+    3. score: correct
+    4. ACCEPT after a search: the value is right, but V1/V2 give no quote, so the analyst finds the source
+
+  V3 answered: 4750000.00 (USD)
+    1. code check: PASS  (quote: "On the closing date, the depositor will cause to be deposited at least $4,750,000.00 into ...")
+    2. evidence rule (quote names field and date): yes; saved verifier verdict: SUPPORTED
+    3. score: correct
+    4. ACCEPT: stated value, with a checked quote attached for audit
+====================================================================================================
+FIELD reserve_required | measured on: each payment date | key type: rule
+  source: Reserve Account, pp20-21
+  disclosed rule: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes
+  rule as the scorer reads it: operator=min, components=['closing_deposit', 'notes_balance']
+  derived amount (not stated for this field and date): 4750000.00 USD; 0.25 percent; inputs: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V1 answered: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outs... (formula)
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V2 answered: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outs... (formula)
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V3 answered: lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstand... (formula)
+    1. code check: PASS  (quote: "The “specified reserve account balance” is, on any payment date, the lesser of (a) the amo...")
+    2. evidence rule (quote names field and date): yes; saved verifier verdict: SUPPORTED
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+====================================================================================================
+FIELD initial_oc_pct | measured on: closing date | key type: derivable_only
+  source: Capitalization of the Issuing Entity, p49 (Initial Overcollateralization | $ 0.00)
+  derived amount (not stated for this field and date): 0.00 percent; inputs: stated only in dollars; the data dictionary says NOT_FOUND when no percentage is given
+
+  V1 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+
+  V2 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+
+  V3 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+====================================================================================================
+Analyst time savings are a hypothesis: this project did not time a manual review against the pipeline.

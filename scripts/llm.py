@@ -48,7 +48,7 @@ def cache_path(prompt: str, json_schema: dict | None) -> Path:
 
 
 def generate(prompt: str, json_schema: dict | None = None) -> dict:
-    """Send one prompt to Gemini and return {"text": ..., "usage": ..., "cached": bool}.
+    """Send one prompt to Gemini and return {"text": ..., "usage": ..., "cached": bool, "latency_s": seconds}.
 
     json_schema: if given, Gemini is told to answer with JSON matching this schema
     ("structured output"), which is far more reliable than asking for JSON in words.
@@ -56,7 +56,8 @@ def generate(prompt: str, json_schema: dict | None = None) -> dict:
     path = cache_path(prompt, json_schema)
     if path.exists():
         saved = json.loads(path.read_text())
-        return {"text": saved["text"], "usage": saved.get("usage", {}), "cached": True}
+        return {"text": saved["text"], "usage": saved.get("usage", {}), "cached": True,
+                "latency_s": saved.get("latency_s", "")}
 
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -72,7 +73,9 @@ def generate(prompt: str, json_schema: dict | None = None) -> dict:
 
     for attempt in range(1, g["max_retries"] + 1):
         try:
+            started = time.perf_counter()
             resp = requests.post(url, params={"key": key}, json=body, timeout=300)
+            latency = round(time.perf_counter() - started, 2)  # seconds for this HTTP call (added 2026-12-07)
         except requests.RequestException as e:
             # str(e) can contain the full URL with the key, so print only the error type
             problem = f"network error ({type(e).__name__})"
@@ -86,9 +89,10 @@ def generate(prompt: str, json_schema: dict | None = None) -> dict:
                 usage = data.get("usageMetadata", {})
                 RAW_DIR.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps({"model": SETTINGS["model"], "prompt": prompt,
-                                            "schema": json_schema, "text": text, "usage": usage}, indent=1))
+                                            "schema": json_schema, "text": text, "usage": usage,
+                                            "latency_s": latency}, indent=1))
                 time.sleep(g["seconds_between_calls"])
-                return {"text": text, "usage": usage, "cached": False}
+                return {"text": text, "usage": usage, "cached": False, "latency_s": latency}
             problem = f"HTTP {resp.status_code}: {resp.text[:300]}"  # the body never contains the key
             if resp.status_code not in (429, 500, 503):
                 break  # retrying won't fix a bad request

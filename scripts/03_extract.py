@@ -119,11 +119,27 @@ VERIFY_SCHEMA = {"type": "object",
                  "required": ["status", "reason"]}
 
 
-def model_check(field_id: str, value: str, unit: str, quote: str) -> dict:
+def usage_row(deal_id: str, version: str, note: str, prompt: str, out: dict) -> dict:
+    """One run-log row. Since 2026-12-07 it also records thinking tokens, total tokens and latency,
+    and verifier calls are logged too (before, V3 token totals left the verifier out)."""
+    u = out["usage"]
+    return {"time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "deal_id": deal_id,
+            "version": version, "call": note, "model": SETTINGS["model"],
+            "temperature": SETTINGS["temperature"], "prompt_version": SETTINGS["prompt_version"],
+            "prompt_chars": len(prompt), "input_tokens": u.get("promptTokenCount", ""),
+            "output_tokens": u.get("candidatesTokenCount", ""), "cached": out["cached"],
+            "thinking_tokens": u.get("thoughtsTokenCount", ""), "total_tokens": u.get("totalTokenCount", ""),
+            "latency_s": out.get("latency_s", ""), "call_type": "verifier" if note.startswith("verifier") else "extraction"}
+
+
+def model_check(field_id: str, value: str, unit: str, quote: str, log: list | None = None, deal_id: str = "") -> dict:
     d = DICT[DICT.field_id == field_id].iloc[0]
     prompt = (PROMPTS / "verify_v3.txt").read_text().format(
         field_name=d.field_name, definition=d.definition, value=value, unit=unit, quote=quote)
-    return json.loads(generate(prompt, VERIFY_SCHEMA)["text"])
+    out = generate(prompt, VERIFY_SCHEMA)
+    if log is not None:
+        log.append(usage_row(deal_id, "V3", f"verifier: {field_id}", prompt, out))
+    return json.loads(out["text"])
 
 
 # ---------- running one deal ------------------------------------------------------------------
@@ -148,11 +164,7 @@ def run_deal(deal_id: str, versions: list[str], log: list[dict]) -> list[dict]:
 
     def call(version, prompt, sch, note):
         out = generate(prompt, sch)
-        log.append({"time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "deal_id": deal_id,
-                    "version": version, "call": note, "model": SETTINGS["model"],
-                    "temperature": SETTINGS["temperature"], "prompt_version": SETTINGS["prompt_version"],
-                    "prompt_chars": len(prompt), "input_tokens": out["usage"].get("promptTokenCount", ""),
-                    "output_tokens": out["usage"].get("candidatesTokenCount", ""), "cached": out["cached"]})
+        log.append(usage_row(deal_id, version, note, prompt, out))
         return parse_fields(out["text"])
 
     if "V1" in versions:
@@ -185,7 +197,7 @@ def run_deal(deal_id: str, versions: list[str], log: list[dict]) -> list[dict]:
                     # A quote that isn't in the filing is treated as unverified: V3 withholds the value.
                     r["verification_status"] = "UNSUPPORTED"
                 else:
-                    m = model_check(fid, r["value"], r["unit"], r["source_quote"])
+                    m = model_check(fid, r["value"], r["unit"], r["source_quote"], log, deal_id)
                     r["model_check"] = m["reason"]
                     r["verification_status"] = m["status"]
                 # The system's FINAL answer: only SUPPORTED/AMBIGUOUS values are reported;
@@ -211,7 +223,7 @@ def main() -> None:
         deals = deals[deals.split == args.split]
 
     OUT_DIR.mkdir(exist_ok=True)
-    out_file, log_file = OUT_DIR / "extractions.csv", OUT_DIR / "run_log.csv"
+    out_file = OUT_DIR / "extractions.csv"
     old = pd.read_csv(out_file, dtype=str) if out_file.exists() else pd.DataFrame()
     log, new_rows = [], []
     for deal_id in deals.deal_id:
@@ -232,8 +244,12 @@ def main() -> None:
         done = set(map(tuple, new[key].values))
         old = old[[tuple(x) not in done for x in old[key].values]]
     pd.concat([old, new], ignore_index=True).to_csv(out_file, index=False)
-    pd.DataFrame(log).to_csv(log_file, mode="a", header=not log_file.exists(), index=False)
-    print(f"Saved {out_file} and {log_file}")
+    # new runs go to run_log_v2.csv: it has extra columns (thinking/total tokens, latency, call_type)
+    # and verifier rows, so it is kept apart from the original run_log.csv instead of mixing formats
+    log_v2 = OUT_DIR / "run_log_v2.csv"
+    if log:
+        pd.DataFrame(log).to_csv(log_v2, mode="a", header=not log_v2.exists(), index=False)
+    print(f"Saved {out_file} and {OUT_DIR / 'run_log_v2.csv'}")
 
 
 if __name__ == "__main__":

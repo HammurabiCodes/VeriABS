@@ -1,0 +1,126 @@
+---
+title: "Walkthrough: from disclosure to review decision"
+---
+
+One structural term, followed from the EDGAR filing to a review decision: Toyota Auto Receivables 2025-A's reserve account
+([prospectus on EDGAR](https://www.sec.gov/Archives/edgar/data/2047571/000092963825000276/taot2025a-424b5.htm), Form 424B5, accession 0000929638-25-000276).
+
+## 1. The disclosure
+
+The prospectus states two different facts about the reserve account, on the same page:
+
+- **At closing**, the depositor puts in "at least $4,750,000.00 ... approximately 0.25% of the adjusted pool balance as of the
+  cutoff date". This is a stated number, in two forms, and the percentage is of the *adjusted* pool, not the full pool.
+- **On every payment date after that**, the required balance is a rule: "the lesser of (a) the amount deposited into the
+  reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes".
+
+The capitalization table on page 49 also lists "Initial Overcollateralization | $ 0.00": a zero, but in dollars only.
+
+## 2. Why an analyst reviews this term
+
+A pool statistic such as weighted average APR is one number in one table. A structural term like the required reserve is a
+rule with inputs and a date. Writing "$4,750,000" in the required-reserve box would be right on the first payment date and
+wrong later, once the notes pay down below that amount and the cap binds. The original answer key did exactly that; all three
+model versions instead reported the rule, and the original scorer counted it as an error. The revised key keeps the rule,
+the date, and the inputs needed to compute the amount.
+
+## 3. From parsed evidence to a decision
+
+The excerpt below is what the parser produced (`data/processed/TAOT_2025-A`, section headings and printed pages kept).
+
+<pre class="walk">Toyota Auto Receivables 2025-A Owner Trust, Form 424B5, accession 0000929638-25-000276
+https://www.sec.gov/Archives/edgar/data/2047571/000092963825000276/taot2025a-424b5.htm
+Short excerpts from the parsed prospectus (data/processed/TAOT_2025-A), kept here so the example runs offline.
+
+[Reserve Account | printed pages 20-21]
+On the closing date, the depositor will cause to be deposited at least $4,750,000.00 into the reserve account, which is approximately 0.25% of the adjusted pool balance as of the cutoff date. On each payment date, after making required payments to the servicer, the indenture trustee, the owner trustee, the asset representations reviewer and the noteholders, any remaining available collections will be deposited into the reserve account to the extent necessary to maintain the amount on deposit in the reserve account at the specified reserve account balance.
+
+[Reserve Account | printed pages 20-21]
+The “specified reserve account balance” is, on any payment date, the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date.
+
+[CAPITALIZATION OF THE ISSUING ENTITY | printed page 49]
+Class B Notes | $ 47,500,000.00
+Reserve Account Initial Deposit | $ 4,750,000.00
+Yield Supplement Overcollateralization Amount | $ 77,161,496.74
+Initial Overcollateralization | $ 0.00
+
+[Overcollateralization | printed page 21]
+The adjusted pool balance as of the cutoff date is expected to be approximately equal to the aggregate initial principal amount of the notes.
+</pre>
+
+The saved answers from the real run, checked step by step (output of `python scripts/demo_walkthrough.py`):
+
+<pre class="walk">VeriABS walkthrough: Toyota Auto Receivables 2025-A (Form 424B5, accession 0000929638-25-000276)
+
+====================================================================================================
+FIELD reserve_initial | measured on: closing date | key type: stated
+  source: Reserve Account, p20; Capitalization of the Issuing Entity, p49 (Reserve Account Initial Deposit)
+  stated in the filing as: 4750000.00 USD; 0.25 percent
+
+  V1 answered: 4750000.00 (USD)
+    3. score: correct
+    4. ACCEPT after a search: the value is right, but V1/V2 give no quote, so the analyst finds the source
+
+  V2 answered: 4750000.00 (USD)
+    3. score: correct
+    4. ACCEPT after a search: the value is right, but V1/V2 give no quote, so the analyst finds the source
+
+  V3 answered: 4750000.00 (USD)
+    1. code check: PASS  (quote: &quot;On the closing date, the depositor will cause to be deposited at least $4,750,000.00 into ...&quot;)
+    2. evidence rule (quote names field and date): yes; saved verifier verdict: SUPPORTED
+    3. score: correct
+    4. ACCEPT: stated value, with a checked quote attached for audit
+====================================================================================================
+FIELD reserve_required | measured on: each payment date | key type: rule
+  source: Reserve Account, pp20-21
+  disclosed rule: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes
+  rule as the scorer reads it: operator=min, components=[&#x27;closing_deposit&#x27;, &#x27;notes_balance&#x27;]
+  derived amount (not stated for this field and date): 4750000.00 USD; 0.25 percent; inputs: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V1 answered: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outs... (formula)
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V2 answered: the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outs... (formula)
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+
+  V3 answered: lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstand... (formula)
+    1. code check: PASS  (quote: &quot;The “specified reserve account balance” is, on any payment date, the lesser of (a) the amo...&quot;)
+    2. evidence rule (quote names field and date): yes; saved verifier verdict: SUPPORTED
+    3. score: correct_rule
+    4. REVIEW (structural term): the filing defines this field as a rule, not a number. The analyst keeps the rule and works out the amount for the date needed from: closing deposit $4,750,000.00 (p20); outstanding note principal on that payment date
+====================================================================================================
+FIELD initial_oc_pct | measured on: closing date | key type: derivable_only
+  source: Capitalization of the Issuing Entity, p49 (Initial Overcollateralization | $ 0.00)
+  derived amount (not stated for this field and date): 0.00 percent; inputs: stated only in dollars; the data dictionary says NOT_FOUND when no percentage is given
+
+  V1 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+
+  V2 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+
+  V3 answered: NOT_FOUND (percent)
+    3. score: correct_not_found
+    4. REVIEW (zero vs not stated): no percentage is stated; the filing gives Initial Overcollateralization | $ 0.00. Record NOT_FOUND per the dictionary, or 0.00% as a derived value
+====================================================================================================
+Analyst time savings are a hypothesis: this project did not time a manual review against the pipeline.
+</pre>
+
+## 4. Run it yourself (offline)
+
+```bash
+source .venv/bin/activate          # or: pip install pandas pyyaml requests python-dotenv
+python scripts/demo_walkthrough.py
+python scripts/demo_walkthrough.py > /tmp/walk.txt && diff /tmp/walk.txt examples/toyota_2025a/expected_output.txt && echo "matches"
+```
+
+No API key, network or downloaded filing is needed: the example reads `examples/toyota_2025a/` (the excerpt, the saved answers
+and the hand-checked key) and the same scoring code as the full evaluation. `tests/test_scoring.py` checks that the output still
+matches `expected_output.txt`.
+
+**About time savings:** the pipeline puts the source sentence next to every V3 answer, which should make review faster. This
+project did not time a manual review against the pipeline, so any time saving is a hypothesis to test, not a result.

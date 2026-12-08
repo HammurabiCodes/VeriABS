@@ -1,0 +1,26 @@
+<section id="cost">
+<div class="head">
+<p class="eyebrow">H1 · Retrieval</p>
+<h2>Retrieval didn’t add accuracy, but it cut tokens by about 5×</h2>
+</div>
+<div class="col" style="gap:36px">
+<p class="lede" style="font-size:32px">Total tokens (input, output and thinking), 27 holdout deals</p>
+<div class="row" style="gap:32px;align-items:center">
+<p style="width:460px;color:#1E2A3F">V1 Full document · 316/317</p>
+<div style="width:960px;height:64px;background:#4C6A92;border-radius:6px"></div>
+<p style="color:#1E2A3F;font-weight:600">5.73M</p>
+</div>
+<div class="row" style="gap:32px;align-items:center">
+<p style="width:460px;color:#1E2A3F">V2 Retrieval · 315/317</p>
+<div style="width:192px;height:64px;background:#4F8A7C;border-radius:6px"></div>
+<p style="color:#1E2A3F;font-weight:600">1.15M</p>
+</div>
+<div class="row" style="gap:32px;align-items:center">
+<p style="width:460px;color:#1E2A3F">V3 incl. verifier calls · 309/317</p>
+<div style="width:231px;height:64px;background:#C98B3C;border-radius:6px"></div>
+<p style="color:#1E2A3F;font-weight:600">1.38M</p>
+</div>
+</div>
+<p>V2 sent 81.4% fewer extraction input tokens than V1. V1 and V2 also differ in grouping (one call of 12 fields vs two of 6), so this compares two designs. Latency and dollar cost were not measured.</p>
+<aside>H1 is not supported: retrieval didn’t make the model more accurate. But it sent 81 percent fewer input tokens. Two honest caveats. V1 and V2 differ in two ways at once, the text and the grouping of fields. And these are token counts from Gemini’s own usage records, including the verifier calls and thinking tokens that the first run log left out; I didn’t measure time or dollar cost.</aside>
+</section>
