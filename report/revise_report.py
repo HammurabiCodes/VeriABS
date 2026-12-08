@@ -72,7 +72,9 @@ PARAS = {
          "a decimal such as 0.094 is read as 9.4% only for a percentage field and only when the answer has no % sign; "
          "and a reserve answer in the other unit counts only if the filing states that form for the same fact. "
          "Rules (\"the lesser of ...\") are compared by their structure, the operator and each component, not by "
-         "shared numbers. Each answer is assigned one outcome:"),
+         "shared numbers; for a note balance, the check also catches explicit timing conflicts (before versus after "
+         "that payment date's principal payments), though an answer that leaves the timing unspecified is not "
+         "penalized. Each answer is assigned one outcome:"),
     49: ("Accuracy",
          " is the share of right answers among the fields that the filing actually discloses (317 of 324 holdout fields "
          "after the corrections, 320 in the first scoring), so a correct NOT_FOUND is never penalized. The headline is "

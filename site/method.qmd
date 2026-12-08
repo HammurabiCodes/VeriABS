@@ -45,7 +45,8 @@ are future extensions, not part of these results.
 - **Formulas** are compared by operator (sum, greater of, lesser of, difference, floor) and by each component, including what
   each percentage is a percentage of (current pool vs cut-off pool) and, for a note balance, whether it is measured before
   or after that payment date's principal payments. This is what "strict" checks for a rule: the implemented operator and
-  operand checks. An answer that omits the timing is not penalized, and other wording is not compared.
+  operand checks. The timing check catches explicit timing conflicts (before vs after); an answer that leaves the timing
+  unspecified is not penalized, and other wording is not compared.
 - **Every key fact has a type**: a stated value; a disclosed rule; derivable only (for example "$0.00" when the field is a
   percentage); or not disclosed. Explicit zeros ("approximately 0.00%") are stated values.
 - **Dollars vs percent:** an answer in the other unit counts as correct only if the filing states that form for the same fact
