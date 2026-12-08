@@ -136,6 +136,10 @@ v1, v2, v3 = (hold_v.loc[v] for v in ("V1", "V2", "V3"))
 total_answers = int(hold_v.fields.sum())
 withheld = scored[(scored.split == "holdout") & (scored.version == "V3") & (scored.verification_status == "UNSUPPORTED")]
 withheld_right = (withheld.outcome == "missed").sum()
+# How many collateral fields were perfect in all three versions (computed, so the sentence stays true)
+_f = hold[hold.level == "field"].pivot(index="field_id", columns="version", values="accuracy")
+coll_ids = fields[fields.group == "collateral"].field_id
+n_perfect_coll = int((_f.loc[coll_ids].min(axis=1) == 1).sum())
 
 home = f"""
 **Do retrieval and source-quote verification make a large language model more accurate when it reads auto asset-backed securities (ABS) prospectuses?**
@@ -158,9 +162,9 @@ from SEC prospectuses in three ways, and scores every answer against an answer k
 2. **H2, verification reduces hallucination: not supported.** No version invented a number, so there was nothing to catch.
    The V3 checker withheld {len(withheld)} answers as unsupported and {withheld_right} of them were in fact correct,
    which lowered V3's accuracy to {pct(v3.accuracy)}.
-3. **The hard fields are the structural ones.** Seven of the eight pool statistics (balance, count, FICO, APR, terms,
-   average balance) were 100% correct in every version. The errors sit in reserve accounts, overcollateralization and
-   the share of new vehicles, where filings state rules, formulas or several competing numbers.
+3. **The hard fields are the structural ones.** {n_perfect_coll} of the 8 pool statistics were 100% correct in every
+   version. The errors concentrate in reserve accounts, overcollateralization and the share of new vehicles, where
+   filings state rules, formulas or several competing numbers.
 
 **What this means in practice:** for standardized disclosures like auto ABS prospectuses, a current long-context model
 reading the full document is already reliable. The extra pipeline is worth it for cost and for auditability
