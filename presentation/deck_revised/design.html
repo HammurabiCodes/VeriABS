@@ -1,0 +1,24 @@
+<section id="design" class="alt">
+<div class="head">
+<p class="eyebrow">Research design</p>
+<h2>Tune on 3 deals, freeze, then test on 27</h2>
+</div>
+<div class="row">
+<div class="col rise" style="--i:0">
+<h3>Development: 3 deals</h3>
+<p>CarMax, Santander and Honda. Used to fix the parser, tune retrieval (5 → 7 sections) and write prompt v1. Before tuning, V2 and V3 scored 82%; after, 100%.</p>
+</div>
+<div class="col rise" style="--i:1">
+<h3>Holdout: 27 deals</h3>
+<p>Prompts and retrieval frozen on Dec 7 before the first holdout call. Scoring rules and 7 key labels were revised after the run (post-hoc, logged).</p>
+</div>
+</div>
+<table class="res">
+<tr><th style="width:34%">Outcome</th><th>Meaning</th></tr>
+<tr><td>Correct</td><td>The value or rule the filing states for the field</td></tr>
+<tr><td>Missed · Withheld</td><td>NOT_FOUND although stated · V3’s gate removed a found value</td></tr>
+<tr><td>Wrong value</td><td>A real filing number, but not this field’s</td></tr>
+<tr><td>Hallucination</td><td>A number that appears nowhere in the filing</td></tr>
+</table>
+<aside>This is the part I’m most careful about. I tuned everything on three development deals, then froze the prompts and settings before touching the 27 holdout deals. That avoids overfitting, the same idea as a train and test split. One honest caveat: I revised the scoring rules and seven key labels after the holdout run, so those results are post-hoc, and the original scores are kept for comparison. Accuracy counts only fields the filing actually states, so a correct NOT_FOUND is never penalized.</aside>
+</section>
