@@ -116,8 +116,9 @@ TOYOTA_RULE = ("the lesser of (a) the amount deposited into the reserve account 
 
 
 def toyota_required():
-    return KeyFact("reserve_required", "rule", [], TOYOTA_RULE,
-                   derived=[(D("4750000.00"), "usd"), (D("0.25"), "percent")], closing_deposit_usd=D("4750000.00"))
+    # the rule, plus the printed amount it is defined by (floors and caps rule); the percentage is derived
+    return KeyFact("reserve_required", "rule", [(D("4750000.00"), "usd")], TOYOTA_RULE,
+                   derived=[(D("0.25"), "percent")], closing_deposit_usd=D("4750000.00"))
 
 
 def test_toyota_closing_deposit_is_a_stated_value_in_either_stated_form():
@@ -126,12 +127,13 @@ def test_toyota_closing_deposit_is_a_stated_value_in_either_stated_form():
     assert classify("0.25", "percent", key, RULES["reserve_initial"], FILING) == "correct"
 
 
-def test_toyota_payment_date_rule_and_derived_amount_are_told_apart():
+def test_toyota_payment_date_rule_printed_amount_and_derived_percent_are_told_apart():
     key = toyota_required()
     model_rule = ("lesser of (a) the amount deposited into the reserve account on the closing date and (b) the "
                   "aggregate outstanding principal amount of the notes after giving effect to all payments")
     assert classify(model_rule, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
-    assert classify("4750000.00", "USD", key, RULES["reserve_required"], FILING) == "correct_derived"
+    assert classify("4750000.00", "USD", key, RULES["reserve_required"], FILING) == "correct"
+    assert classify("0.25", "percent", key, RULES["reserve_required"], FILING) == "correct_derived"
     wrong_op = model_rule.replace("lesser", "greater")
     assert classify(wrong_op, "formula", key, RULES["reserve_required"], FILING) == "wrong_rule"
 

@@ -658,7 +658,7 @@ CRVNA_2025-P1,pct_new_vehicles,V1,NOT_FOUND,percent,,,,,False,,,,holdout,prime,N
 CRVNA_2025-P1,initial_oc_pct,V1,0.00,percent,,,,,False,,,,holdout,prime,0.00,percent,"$2,241.60, or approximately 0.00% of the Initial Pool Balance",stated,True,,correct,,
 CRVNA_2025-P1,target_oc_pct,V1,0.20,percent,,,,,False,,,,holdout,prime,0.20,percent,the “Overcollateralization Target Amount” will be an amount (expressed as a dollar value) equal to 0.20% of the Pool Balance as of the Cutoff Date,stated,True,,correct,,
 CRVNA_2025-P1,reserve_initial,V1,3013911.21,USD,,,,,False,,,,holdout,prime,3013911.21,USD,"On the Closing Date, an amount equal to $3,013,911.21, which equals approximately 0.50% of",stated,True,,correct,,
-CRVNA_2025-P1,reserve_required,V1,3013911.21,USD,,,,,False,,,,holdout,prime,an amount not less than the Reserve Account Initial Deposit,formula,The “Specified Reserve Account Balance” will be an amount not less than the Reserve Account Initial Deposit.,rule,True,,correct_derived,,
+CRVNA_2025-P1,reserve_required,V1,3013911.21,USD,,,,,False,,,,holdout,prime,an amount not less than the Reserve Account Initial Deposit,formula,The “Specified Reserve Account Balance” will be an amount not less than the Reserve Account Initial Deposit.,rule,True,,correct,,
 CRVNA_2025-P1,initial_pool_balance,V2,602782241.60,USD,,,,,,3;49;52;64;67;134;,,,holdout,prime,602782241.60,USD,"Initial Pool Balance $602,782,241.60",stated,True,,correct,,
 CRVNA_2025-P1,num_receivables,V2,24964,count,,,,,,3;49;52;64;67;134;,,,holdout,prime,24964,count,"Number of Receivables 24,964",stated,True,,correct,,
 CRVNA_2025-P1,wa_fico,V2,702,score,,,,,,3;49;52;64;67;134;,,,holdout,prime,702,score,Non-Zero Weighted Average FICO® Score 702,stated,True,,correct,,

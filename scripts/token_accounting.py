@@ -18,7 +18,8 @@ value in two deals) was sent once and is counted once.
 What is and is not measured
   measured      input (prompt) tokens, visible output tokens, thinking tokens, total tokens, per call
   not measured  latency (no timings were saved) and cost (no billing export; a price list would be
-                an assumption). Future runs log latency for every call, verifier calls included.
+                an assumption). Code to log latency for every call, verifier calls included, was added on
+                2026-12-07 but has not yet run on a live call.
 
     python scripts/token_accounting.py     ->  output/revised/token_usage.csv, token_calls.csv
 """
@@ -46,7 +47,19 @@ def usage_of(prompt: str, schema: dict) -> dict | None:
             "total_tokens": u.get("totalTokenCount", 0)}
 
 
+def check_inputs() -> None:
+    """Both inputs live outside git; say so plainly instead of crashing halfway through."""
+    raw = ROOT / "output" / "raw_responses"
+    missing = [name for name, ok in (("data/processed", any(ex.PROC_DIR.glob("*/full_text.txt"))),
+                                     ("output/raw_responses", raw.exists() and any(raw.glob("*.json"))))
+               if not ok]
+    if missing:
+        raise SystemExit(f"Missing folder(s) {', '.join(missing)}. These folders are not in git: download the data archive "
+                         "(README.md, Data archive) and unzip it in the project folder, then run this again.")
+
+
 def main() -> None:
+    check_inputs()
     deals = pd.read_csv(ROOT / "config" / "deals.csv", dtype=str)
     ext = pd.read_csv(ROOT / "output" / "extractions.csv", dtype=str, keep_default_na=False)
     calls = []

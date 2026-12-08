@@ -247,8 +247,10 @@ def classify(pred: str, pred_unit: str, key: KeyFact, rule: FieldRule, filing_nu
         return bool(nums) and any(same_number(nums[0], k, unit, rule, pred) for k, u in forms
                                   if rule.kind != "percent_or_usd" or u == unit)
 
-    # 1) the value the filing states, in any form the filing states it for this field and date
-    if key.value_type == "stated" and hits(key.stated):
+    # 1) the value the filing states, in any form the filing states it for this field and date.
+    #    For a floor or cap ("not less than the initial deposit"), the amount it is defined by counts
+    #    too when the filing prints it (key_evidence.csv stated_forms), so every floor is scored alike.
+    if key.value_type in ("stated", "rule") and hits(key.stated):
         return "correct"
     # 2) the disclosed rule: same operator and same components
     if key.value_type == "rule" and looks_like_rule(pred, pred_unit):

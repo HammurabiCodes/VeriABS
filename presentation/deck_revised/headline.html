@@ -1,16 +1,16 @@
 <section id="headline" class="dark has-foot">
 <div class="head">
-<p class="eyebrow">Headline result · 27 holdout deals · revised strict scoring (post-hoc)</p>
-<h2>Full document and retrieval tie; the verification gate costs accuracy</h2>
+<p class="eyebrow">Headline result · 27 holdout deals · revised scoring (post-hoc)</p>
+<h2>Full document and retrieval are within one answer; the gate costs accuracy</h2>
 </div>
 <table class="res">
-<tr><th style="width:40%">Version</th><th style="text-align:right">Right / disclosed (strict)</th><th style="text-align:right">Hallucination</th><th style="text-align:right">Missed + withheld</th></tr>
-<tr><td>V1 Full document</td><td style="text-align:right">315/317 · 99.4%</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr>
+<tr><th style="width:40%">Version</th><th style="text-align:right">Right / disclosed</th><th style="text-align:right">Hallucination</th><th style="text-align:right">Missed + withheld</th></tr>
+<tr><td>V1 Full document</td><td style="text-align:right">316/317 · 99.7%</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr>
 <tr><td>V2 Retrieval</td><td style="text-align:right">315/317 · 99.4%</td><td style="text-align:right">0</td><td style="text-align:right">2</td></tr>
 <tr><td>V3 before verification</td><td style="text-align:right">315/317 · 99.4%</td><td style="text-align:right">0</td><td style="text-align:right">2</td></tr>
 <tr><td>V3 Retrieval + verification</td><td style="text-align:right">309/317 · 97.5%</td><td style="text-align:right">0</td><td style="text-align:right">2 + 6</td></tr>
 </table>
 <p class="lede">Neither hypothesis is supported in this sample. The scorer found no number that is absent from the filing, in any version.</p>
-<p class="foot">Strict = stated values and rules only. Rescored after the holdout run on the same saved answers: field-level rules, 7 logged label corrections. With credit for a derived amount, V1 is 316/317 (99.7%; Carvana’s $3,013,911.21 reserve floor). Original scorer: 312/320, 311/320, 305/320 (same ranking). gemini-3.5-flash, temperature 0.</p>
-<aside>On 27 holdout deals, full-document extraction and retrieval each got 315 of 317 fields right under strict revised scoring. V3 also had 315 right before verification; the gate then withheld six answers that matched the key, leaving 309. This rescoring was done after the holdout run, on the same saved answers. Hallucination here means a number that appears nowhere in the filing, and the scorer found none in any version. The original scorer gave 312, 311 and 305 out of 320: the ranking is the same, and the next slides explain what changed.</aside>
+<p class="foot">Rescored after the run on the same answers; all of the gain comes from 7 logged key corrections. Reserve floors scored alike in every deal (earlier Carvana label: V1 315). Original scorer: 312, 311, 305 of 320.</p>
+<aside>On 27 holdout deals, full-document extraction got 316 of 317 fields right and retrieval 315 under the revised scoring. V3 also had 315 right before verification; the gate then withheld six answers that matched the key, leaving 309. This rescoring was done after the holdout run, on the same saved answers. Hallucination here means a number that appears nowhere in the filing, and the scorer found none in any version. The original scorer gave 312, 311 and 305 out of 320: the ranking is the same. All of the gain comes from correcting the answer key after seeing the outputs; the model’s answers did not change. One of those decisions, scoring every “at least” reserve floor alike, is what puts V1 one answer ahead of V2.</aside>
 </section>

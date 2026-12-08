@@ -3,14 +3,13 @@ title: "Error analysis"
 ---
 
 Every holdout answer that was not right under the revised scoring, grouped by type. Of 972 holdout answers,
-11 were errors when an amount derived from stated inputs gets credit. Under strict scoring there are
-12: V1 also gave Carvana 2025-P1's required reserve as its
-minimum in dollars ($3,013,911.21) instead of the filing's floor rule.
+11 were errors. None contains a number absent from the filing; one quote (Exeter 2025-3) was stitched from two passages.
 
 ## What went wrong, in plain words
 
 - **Withheld by the verifier (6).** V3's model found the right value, but the gate removed it.
-  Three times the filing says the reserve is "not less than 1.00%" and the checker read a floor as "not the value";
+  Three times the filing says the initial reserve is "not less than 1.00%" and the checker read a floor as "not the value"
+  (it accepted the same wording for all three Bridgecrest deals and flagged it for Santander Drive 2025-2 and 2025-3);
   twice the quote was a table row without its "New | Used | Total" header, so the checker could not see that 9.83% was the
   new-vehicle column; once the quote was stitched from two sentences and failed the exact-text check.
 - **Missed (4).** V2 and V3 both missed World Omni 2025-A's explicit
@@ -18,7 +17,8 @@ minimum in dollars ($3,013,911.21) instead of the filing's floor rule.
   closing-date dollar amount and a payment-date percentage).
 - **Wrong value (1).** V1 gave Exeter Select 2025-1's weighted average
   credit bureau score (669) instead of its weighted average FICO (645). Both numbers are in the filing, so this is a
-  real number in the wrong field, not an invented one.
+  real number in the wrong field, not an invented one. (The key uses the FICO table because the field is defined as the
+  weighted average FICO.)
 
 ## The verification gate
 

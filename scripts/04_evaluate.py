@@ -107,7 +107,9 @@ def build_key(key: pd.DataFrame, corrections: pd.DataFrame, evidence: pd.DataFra
             rule_text = e.rule_text or rule_text
             derived = parse_forms(e.derived_forms)
             if vt != "stated":
-                stated = []
+                # a rule-type fact keeps only the forms key_evidence.csv lists as stated: the amount a
+                # floor or cap is defined by, when the filing prints it (README, Scoring: floors and caps)
+                stated = parse_forms(e.stated_forms)
         facts[(r.deal_id, r.field_id)] = KeyFact(r.field_id, vt, stated, rule_text, derived)
     # each deal's closing deposit in dollars, so a rule written with "$4,487,179.49" is understood
     for (deal, fid), f in facts.items():
@@ -119,11 +121,40 @@ def build_key(key: pd.DataFrame, corrections: pd.DataFrame, evidence: pd.DataFra
 
 # ---------- 3. scoring ------------------------------------------------------------------------
 
-def filing_numbers(deal_id: str, cache: dict) -> set[Decimal]:
+def filing_numbers(deal_id: str, cache: dict, proc_dir: Path = PROC_DIR) -> set[Decimal]:
+    """Every number in the filing's text. The hallucination check needs the filing, so a missing file
+    stops the run: scoring without it would silently count every wrong value as a hallucination."""
     if deal_id not in cache:
-        f = PROC_DIR / deal_id / "full_text.txt"
-        cache[deal_id] = set(numbers(f.read_text(encoding="utf-8"))) if f.exists() else set()
+        f = proc_dir / deal_id / "full_text.txt"
+        if not f.exists():
+            raise FileNotFoundError(
+                f"{f} is missing. The parsed filings (data/processed/) are not in git: download the data "
+                "archive (README.md, Data archive), or run scripts/01_acquire.py and scripts/02_parse.py.")
+        cache[deal_id] = set(numbers(f.read_text(encoding="utf-8")))
     return cache[deal_id]
+
+
+def score(ext: pd.DataFrame, deals: pd.DataFrame, rules: dict, key: pd.DataFrame, facts: dict,
+          proc_dir: Path = PROC_DIR) -> pd.DataFrame:
+    """One scored row per saved answer (no file writing, so tests can re-score the saved run)."""
+    cache: dict = {}
+    rows = []
+    for r in ext.merge(deals, on="deal_id").itertuples():
+        fact, rule, nums = facts[(r.deal_id, r.field_id)], rules[r.field_id], filing_numbers(r.deal_id, cache, proc_dir)
+        out = classify(r.value, r.unit, fact, rule, nums)
+        cand_value = r.raw_value if (r.version == "V3" and r.raw_value) else r.value
+        cand = classify(cand_value, r.unit, fact, rule, nums) if r.version == "V3" else ""
+        if r.version == "V3":
+            out = v3_final_outcome(out, r.value, cand_value, r.verification_status)
+        k = key[(key.deal_id == r.deal_id) & (key.field_id == r.field_id)].iloc[0]
+        rows.append({**r._asdict(), "value_key": k.value, "unit_key": k.unit, "source_quote_key": k.source_quote,
+                     "key_type": fact.value_type, "key_exists": fact.exists,
+                     "candidate_value": cand_value if r.version == "V3" else "",
+                     "outcome": out, "outcome_candidate": cand,
+                     "evidence_supports_field": (evidence_supports(r.source_quote, cand_value, rule)
+                                                 if r.version == "V3" and not is_not_found(cand_value) else "")})
+    df = pd.DataFrame(rows).drop(columns=["Index"])
+    return df
 
 
 def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
@@ -162,23 +193,7 @@ def main() -> None:
 
     key, facts = build_key(read(GT_DIR / "answer_key.csv"), read(GT_DIR / "label_corrections.csv"),
                            read(GT_DIR / "key_evidence.csv"))
-    cache: dict = {}
-    rows = []
-    for r in ext.merge(deals, on="deal_id").itertuples():
-        fact, rule, nums = facts[(r.deal_id, r.field_id)], rules[r.field_id], filing_numbers(r.deal_id, cache)
-        out = classify(r.value, r.unit, fact, rule, nums)
-        cand_value = r.raw_value if (r.version == "V3" and r.raw_value) else r.value
-        cand = classify(cand_value, r.unit, fact, rule, nums) if r.version == "V3" else ""
-        if r.version == "V3":
-            out = v3_final_outcome(out, r.value, cand_value, r.verification_status)
-        k = key[(key.deal_id == r.deal_id) & (key.field_id == r.field_id)].iloc[0]
-        rows.append({**r._asdict(), "value_key": k.value, "unit_key": k.unit, "source_quote_key": k.source_quote,
-                     "key_type": fact.value_type, "key_exists": fact.exists,
-                     "candidate_value": cand_value if r.version == "V3" else "",
-                     "outcome": out, "outcome_candidate": cand,
-                     "evidence_supports_field": (evidence_supports(r.source_quote, cand_value, rule)
-                                                 if r.version == "V3" and not is_not_found(cand_value) else "")})
-    df = pd.DataFrame(rows).drop(columns=["Index"])
+    df = score(ext, deals, rules, key, facts)
     df.to_csv(REV_DIR / "scored.csv", index=False)
 
     # V3's original candidate scored as if it were the final answer, for the before/after comparison

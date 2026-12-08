@@ -4,6 +4,11 @@ scoring (output/revised/). The original .docx is never modified.
 
     python report/revise_report.py
 
+Every number in the text and tables is read from output/revised/ (metrics.csv, stats.csv,
+comparison.csv, changes.csv, token_usage.csv, verifier.csv, key_evidence_check.csv), not typed in.
+The wording itself ("V1 is one answer ahead", "V3 is last") depends on the results, so check_wording()
+stops the script if the saved results no longer match what the sentences say.
+
 Each replaced paragraph keeps its first run's formatting (bold lead-ins stay bold); table cells keep
 their formatting. Paragraph numbers refer to the original document's paragraph order.
 """
@@ -12,9 +17,124 @@ import copy
 from pathlib import Path
 
 import docx
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+OUT = ROOT.parent / "output"
 SRC, DST = ROOT / "VeriABS_Final_Report.docx", ROOT / "VeriABS_Final_Report_revised.docx"
+RIGHT = {"correct", "correct_rule"}
+CORRECT_ANY = {"correct", "correct_rule", "correct_derived", "correct_not_found"}
+
+
+# ---------- numbers, read from the saved outputs ------------------------------------------------
+
+def pct(x: float, nd: int = 1) -> str:
+    return f"{100 * x:.{nd}f}%"
+
+
+def pts(x: float) -> str:
+    """A difference in percentage points, with a real minus sign: -0.0189 -> '−1.9'."""
+    v = round(100 * x, 1)
+    return ("−" if v < 0 else "+" if v > 0 else "") + f"{abs(v):.1f}" if v else "0.0"
+
+
+def load_numbers() -> dict:
+    m = pd.read_csv(OUT / "revised" / "metrics.csv")
+    m = m[m.split == "holdout"]
+    ver = m[m.level == "version"].set_index("version")
+    fld = m[m.level == "field"].pivot(index="field_id", columns="version", values="strict_accuracy")
+    tier = m[m.level == "credit_tier"].set_index(["version", "credit_tier"])
+    st = pd.read_csv(OUT / "revised" / "stats.csv").set_index(["scoring", "comparison"])
+    comp = pd.read_csv(OUT / "revised" / "comparison.csv").set_index("version")
+    tok = pd.read_csv(OUT / "revised" / "token_usage.csv")
+    tok = tok[tok.split == "holdout"].set_index(["version", "call_type"])
+    gate = pd.read_csv(OUT / "revised" / "verifier.csv")
+    gate = gate[gate.split == "holdout"]
+    scored = pd.read_csv(OUT / "revised" / "scored.csv", dtype=str, keep_default_na=False)
+    orig = pd.read_csv(OUT / "original" / "scored.csv", dtype=str, keep_default_na=False)
+    ch = pd.read_csv(OUT / "revised" / "changes.csv", dtype=str, keep_default_na=False)
+    kc = pd.read_csv(OUT / "revised" / "key_evidence_check.csv", dtype=str, keep_default_na=False)
+
+    n = {"disclosed": int(ver.loc["V1", "disclosed_in_filing"]), "fields": int(ver.loc["V1", "fields"])}
+    for v in ["V1", "V2", "V3", "V3_candidate"]:
+        n[v] = int(ver.loc[v, "correct"] + ver.loc[v, "correct_rule"])
+        n[v + "_pct"] = pct(ver.loc[v, "strict_accuracy"])
+        n[v + "_derived"] = int(ver.loc[v, "correct_derived"])
+        for o in ["missed", "withheld", "wrong_value", "hallucination"]:
+            n[f"{v}_{o}"] = int(ver.loc[v, o])
+    for v in ["V1", "V2", "V3"]:
+        n[v + "_orig"] = int(comp.loc[v, "orig_correct"])
+        n[v + "_orig_pct"] = pct(float(comp.loc[v, "orig_accuracy"]))
+    n["orig_disclosed"] = int(comp.loc["V1", "orig_disclosed"])
+    h = scored[scored.split == "holdout"]
+    n["errors"] = int((~h.outcome.isin(CORRECT_ANY)).sum())
+    n["errors_strict"] = int((~h.outcome.isin(RIGHT | {"correct_not_found"})).sum())
+    oh = orig[orig.split == "holdout"]
+    n["orig_errors"] = int((~oh.outcome.isin({"correct", "correct_not_found"})).sum())
+    hc = ch[ch.split == "holdout"]
+    resolved = hc[~hc.outcome_original.isin(CORRECT_ANY) & hc.outcome.isin(CORRECT_ANY)]
+    n["resolved"] = len(resolved)
+    n["resolved_by_labels"] = int(resolved.reason.str.startswith("label correction").sum())
+    n["resolved_formula"] = int((resolved.outcome == "correct_rule").sum())
+    n["resolved_not_found"] = int((resolved.outcome == "correct_not_found").sum())
+    n["resolved_other_unit"] = int(resolved.reason.str.startswith("other unit").sum())
+    n["changed"] = len(ch)
+    for (sc, cmp_), r in st.iterrows():
+        key = {"V2 minus V1": "v2v1", "V3 minus V2": "v3v2", "V3 minus V1": "v3v1"}[cmp_]
+        key = ("o_" if sc == "original" else "d_" if "derived" in sc else "") + key
+        n[key] = {"diff": pts(r.difference), "a_only": int(r.a_right_b_wrong), "b_only": int(r.a_wrong_b_right),
+                  "p": f"{r.mcnemar_exact_p:.2f}" if r.mcnemar_exact_p >= 0.1 else f"{r.mcnemar_exact_p:.3f}",
+                  "p_raw": float(r.mcnemar_exact_p), "lo": pts(r.boot_ci_low), "hi": pts(r.boot_ci_high),
+                  "hi_raw": float(r.boot_ci_high), "lo_raw": float(r.boot_ci_low)}
+    for f in fld.index:
+        for v in ["V1", "V2", "V3"]:
+            n[f"{f}_{v}"] = f"{100 * fld.loc[f, v]:.0f}%"
+    n["perfect_fields"] = int((fld[["V1", "V2", "V3"]] == 1).all(axis=1).sum())
+    for (v, t), r in tier.iterrows():
+        n[f"{v}_{t}"] = pct(r.strict_accuracy)
+    ext = lambda v: int(tok.loc[(v, "extraction"), "input_tokens"])
+    n.update(tok_v1=ext("V1"), tok_v2=ext("V2"), tok_v3=ext("V3"),
+             tok_saving=pct(1 - ext("V2") / ext("V1"), 0),
+             tot_v1=int(tok.loc[("V1", "extraction"), "total_tokens"]),
+             tot_v2=int(tok.loc[("V2", "extraction"), "total_tokens"]),
+             tot_v3=int(tok.loc[("V3", "extraction"), "total_tokens"] + tok.loc[("V3", "verifier"), "total_tokens"]),
+             ver_in=int(tok.loc[("V3", "verifier"), "input_tokens"]),
+             ver_tot=int(tok.loc[("V3", "verifier"), "total_tokens"]))
+    g = gate.groupby("gate").answers.sum()
+    n.update(accepted=int(g["accepted"]), flagged=int(g["flagged (kept, needs review)"]), withheld=int(g["withheld"]),
+             no_candidate=int(g["no candidate"]), kept=int(g["accepted"] + g["flagged (kept, needs review)"]),
+             quote_pass=int(gate[gate.gate != "withheld"].quote_supports_field.sum()),
+             withheld_right=int(gate[gate.gate == "withheld"].candidate_correct.sum()))
+    v3n = int(ver.loc["V3", "fields"])
+    n.update(accepted_pct=pct(n["accepted"] / v3n, 0), flagged_pct=pct(n["flagged"] / v3n, 0),
+             withheld_pct=pct(n["withheld"] / v3n, 0))
+    n.update(ev_rows=len(kc), ev_human=int((kc.human_confirmed == "yes").sum()),
+             ev_machine=int((kc.machine_check == "pass").sum()))
+    return n
+
+
+N = load_numbers()
+
+
+def check_wording(n: dict) -> None:
+    """The sentences below describe these results. If a rerun changes them, stop and rewrite."""
+    assert n["V1"] == n["V2"] + 1 and n["V3"] < n["V2"] == n["V3_candidate"], "V1/V2/V3 order changed"
+    assert n["V1_derived"] == n["V2_derived"] == n["V3_derived"] == 0, "derived credit now changes a count"
+    assert n["errors"] == n["errors_strict"], "strict and derived error counts differ"
+    assert all(n[f"V{i}_hallucination"] == 0 for i in (1, 2, 3)), "a hallucination appeared"
+    assert n["withheld"] == n["withheld_right"], "a withheld answer was wrong"
+    assert n["v2v1"]["p_raw"] > 0.05 and n["v3v2"]["p_raw"] < 0.05 and n["v3v1"]["p_raw"] < 0.05
+    assert min(n["v3v2"]["p_raw"], n["v3v1"]["p_raw"]) > 0.05 / 3, "a p-value is now below the Bonferroni bar"
+    assert n["v3v2"]["hi_raw"] < 0 and n["v3v1"]["hi_raw"] < 0 and n["v2v1"]["lo_raw"] < 0 < n["v2v1"]["hi_raw"]
+
+
+check_wording(N)
+n = N
+c = lambda x: f"{x:,}"
+M = lambda x: f"{x / 1e6:.2f} million"
+v2v1, v3v2, v3v1 = n["v2v1"], n["v3v2"], n["v3v1"]
+ERR_NOTE = (f"Across {3 * n['fields']} holdout answers ({n['fields']} per version), {n['errors']} were errors under the "
+            f"revised scoring, against {n['orig_errors']} in the first scoring.")
 
 # paragraph index -> (bold lead-in or None, body text)
 PARAS = {
@@ -28,28 +148,37 @@ PARAS = {
         "in three versions: the full document (V1), keyword retrieval (V2), and retrieval plus a two-step verification "
         "(V3). Prompts were tuned on 3 development deals and frozen; results come from the 27 holdout deals, scored "
         "against an answer key of 360 values, of which 206 were marked reviewed by hand. After the holdout run I "
-        "revised the scoring rules and corrected seven logged labels, and rescored the same saved responses. Under "
-        "strict revised scoring, V1 and V2 each got 315 of the 317 disclosed holdout values right (99.4%), and V3 got "
-        "309 (97.5%); V3's answers before its verification gate were also 315. The first scoring gave 97.5%, 97.2% and "
-        "95.3%. The scorer flagged zero numeric hallucinations under its filing-wide rule. Retrieval did not change "
-        "accuracy, but it used 81% fewer extraction input tokens. The verification gate withheld six candidates that "
-        "matched the key. Neither hypothesis is supported. Most errors in the first scoring came from how fields were "
-        "defined and scored (formulas, zero values, units), not from the model, which suggests that for a strong "
-        "current model the analyst's effort is better spent on precise field definitions than on verification layers."),
+        "revised the scoring rules and corrected seven logged labels, and rescored the same saved responses; every "
+        f"point of the accuracy gain from the first scoring comes from those post-hoc changes. Under the revised "
+        f"scoring, V1 got {n['V1']} of the {n['disclosed']} disclosed holdout values right ({n['V1_pct']}), V2 "
+        f"{n['V2']} ({n['V2_pct']}) and V3 {n['V3']} ({n['V3_pct']}); V3's answers before its verification gate were "
+        f"also {n['V3_candidate']}. The first scoring gave {n['V1_orig_pct']}, {n['V2_orig_pct']} and "
+        f"{n['V3_orig_pct']}. No answer contained a number absent from the filing, a deliberately low bar. Retrieval "
+        f"did not change accuracy measurably, but it used {n['tok_saving']} fewer extraction input tokens. The "
+        f"verification gate withheld {n['withheld']} candidates that matched the key, and it gave different verdicts "
+        "to near-identical quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
+        "answer key defined structural fields (formulas, zero values, units), which suggests that precise field "
+        "definitions matter at least as much as verification layers."),
     15: (None,
          "I treat a \"no difference\" result as a real finding, because it tells a practitioner that the extra steps "
          "are not worth their cost for this kind of document. That turned out to be the main result. My contributions "
-         "are modest but concrete: a small, reproducible benchmark of 30 deals with an answer key checked against the filings; "
-         "a controlled comparison of three pipeline designs; and an error analysis that separates invented numbers "
-         "from errors of definition, which matter differently to an analyst. The designs are not single-variable "
-         "changes: V2 changes both the text the model reads and how fields are grouped into calls, and V3 adds both a "
-         "quote requirement and a gate that can withhold answers (Section 4.2)."),
+         "are modest but concrete: a small benchmark of 30 deals with an answer key checked against the filings, "
+         "whose scores can be recomputed from the saved model responses; a controlled comparison of three pipeline "
+         "designs; and an error analysis that separates invented numbers from errors of definition, which matter "
+         "differently to an analyst. The designs are not single-variable changes: V2 changes both the text the model "
+         "reads and how fields are grouped into calls, and V3 adds both a quote requirement and a gate that can "
+         "withhold answers (Section 4.2)."),
+    31: (None,
+         "Every result depends on the answer key, so I built it by hand before seeing any model output; the seven "
+         "labels I corrected after the holdout run are described below. For each of the 360 deal-field pairs (30 × 12) "
+         "it records the value, unit, printed page, a verbatim quote from the filing, and an ambiguity flag. A text "
+         "search script proposed a first draft and located the quote; I then verified the rows as follows:"),
     34: ("Random audit",
          " of 25% of the remaining rows on the added deals (52 rows, fixed random seed). I set a rule in advance: if "
-         "more than 2 of the 52 were wrong, I would check all the rest. In the end, 206 of the 360 rows were marked "
-         "reviewed. All 52 sampled rows were marked reviewed, and their recorded values were unchanged from the draft. "
-         "No separate audit log was retained, so the review workbook is the only record of the audit. The other 154 "
-         "rows were accepted on the strength of the audit."),
+         "more than 2 of the 52 were wrong, I would check all the rest. All 52 sampled rows were marked reviewed, and "
+         "their recorded values were unchanged from the draft. No separate audit log was retained, so the review "
+         "workbook is the only record of the audit. In total 206 of the 360 rows were marked reviewed; the other 154 "
+         "rows on the added deals were not checked one by one and were accepted on the strength of the audit."),
     35: (None,
          "The key was frozen on December 7, 2026, before the holdout run. In the first version, six of the 360 values "
          "were genuinely absent from their filing (for example, a deal with no target overcollateralization), so the "
@@ -61,11 +190,19 @@ PARAS = {
          "Carvana 2025-P1's share of new vehicles, which is inferred from a used-vehicle pool. A rounded 0.00% is kept "
          "as a derived value. Four required-reserve values became the rule the filing actually discloses. For Toyota "
          "2025-A and 2025-B and BMW 2025-A, that is the lesser of the closing deposit and the outstanding note "
-         "principal after the principal payments on that payment date; the closing deposit (for example $4,750,000.59 "
-         "for Toyota 2025-B) is one input. For Carvana 2025-P1 it is a floor: at least the initial deposit of "
-         "$3,013,911.21. Because I had seen the model outputs before making these corrections, they are post-hoc; they "
-         "are applied to every version alike, and the original key and scores are kept. The revised key has 9 "
-         "NOT_FOUND values, 7 of them on holdout deals."),
+         "principal after the principal payments on that payment date. For Carvana 2025-P1 it is a floor: not less "
+         "than the initial deposit of $3,013,911.21. Because I had seen the model outputs before making these "
+         "corrections, they are post-hoc; they are applied to every version alike, and the original key and scores "
+         "are kept. The revised key has 9 NOT_FOUND values, 7 of them on holdout deals."),
+    45: (None,
+         "The first development run (prompt v0) scored 97% for V1 but only 82% for V2 and V3. Reading the misses showed "
+         "that retrieval, not the model, was the problem: the answer was not in the text sent to the model. Two fixes "
+         "followed: the parser was missing the section headings in several filings, and retrieval now passes 7 "
+         "sections instead of 5, each up to 30,000 characters instead of 15,000. I also added one prompt rule about "
+         "reserve fields (prompt v1). After tuning, all three versions scored 100% (34 of 34) on the development "
+         "deals. On December 7, 2026, I froze the prompts, retrieval settings and scoring rules, and then ran the "
+         "holdout deals once. The prompts and retrieval settings were never changed afterwards; the scoring rules "
+         "and seven labels were (Section 4.4)."),
     47: (None,
          "Each answer is compared with the key using rules for its field (config/scoring_rules.csv): counts must "
          "match exactly as whole numbers; dollar amounts within $1; percentages within 0.005 points; signs are kept; "
@@ -74,181 +211,226 @@ PARAS = {
          "Rules (\"the lesser of ...\") are compared by their structure, the operator and each component, not by "
          "shared numbers; for a note balance, the check also catches explicit timing conflicts (before versus after "
          "that payment date's principal payments), though an answer that leaves the timing unspecified is not "
-         "penalized. Each answer is assigned one outcome:"),
+         "penalized. Floors and caps are scored alike in every deal: when a reserve is defined as \"at least\" or "
+         "\"the lesser of\" an amount the filing prints, both the printed amount and the rule count as correct (for "
+         "example CarMax 2025-2's \"at least $3,526,448.55\" and Carvana 2025-P1's \"not less than the initial "
+         "deposit\" of $3,013,911.21). When the key is a stated number, an answer counts if its first number is that "
+         "value, even when the answer writes out the filing's rule. Each answer is assigned one outcome:"),
     49: ("Accuracy",
-         " is the share of right answers among the fields that the filing actually discloses (317 of 324 holdout fields "
-         "after the corrections, 320 in the first scoring), so a correct NOT_FOUND is never penalized. The headline is "
-         "strict accuracy, which counts a stated value or the filing's rule. As a sensitivity check I also report "
-         "accuracy with derived credit, which also counts an amount correctly worked out from stated inputs; this "
-         "changes one answer (V1 gave Carvana 2025-P1's minimum required reserve in dollars, where the filing defines a "
-         "floor). The hallucination rate uses the strict definition above, a number with no source anywhere in the "
-         "filing, which is the failure that matters most in credit work. It is a filing-wide rule: it does not show "
-         "that the evidence supports the field, which I check separately (Section 6)."),
+         f" is the share of right answers among the fields that the filing actually discloses ({n['disclosed']} of "
+         f"{n['fields']} holdout fields after the corrections, {n['orig_disclosed']} in the first scoring), so a "
+         "correct NOT_FOUND is never penalized. It counts a stated value or the filing's rule. An amount worked out "
+         "from stated inputs (for example a percentage computed from a dollar deposit) is reported separately as "
+         f"\"correct, derived\"; in the holdout results no answer falls in that group, so accuracy with and without "
+         "derived credit is the same. The hallucination rate counts a number that appears nowhere in the filing, the "
+         "failure that matters most in credit work. It is a filing-wide rule and a deliberately low bar: a wrong but "
+         "common number such as 0.25% or 1.00% appears in almost every filing, so it would be counted as a wrong "
+         "value, not a hallucination. Whether the evidence supports the field is checked separately (Section 6)."),
     50: ("Scoring decisions",
          " need to be stated openly, because they changed. In the first scoring, made before the holdout run, a "
          "reserve was accepted in either dollars or percent if the two converted through the deal's pool balance "
          "within 2%, and after seeing the holdout results I labeled 11 rule answers \"formula, not value\" instead of "
          "hallucination. On review, both rules were too loose in one place and too strict in another: the 2% slack "
          "could accept a wrong number, and several rule answers were the correct reading of a field the filing "
-         "defines as a rule. The revised scorer replaces both, using the field rules described above: the other unit counts only if the "
-         "filing states it, an amount worked out from a rule is reported as \"correct, derived\", and a rule answer "
-         "is right when its operator and components match the filing's rule. This revision was made after the "
-         "holdout results were seen. The original scorer and its outputs are kept unchanged (scripts/legacy/, "
-         "output/original/), and the outcome of every answer that changed is listed with its reason "
+         "defines as a rule. The revised scorer replaces both, using the field rules described above. The floors "
+         "and caps rule was settled last, on December 8, so that Carvana's floor is scored like CarMax's and Capital "
+         f"One's; under the earlier label, V1's dollar answer for Carvana counted only as derived, and V1 and V2 tied at "
+         f"{n['V2']}. That single label decides whether V1 is one answer ahead of V2. All of these revisions were made "
+         "after the holdout results were seen. The original scorer and its outputs are kept unchanged "
+         "(scripts/legacy/, output/original/), and the outcome of every answer that changed is listed with its reason "
          "(output/revised/changes.csv)."),
     52: (None,
-         "Because all three versions answer exactly the same 317 questions, I compare them with paired tests rather "
-         "than comparing two separate percentages. McNemar's exact test (McNemar, 1947) uses only the questions on "
-         "which the two versions disagree: if the versions were equally good, those disagreements should split roughly "
-         "50/50, like coin flips, and the test reports how surprising the observed split is. Because fields from the "
-         "same deal are not independent (one badly formatted filing can cause several errors), I also compute a "
-         "deal-level bootstrap (Efron and Tibshirani, 1993): I resample the 27 deals with replacement 10,000 times, "
-         "recompute the accuracy difference each time, and take the middle 95% as a confidence interval. If the "
-         "interval contains zero, the data are consistent with no difference. Because I make three comparisons, I "
-         "also note whether a p-value is below 0.05 / 3 = 0.017 (a Bonferroni correction). Both are computed by "
-         "scripts/06_compare.py."),
+         f"Because all three versions answer exactly the same {n['disclosed']} questions, I compare them with paired "
+         "tests rather than comparing two separate percentages. McNemar's exact test (McNemar, 1947) uses only the "
+         "questions on which the two versions disagree: if the versions were equally good, those disagreements should "
+         "split roughly 50/50, like coin flips, and the test reports how surprising the observed split is. McNemar "
+         "treats every field as an independent question. Fields from the same deal are not independent (one badly "
+         "formatted filing can cause several errors), so I also compute a deal-level bootstrap (Efron and Tibshirani, "
+         "1993): I resample the 27 deals with replacement 10,000 times, recompute the accuracy difference each time, "
+         "and take the middle 95% as a confidence interval. If the interval contains zero, the data are consistent "
+         "with no difference. Because I make three comparisons, I also note whether a p-value is below 0.05 / 3 = "
+         "0.017 (a Bonferroni correction). Both are computed by scripts/06_compare.py."),
     56: (None,
-         "All versions also returned 7 correct NOT_FOUND answers. Strict = stated values and rules only; derived credit "
-         "adds amounts worked out from stated inputs (one answer, V1's Carvana 2025-P1 reserve floor). The V3 "
-         "candidate row is V3's answer before the verification gate. All revised figures rescore the same saved "
-         "responses with rules and labels introduced after the holdout run. Input tokens are extraction calls only. "
-         "V3's verification calls, recovered from the saved responses, added 56,559 input tokens (183,261 total); total "
-         "tokens per version were 5.73 million (V1), 1.15 million (V2) and 1.38 million (V3). Latency and cost were "
-         "not recorded for this run."),
+         "All versions also returned 7 correct NOT_FOUND answers. The V3 candidate row is V3's answer before the "
+         "verification gate. All revised figures rescore the same saved responses with rules and labels introduced "
+         "after the holdout run. Input tokens are extraction calls only. V3's verification calls, recovered from the "
+         f"saved responses, added {c(n['ver_in'])} input tokens ({c(n['ver_tot'])} total); total tokens per version "
+         f"were {M(n['tot_v1'])} (V1), {M(n['tot_v2'])} (V2) and {M(n['tot_v3'])} (V3). Latency and cost were not "
+         "recorded for this run."),
     57: ("H1 (retrieval improves accuracy): not supported.",
-         " Under strict revised scoring, V1 and V2 were tied at 315 of 317. They disagreed on 4 questions, 2 each "
-         "(McNemar p = 1.00), and the bootstrap interval for the difference runs from −1.3 to +1.3 points. With derived "
-         "credit V1 is 0.3 points ahead, which does not change the reading. What retrieval did change is cost: V2 sent "
-         "1.05 million extraction input tokens to the model across the holdout deals, against 5.65 million for V1, 81% "
-         "fewer. Two cautions apply. V2 also groups fields differently from V1 (one 12-field call versus two calls "
-         "covering eight collateral fields and four structural fields), so the comparison tests the retrieval design "
-         "as a whole, not retrieval alone. And all three development issuers also appear among the holdout deals, so "
-         "the holdout is new deals, not new issuers."),
+         f" Under the revised scoring, V1 got {n['V1']} of {n['disclosed']} right and V2 {n['V2']}. They disagreed on "
+         f"{v2v1['a_only'] + v2v1['b_only']} questions, {v2v1['a_only']} to {v2v1['b_only']} in V1's favour (McNemar "
+         f"p = {v2v1['p']}), and the bootstrap interval for the difference runs from {v2v1['lo']} to {v2v1['hi']} "
+         "points, so retrieval neither helped nor measurably hurt. What retrieval did change is cost: V2 sent "
+         f"{M(n['tok_v2'])} extraction input tokens to the model across the holdout deals, against {M(n['tok_v1'])} "
+         f"for V1, {n['tok_saving']} fewer. Two cautions apply. V2 also groups fields differently from V1 (one "
+         "12-field call versus two calls covering eight collateral fields and four structural fields), so the "
+         "comparison tests the retrieval design as a whole, not retrieval alone. And all three development issuers "
+         "also appear among the holdout deals, so the holdout is new deals, not new issuers."),
     58: ("H2 (verification reduces hallucination): not supported, because there was nothing to reduce.",
-         " The scorer flagged zero numeric hallucinations under its filing-wide rule, in every version, including V1 "
-         "with no retrieval and no quotes. Verification still had an effect, and it was negative. Before the gate, "
-         "V3's candidate answers were exactly as accurate as V2's (315 of 317). The gate withheld six candidates that "
-         "matched the key. V3 was 1.9 points less accurate than V2; V3 was never right where V2 was wrong (6 to 0, "
-         "McNemar p = 0.031), and the bootstrap interval of −3.2 to −0.6 points excludes zero. Compared with V1, V3 was "
-         "also 1.9 points lower (8 to 2, McNemar p = 0.11, bootstrap −3.8 to 0.0; with derived credit 8 to 1, p = "
-         "0.039). No p-value is below the Bonferroni bar of 0.017, so I read this as a consistent but small loss. "
-         "Because V3 adds both the quote requirement and the gate, the comparison cannot say whether asking for quotes "
-         "alone changes accuracy; the candidate answers suggest it does not."),
+         " No answer in any version contained a number absent from the filing, including V1 with no retrieval and no "
+         "quotes. Verification still had an effect, and it was negative. Before the gate, V3's candidate answers were "
+         f"exactly as accurate as V2's ({n['V3_candidate']} of {n['disclosed']}). The gate withheld {n['withheld']} "
+         f"candidates that matched the key. V3 was {v3v2['diff'].lstrip('−')} points less accurate than V2; V3 was "
+         f"never right where V2 was wrong ({v3v2['a_only']} to {v3v2['b_only']}, McNemar p = {v3v2['p']}), and the "
+         f"bootstrap interval of {v3v2['lo']} to {v3v2['hi']} points excludes zero. Compared with V1, V3 was "
+         f"{v3v1['diff'].lstrip('−')} points lower ({v3v1['a_only']} to {v3v1['b_only']}, McNemar p = {v3v1['p']}, "
+         f"bootstrap {v3v1['lo']} to {v3v1['hi']}). No p-value is below the Bonferroni bar of 0.017, so I read this as "
+         "a consistent but small loss. Because V3 adds both the quote requirement and the gate, the comparison cannot "
+         "say whether asking for quotes alone changes accuracy; the candidate answers suggest it does not."),
     60: ("Which fields are hard.",
-         " Seven of the twelve fields were extracted perfectly by all three versions on all 27 deals, including all of "
-         "the simple pool statistics (balance, count, APR, terms, average balance) and the target "
-         "overcollateralization. Under strict scoring the remaining errors were in the required reserve account (96%, "
-         "96% and 93% accuracy for V1, V2 and V3), the initial reserve (100%, 100%, 89%), the share of new vehicles "
-         "(100%, 100%, 92%), the initial overcollateralization (100%, 96%, 96%) and one FICO score. In the first "
-         "scoring the structural fields looked much harder (as low as 78%), but most of that gap came from how the key "
-         "and the scorer defined those fields, not from the model."),
+         f" {n['perfect_fields']} of the twelve fields were extracted perfectly by all three versions on all 27 deals, "
+         "including all of the simple pool statistics (balance, count, APR, terms, average balance) and the target "
+         "overcollateralization. The remaining errors were in the required reserve account "
+         f"({n['reserve_required_V1']}, {n['reserve_required_V2']} and {n['reserve_required_V3']} accuracy for V1, V2 "
+         f"and V3), the initial reserve ({n['reserve_initial_V1']}, {n['reserve_initial_V2']}, "
+         f"{n['reserve_initial_V3']}), the share of new vehicles ({n['pct_new_vehicles_V1']}, "
+         f"{n['pct_new_vehicles_V2']}, {n['pct_new_vehicles_V3']}), the initial overcollateralization "
+         f"({n['initial_oc_pct_V1']}, {n['initial_oc_pct_V2']}, {n['initial_oc_pct_V3']}) and one FICO score. In the "
+         "first scoring the structural fields looked much harder (as low as 78%), but most of that gap came from how "
+         "the key and the scorer defined those fields, not from the model."),
     62: ("Credit tier.",
-         " Under strict revised scoring, V1 was 99.4% accurate on the 14 prime deals (its one miss was Carvana's "
-         "reserve floor) and 100% on the 12 subprime deals; its wrong FICO value was on the single near-prime deal "
-         "(Exeter Select 2025-1). V2 and V3 each missed two values on prime deals (98.8%), and V3's six withheld "
-         "answers were all on subprime deals (95.8%), because subprime filings tend to state the reserve as \"not less "
-         "than\" a percentage or in tables without column headers. The first scoring suggested that prime filings were "
-         "harder; that pattern came from the formula and zero-value definitions and does not survive the revision. "
-         "With 12 to 14 deals per tier, none of these patterns is conclusive."),
+         f" Under the revised scoring, V1 was {n['V1_prime']} accurate on the 14 prime deals and {n['V1_subprime']} on "
+         "the 12 subprime deals; its one wrong value, a FICO score, was on the single near-prime deal (Exeter Select "
+         f"2025-1). V2 and V3 each missed two values on prime deals ({n['V2_prime']}), and V3's {n['withheld']} "
+         f"withheld answers were all on subprime deals ({n['V3_subprime']}). That is not because subprime filings are "
+         "harder: the verifier accepted the same \"not less than 1.50%\" reserve wording for all three Bridgecrest "
+         "deals, which are subprime too, and rejected near-identical wording elsewhere (Section 6). The first scoring "
+         "suggested that prime filings were harder; that pattern came from the formula and zero-value definitions and "
+         "does not survive the revision. With 12 to 14 deals per tier, none of these patterns is conclusive."),
     64: (None,
-         "Across 972 holdout answers (324 per version), 12 were errors under strict revised scoring (11 with derived "
-         "credit), against 32 in the first scoring. I read every one. The revisions resolved 20 errors under strict "
-         "scoring and 21 with derived credit. The 21 were definitional: 11 rule answers that match the filing's own "
-         "rule, 9 zero or not-stated values that the corrected key now treats the way the filing does, and one dollar "
-         "reserve that the filing states in both units. Under strict scoring, one answer that the first scoring "
-         "counted as correct becomes an error (V1's Carvana reserve floor), which is why the strict figure is 20. None "
-         "of the remaining errors is an invented number. They fall into three groups, and I discuss what verification "
-         "flagged separately."),
-    65: ("1. Correct answers withheld by verification (6 errors, V3 only).",
-         " The model check rated five correct values UNSUPPORTED: three were reserves stated as \"not less than "
-         "1.00%\" (Drive 2025-1 and 2025-2, Santander Drive 2025-4), where the checker doubted that a minimum is the "
-         "value, and two were shares of new vehicles whose quoted table row lacked its column header (Exeter 2025-1 "
-         "and 2025-2). The code check rejected one correct value whose quote had been stitched together from two "
-         "places (Exeter 2025-3 required reserve). The checker was being reasonable about the quote, but the value "
-         "was right."),
-    66: ("2. Retrieval misses (4 errors, V2 and V3).",
+         f"{ERR_NOTE} I read every one. The revisions resolved {n['resolved']} errors and created none. All of them "
+         f"were definitional, and all come from changing the answer key, not the scorer: {n['resolved_by_labels']} "
+         f"trace to the seven label corrections ({n['resolved_formula']} rule answers that match the filing's own rule "
+         f"and {n['resolved_not_found']} zero or not-stated values that the corrected key now treats the way the filing "
+         f"does), and {n['resolved_other_unit']} to the evidence log (a dollar reserve that the filing states in both "
+         f"units). In other words, the gain from {n['V1_orig_pct']} to {n['V1_pct']} for V1 comes from correcting the "
+         "answer key after seeing the outputs; the model's answers did not change. No remaining error contains a "
+         "number absent from the filing. They fall into three groups, and I discuss what verification flagged "
+         "separately."),
+    65: (f"1. Correct answers withheld by verification ({n['withheld']} errors, V3 only).",
+         " The model check rated five correct values UNSUPPORTED: three were initial reserves stated as \"not less "
+         "than 1.00%\" of the pool (Drive 2025-1 and 2025-2, Santander Drive 2025-4), where the checker doubted that a "
+         "minimum is the value, and two were shares of new vehicles whose quoted table row lacked its column header "
+         "(Exeter 2025-1 and 2025-2). The code check rejected one correct value whose quote had been stitched "
+         "together from two places (Exeter 2025-3 required reserve). The checker was right about that quote, but the "
+         "value was right too. The model check was also inconsistent at temperature 0: the same \"not less than\" "
+         "deposit sentence was SUPPORTED for Bridgecrest 2025-1, 2025-2 and 2025-3, AMBIGUOUS for Santander Drive "
+         "2025-2 and 2025-3, and UNSUPPORTED for Drive 2025-1 and 2025-2 and Santander Drive 2025-4; the same "
+         "headerless table row was UNSUPPORTED for Exeter 2025-1 and 2025-2 and AMBIGUOUS for Exeter 2025-3, 2025-4 "
+         "and Exeter Select 2025-1. So the gate is not only cautious, it is unpredictable, which matters for H2."),
+    66: (f"2. Retrieval misses ({n['V2_missed'] + n['V3_missed']} errors, V2 and V3).",
          " Retrieval did not return the right text for two fields, each missed by both V2 and V3 and found by V1 "
          "reading the whole document: World Omni 2025-A's initial overcollateralization, which the filing states "
          "explicitly as approximately 0.00%, and Honda 2025-2's required reserve."),
-    67: ("3. One wrong value and one derived amount (V1).",
+    67: ("3. One wrong value (V1).",
          " For Exeter Select 2025-1, V1 reported a FICO score of 669 where the pool table states 645; V2 and V3, "
-         "reading the retrieved table, were correct. For Carvana 2025-P1, V1 gave the required reserve as "
-         "$3,013,911.21, which is the minimum the filing sets, not the requirement itself; it counts only with derived "
-         "credit."),
+         "reading the retrieved table, were correct. This is a judgement call worth stating: the filing's summary "
+         "page also gives a \"weighted average credit bureau score\" of 669, and the key uses the FICO table because "
+         "the field is defined as the weighted average FICO score."),
     68: ("What verification flagged.",
-         " Besides the 6 withheld answers, V3 rated 94 answers AMBIGUOUS and kept them with a review flag; all 94 "
-         "matched the key. In total the gate accepted 215 of V3's 324 holdout answers (66%), flagged 94 (29%) and "
-         "withheld 6 (2%), and 9 had no candidate. A withheld candidate matched the key every time. As a separate "
-         "check, an automated quote check looks for number, field and date cues in each kept quote (for example, the "
-         "closing-date deposit versus the payment-date requirement); 292 of the 309 kept answers pass it. The 17 that "
-         "do not are values that match the key but have thin evidence, which is a reason to keep a human review step "
-         "for structural fields."),
+         f" Besides the {n['withheld']} withheld answers, V3 rated {n['flagged']} answers AMBIGUOUS and kept them with "
+         f"a review flag; all {n['flagged']} matched the key. In total the gate accepted {n['accepted']} of V3's "
+         f"{n['fields']} holdout answers ({n['accepted_pct']}), flagged {n['flagged']} ({n['flagged_pct']}) and "
+         f"withheld {n['withheld']} ({n['withheld_pct']}), and {n['no_candidate']} had no candidate. A withheld "
+         "candidate matched the key every time. As a separate check, an automated quote check looks for number, field "
+         "and date cues in each kept quote (for example, the closing-date deposit versus the payment-date "
+         f"requirement); {n['quote_pass']} of the {n['kept']} kept answers pass it. The {n['kept'] - n['quote_pass']} "
+         "that do not are values that match the key but have thin evidence, which is a reason to keep a human review "
+         "step for structural fields."),
     69: (None,
-         "The same code check that was meant to catch fabricated quotes passed every V3 quote but one. The model, "
-         "given the whole filing or a part of it, consistently copied numbers rather than inventing them."),
+         "The code check that was meant to catch fabricated quotes passed every V3 quote but one, and that one (the "
+         "stitched Exeter 2025-3 quote) carried a correct value. No answer contained a number absent from the filing; "
+         "since that test cannot see a wrong but common number, it shows the model copied numbers rather than "
+         "invented them, not that every number was the right one."),
     71: ("Why didn't retrieval help?",
          " RAG was designed for models that could not read a whole document. Gemini 3.5 Flash reads an entire "
          "prospectus of up to about 500,000 tokens, and on this task it did not get \"lost in the middle\": V1 was "
-         "the most accurate version. Retrieval can only remove information, so its accuracy is capped by its "
-         "coverage; both of V2's misses were values that the retrieved sections did not contain. Its real value is "
-         "cost: 81% fewer extraction input tokens. I did not record latency, so any speed benefit is untested. If I "
-         "were building this for a team, I would use retrieval for routine runs and fall back to the full document "
-         "for any field that comes back NOT_FOUND."),
+         "the most accurate version. Retrieval can only remove information, so its accuracy is capped by whether the "
+         "value appears anywhere in the retrieved text. That is not the same as finding the key's quote: the "
+         "retrieved sections contained the key's exact quote for only 88% of holdout fields, yet V2 was "
+         f"{n['V2_pct']} accurate, because most values appear in more than one place. Both of V2's misses were values "
+         f"that the retrieved sections did not contain at all. Its real value is cost: {n['tok_saving']} fewer "
+         "extraction input tokens. I did not record latency, so any speed benefit is untested. If I were building "
+         "this for a team, I would use retrieval for routine runs and fall back to the full document for any field "
+         "that comes back NOT_FOUND."),
     72: ("Why didn't verification help?",
          " Verification protects against one failure, an invented number, and this model did not produce that "
          "failure on this task. What remained in the first scoring were errors of meaning (formula versus value, "
          "zero versus missing), which a quote check cannot see. Meanwhile, the model check behaved like a cautious "
-         "junior analyst: it flagged almost a third of the answers and withheld six correct ones. That is not "
-         "useless, because a review flag on a structural field is a reasonable workflow, but it adds cost (183,261 "
-         "more tokens) and lowers measured accuracy without catching anything."),
+         "and inconsistent junior analyst: it flagged almost a third of the answers, withheld six correct ones, and "
+         "judged near-identical quotes differently. That is not useless, because a review flag on a structural field "
+         f"is a reasonable workflow, but it adds cost ({c(n['ver_tot'])} more tokens) and lowers measured accuracy "
+         "without catching anything."),
     73: ("What this means for an analyst.",
          " From my underwriting experience, the result is familiar. Most mistakes in a credit file are not made-up "
          "numbers; they come from reading the wrong line or applying a different definition. This project showed the "
-         "same thing about the benchmark itself: once the answer key and the scorer defined the structural fields "
-         "precisely (a rule versus a number, a stated zero versus an absent value, which unit the filing states), "
-         "nearly two thirds of the errors disappeared. The most valuable investment is a precise data dictionary and a "
-         "well-built answer key, not more verification layers. Verification still has a place as an audit trail: a "
-         "quote and a page number make every answer easy to check, which matters for model risk management even when "
-         "accuracy is already high. Whether that saves an analyst time is a hypothesis I did not measure."),
+         "same thing about the benchmark itself. The model's answers never changed; once I corrected how the answer "
+         "key defined the structural fields (a rule versus a number, a stated zero versus an absent value, which unit "
+         f"the filing states), {n['resolved']} of the {n['orig_errors']} first-round errors disappeared. That shows "
+         "the benchmark's definitions drove the score; it does not show that better definitions make a model more "
+         "accurate. My reading is that precise definitions matter at least as much as verification layers. "
+         "Verification still has a place as an audit trail: a quote and a page number make every answer easy to "
+         "check, which matters for model risk management even when accuracy is already high. Whether that saves an "
+         "analyst time is a hypothesis I did not measure."),
     75: ("Sample.",
          " 30 deals of one asset class from one year. With 27 holdout deals, a one-point difference is about three "
          "answers, so small effects cannot be detected. The holdout deals are new deals but not all new issuers: "
          "CarMax, Honda and Santander Drive appear in both sets. Longer or less standardized documents (CLOs, "
          "commercial real estate, private credit agreements) and other filings (monthly 10-D reports, ABS-EE "
-         "loan-level data) could behave differently; this study covers 424B5 prospectuses only."),
+         "loan-level data) could behave differently; this study covers 424B5 prospectuses only. V1 sends at most "
+         "1,000,000 characters of a prospectus; the longest (Carvana 2025-P1, 997,702 characters) was just under the "
+         "limit, so no filing was cut, but a longer one would be."),
     77: ("Answer key.",
-         " 154 of the 360 rows on the added deals were covered by a random audit rather than checked one by one. All "
-         "52 sampled rows were marked reviewed with their values unchanged, but no separate audit log was retained. An audit of 52 rows with no recorded changes does not prove that the "
-         "unchecked rows are perfect. Seven labels were corrected after the holdout run, with the model outputs in "
-         "view, and I then confirmed all seven against the SEC prospectuses; I spot-checked 29 key values against the parsed filings and logged each with its source "
-         "(data/ground_truth/spot_checks.csv)."),
+         " 154 of the 360 rows were not checked one by one; a random audit of 52 other rows found no errors, but no "
+         "separate audit log was retained. Zero errors in 52 is still consistent with an error rate of up to about 6% "
+         "(the \"rule of three\", 3 ÷ 52). The hand-checked rows were not perfect either: six of the seven labels I "
+         "corrected after the run were in rows marked reviewed, about 3% of the 206. The corrections are also "
+         "one-sided: I re-examined labels only where a model disagreed with the key, and 20 of the 21 changed outcomes "
+         "helped the models. A key error that all three versions happened to agree with would never be found, so the "
+         "revised accuracy is an upper estimate. I confirmed all seven corrections against the SEC prospectuses. The "
+         f"evidence log that decides which forms of a value count (data/ground_truth/key_evidence.csv, {n['ev_rows']} "
+         f"rows) was confirmed by hand only for those seven rows; a script checked that the numbers in {n['ev_machine']} "
+         f"of the {n['ev_rows']} rows appear in the filing (the remaining row is a paraphrased rule I confirmed by hand), "
+         "but that does not show they belong to the right field. I also spot-checked 29 key values against the parsed "
+         "filings and logged each with its source (data/ground_truth/spot_checks.csv)."),
     78: ("Scoring decisions made after the results.",
-         " The revised scoring rules and the label corrections were introduced after the holdout run. They are "
-         "applied to all three versions alike, and the original scorer, key and results are kept and reported side "
-         "by side (Table 3 and output/revised/comparison.csv). V3 is last under both, V1 and V2 tie under strict "
-         "scoring, and the conclusions about H1 and H2 are the same."),
+         " The revised scoring rules and the label corrections were introduced after the holdout run, and every point "
+         "of the accuracy gain comes from them. They are applied to all three versions alike, and the original "
+         "scorer, key and results are kept and reported side by side (Table 3 and output/revised/comparison.csv). V3 "
+         "is last under both scorings, V1 and V2 are within one answer of each other, and the conclusions about H1 "
+         "and H2 are the same."),
     80: ("Cost not fully measured.",
          " The original run log did not record verification calls, thinking tokens or latency. I recovered "
-         "verification token counts from the saved model responses, and the pipeline now logs all three for future "
-         "runs. Dollar cost and latency for this run were not measured."),
+         "verification token counts from the saved model responses. The pipeline now has code to log all three for "
+         "future runs, but it has not yet been exercised on a live call. Dollar cost and latency for this run were "
+         "not measured."),
+    81: ("Repeatability.",
+         " Temperature 0 makes outputs as repeatable as possible, but hosted models can change over time. Every raw "
+         "response is saved, so the scored results can be recomputed exactly without new model calls; the saved "
+         "responses and parsed filings are distributed as a separate data archive (Appendix B)."),
     83: (None,
          "I asked whether retrieval and source verification make generative AI extraction from auto ABS prospectuses "
-         "more accurate and reliable. On 27 holdout deals, the answer was no on both counts. Under strict revised "
-         "scoring, a single call over the full document and retrieval were tied (315 of 317 each; 97.5% and 97.2% in "
-         "the first scoring), retrieval with verification was lower (309, 97.5%; first scoring 95.3%), and the scorer "
-         "flagged no numeric hallucinations in any version. These revised figures rescore the same saved responses "
-         "with rules and labels introduced after the holdout run. Retrieval earned its place through cost, 81% fewer "
-         "extraction input tokens at the same accuracy. Verification, as designed here, withheld six candidates that "
-         "matched the key and had no invented numbers to catch; most of the errors in the first scoring were about "
-         "definitions rather than evidence."),
+         "more accurate and reliable. On 27 holdout deals, the answer was no on both counts. Under the revised "
+         f"scoring, a single call over the full document got {n['V1']} of {n['disclosed']} right and retrieval "
+         f"{n['V2']} ({n['V1_orig_pct']} and {n['V2_orig_pct']} in the first scoring), retrieval with verification "
+         f"was lower ({n['V3']}, {n['V3_pct']}; first scoring {n['V3_orig_pct']}), and no answer in any version "
+         "contained a number absent from the filing. These revised figures rescore the same saved responses with "
+         "rules and labels introduced after the holdout run. Retrieval earned its place through cost, "
+         f"{n['tok_saving']} fewer extraction input tokens at about the same accuracy. Verification, as designed "
+         f"here, withheld {n['withheld']} candidates that matched the key, judged identical wording inconsistently, "
+         "and had no invented numbers to catch; most of the errors in the first scoring were about definitions rather "
+         "than evidence. In this sample, and after post-hoc key corrections, full-document reading was already "
+         "reliable."),
     84: (None,
          "For future work I would (1) run ablations that change one thing at a time (retrieval with V1's field "
          "grouping; quotes without the gate), (2) test on issuers not seen during development, (3) add a second model "
          "and an older, short-context model to see when retrieval starts to matter, (4) extend to monthly 10-D "
          "servicer reports and ABS-EE loan-level data, where delinquency and loss figures change every month and an "
          "automated check against the prior month is natural, (5) test hybrid retrieval with a full-document "
-         "fallback, and (6) time a manual review against the pipeline to test whether it saves analyst time. The "
-         "code, prompts, answer key, scored outputs and a results website are in the project repository (Appendix B)."),
+         "fallback, (6) time a manual review against the pipeline to test whether it saves analyst time, and (7) "
+         "re-check the answer key blind to the model outputs. The code, prompts, answer key and scored outputs are in "
+         "the project repository, and the saved responses and parsed filings in its data archive (Appendix B)."),
     105: (None,
           "I used an AI assistant (Claude) to help write and comment the Python code, draft the results website and "
           "edit this report. After the holdout run, it also helped review the scoring code and spot-check answer-key "
@@ -256,17 +438,26 @@ PARAS = {
           "question, the hypotheses, the choice of deals and fields, the verification of the answer key, and the "
           "scoring decisions are my own. Gemini 3.5 Flash is the model being evaluated."),
     103: (None,
-          "The GitHub repository HammurabiCodes/VeriABS contains the code, prompts, configuration, the frozen answer "
-          "key, the label corrections and evidence log, and the scored outputs. The raw model responses and the "
-          "processed filings are retained separately, outside the repository; the filings can be downloaded again "
+          "The GitHub repository HammurabiCodes/VeriABS (access on request) contains the code, prompts, "
+          "configuration, the frozen answer key, the label corrections and evidence log, and the scored outputs. The "
+          "raw model responses and the parsed filings are too large for the repository; they are attached to the "
+          "repository's release as a data archive (veriabs-data.zip), and the filings can also be downloaded again "
           "from EDGAR with 01_acquire.py. The pipeline runs with 01_acquire.py, 02_parse.py, 03_extract.py, "
           "04_evaluate.py (revised scoring), 05_build_site.py (results website) and 06_compare.py (original versus "
-          "revised results and Table 4). The original scorer is scripts/legacy/04_evaluate_original.py, and its "
-          "results are in output/original/. The scoring tests run with python -m pytest tests, and an offline "
+          "revised results and Table 4); token_accounting.py recovers token counts and check_key_evidence.py checks "
+          "the evidence log against the filings. The original scorer is scripts/legacy/04_evaluate_original.py, and "
+          "its results are in output/original/. The tests run with python -m pytest tests, and an offline "
           "walkthrough of one deal runs with python scripts/demo_walkthrough.py. Run settings are in "
           "config/settings.yaml (model gemini-3.5-flash, temperature 0, prompt version v1, 7 sections of up to 30,000 "
           "characters). The holdout run used the frozen prompts of December 7, 2026; the revised scoring used the "
-          "saved responses and made no new model calls."),
+          "saved responses and made no new model calls. This report is generated from the scored outputs by "
+          "report/revise_report.py."),
+}
+
+# text replaced inside one run, keeping that paragraph's other runs (bold words) as they are
+IN_RUN = {
+    29: ("turned out to matter more than any pipeline choice (Section 6)",
+         "turned out to matter at least as much as any pipeline choice (Section 6)"),
 }
 
 TABLES = {
@@ -275,9 +466,9 @@ TABLES = {
         ["V2 Retrieval", "The 7 highest-scoring sections for each field group, each capped at 30,000 characters, in two calls: eight collateral fields and four structural fields", "Value or NOT_FOUND"],
         ["V3 Retrieval + verification", "The same sections and grouping as V2", "Value plus a verbatim source quote, then a code check and a model check"]],
     1: [["Outcome", "Meaning"],
-        ["Correct", "Matches a value the filing states for the field"],
+        ["Correct", "Matches a value the filing states for the field (for a floor or cap, the printed amount it is defined by)"],
         ["Correct rule", "The filing defines the field as a rule, and the answer has the same operator and components"],
-        ["Correct, derived", "A number worked out from the filing (for example, a rule applied at closing), not stated for the field"],
+        ["Correct, derived", "A number worked out from the filing (for example, a percentage computed from a dollar deposit), not stated for the field"],
         ["Correct NOT_FOUND", "NOT_FOUND when the filing does not disclose the value"],
         ["Missed", "NOT_FOUND when the filing does state the value"],
         ["Withheld (V3)", "V3 had a candidate answer, but the verification gate replaced it with NOT_FOUND"],
@@ -285,23 +476,22 @@ TABLES = {
         ["Wrong rule", "A rule whose operator or components differ from the filing's"],
         ["Value for absent field", "A number from the filing given for a field the filing does not disclose"],
         ["Hallucination", "A number that does not appear anywhere in the filing"]],
-    2: [["Version", "Strict accuracy", "Right (strict)", "With derived credit", "Missed / withheld", "Wrong value", "Halluc.", "Input tokens"],
-        ["V1 Full document", "99.4%", "315", "316 (99.7%)", "0 / –", "1", "0", "5,645,815"],
-        ["V2 Retrieval", "99.4%", "315", "315 (99.4%)", "2 / –", "0", "0", "1,049,020"],
-        ["V3 Retrieval + verification", "97.5%", "309", "309 (97.5%)", "2 / 6", "0", "0", "1,051,774"],
-        ["V3 candidate (before the gate)", "99.4%", "315", "315 (99.4%)", "2 / –", "0", "0", "–"],
-        ["First scoring: V1 / V2 / V3", "97.5 / 97.2 / 95.3%", "312 / 311 / 305 of 320", "", "", "", "0", ""]],
+    2: [["Version", "Accuracy", "Right", "Missed / withheld", "Wrong value", "Halluc.", "Input tokens", "First scoring"],
+        ["V1 Full document", n["V1_pct"], str(n["V1"]), f"{n['V1_missed']} / –", str(n["V1_wrong_value"]), "0", c(n["tok_v1"]), n["V1_orig_pct"]],
+        ["V2 Retrieval", n["V2_pct"], str(n["V2"]), f"{n['V2_missed']} / –", str(n["V2_wrong_value"]), "0", c(n["tok_v2"]), n["V2_orig_pct"]],
+        ["V3 Retrieval + verification", n["V3_pct"], str(n["V3"]), f"{n['V3_missed']} / {n['V3_withheld']}", str(n["V3_wrong_value"]), "0", c(n["tok_v3"]), n["V3_orig_pct"]],
+        ["V3 candidate (before the gate)", n["V3_candidate_pct"], str(n["V3_candidate"]), f"{n['V3_candidate_missed']} / –", "0", "0", "–", ""],
+        [f"Of {n['disclosed']} disclosed fields (first scoring: {n['orig_disclosed']})", "", "", "", "", "", "", f"{n['V1_orig']} / {n['V2_orig']} / {n['V3_orig']}"]],
     3: [["Comparison (reference)", "Difference", "Reference only correct", "Comparison only correct", "McNemar p", "Bootstrap 95% CI"],
-        ["V2 vs. V1 (reference V1)", "0.0 pts", "2", "2", "1.00", "−1.3 to +1.3"],
-        ["V3 vs. V2 (reference V2)", "−1.9 pts", "6", "0", "0.031", "−3.2 to −0.6"],
-        ["V3 vs. V1 (reference V1)", "−1.9 pts", "8", "2", "0.11", "−3.8 to 0.0"]],
-    4: [["Field", "V1", "V2", "V3"],
-        ["Required reserve account", "96%", "96%", "93%"],
-        ["Initial overcollateralization", "100%", "96%", "96%"],
-        ["Share of new vehicles", "100%", "100%", "92%"],
-        ["Initial reserve account", "100%", "100%", "89%"],
-        ["Weighted average FICO score", "96%", "100%", "100%"],
-        ["All other 7 fields", "100%", "100%", "100%"]],
+        ["V2 vs. V1 (reference V1)", f"{v2v1['diff']} pts", str(v2v1["a_only"]), str(v2v1["b_only"]), v2v1["p"], f"{v2v1['lo']} to {v2v1['hi']}"],
+        ["V3 vs. V2 (reference V2)", f"{v3v2['diff']} pts", str(v3v2["a_only"]), str(v3v2["b_only"]), v3v2["p"], f"{v3v2['lo']} to {v3v2['hi']}"],
+        ["V3 vs. V1 (reference V1)", f"{v3v1['diff']} pts", str(v3v1["a_only"]), str(v3v1["b_only"]), v3v1["p"], f"{v3v1['lo']} to {v3v1['hi']}"]],
+    4: [["Field", "V1", "V2", "V3"]] + [
+        [name, n[f"{f}_V1"], n[f"{f}_V2"], n[f"{f}_V3"]] for name, f in [
+            ("Required reserve account", "reserve_required"), ("Initial overcollateralization", "initial_oc_pct"),
+            ("Share of new vehicles", "pct_new_vehicles"), ("Initial reserve account", "reserve_initial"),
+            ("Weighted average FICO score", "wa_fico")]] + [
+        [f"All other {n['perfect_fields']} fields", "100%", "100%", "100%"]],
     5: [["Field", "Group", "Definition (abridged)", "Unit"],
         ["Initial pool balance", "Collateral", "Aggregate principal balance of the receivables as of the cutoff date", "USD"],
         ["Number of receivables", "Collateral", "Number of loan contracts in the pool as of the cutoff date", "count"],
@@ -319,9 +509,9 @@ TABLES = {
 
 # headings / captions to retitle, matched on exact original text
 RETITLE = {
-    55: "Table 3. Holdout results by version (317 fields disclosed in the filings after the corrections, 324 in total; revised strict scoring, with derived credit as a sensitivity check)",
-    59: "Table 4. Paired comparisons on the 317 holdout fields, strict scoring (output/revised/stats.csv)",
-    61: "Table 5. Holdout accuracy for the fields with any error (27 deals each; revised strict scoring)",
+    55: f"Table 3. Holdout results by version ({n['disclosed']} fields disclosed in the filings after the corrections, {n['fields']} in total; revised scoring, which here gives the same counts with or without derived credit)",
+    59: f"Table 4. Paired comparisons on the {n['disclosed']} holdout fields, revised scoring (output/revised/stats.csv)",
+    61: "Table 5. Holdout accuracy for the fields with any error (27 deals each; revised scoring)",
 }
 
 
@@ -362,6 +552,10 @@ def main():
     paras = list(d.paragraphs)                          # indices refer to the original order
     for i, (lead, body) in PARAS.items():
         set_para(paras[i], lead, body)
+    for i, (old, new) in IN_RUN.items():
+        runs = [r for r in paras[i].runs if old in r.text]
+        assert len(runs) == 1, f"paragraph {i}: text to replace not found"
+        runs[0].text = runs[0].text.replace(old, new)
     for i, text in RETITLE.items():
         set_para(paras[i], None, text)
     for ti, rows in TABLES.items():

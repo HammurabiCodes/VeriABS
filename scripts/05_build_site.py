@@ -184,43 +184,45 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 <div class="kpis">
 <div class="kpi"><div class="v">{n_hold}</div><div class="l">holdout deals scored ({n_dev} more used for tuning)</div></div>
 <div class="kpi"><div class="v">{total_answers}</div><div class="l">holdout answers scored</div></div>
-<div class="kpi"><div class="v">{n_strict('V1')}/{disc}</div><div class="l">disclosed fields right, full document (V1, strict)</div></div>
-<div class="kpi"><div class="v">{int(hold_v.loc[['V1', 'V2', 'V3']].hallucination.sum())}</div><div class="l">numeric hallucinations flagged by the scorer (filing-wide rule), all versions</div></div>
+<div class="kpi"><div class="v">{n_strict('V1')}/{disc}</div><div class="l">disclosed fields right, full document (V1)</div></div>
+<div class="kpi"><div class="v">{int(hold_v.loc[['V1', 'V2', 'V3']].hallucination.sum())}</div><div class="l">answers with a number absent from the filing, all versions</div></div>
 </div>
 
-## Findings (revised strict scoring, post-hoc)
+## Findings (revised scoring, post-hoc)
 
 These results rescore the saved answers of the holdout run with revised field rules and seven logged answer-key
-corrections, made after the holdout results were seen. **Strict** scoring counts stated values and rules only; crediting
-amounts derived from stated inputs is shown as a sensitivity check on the [Results](results.qmd) page.
+corrections, made after the holdout results were seen. **All of the gain over the original scoring comes from those
+answer-key changes; the model's answers did not change.** Labels were re-examined only where a model disagreed with the
+key, so the revised accuracy is an upper estimate.
 
 
 1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, {n_strict('V1')}/{disc})
-   and reading only retrieved sections (V2, {n_strict('V2')}/{disc}) were tied (paired test p = {p_v2v1:.2f}).
+   and reading only retrieved sections (V2, {n_strict('V2')}/{disc}) were within one answer of each other (paired test p = {p_v2v1:.2f}).
    V2 sent {pct(ext_saving)} fewer extraction input tokens. V1 and V2 differ in two ways at once (the text they see, and
    one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
    designs, not retrieval alone.
-2. **H2, verification reduces hallucination: not testable here.** The scorer flagged zero numeric
-   hallucinations under its filing-wide rule (every number in an answer appears somewhere in the filing), so there was
-   nothing to remove. The V3 gate withheld {withheld_n} candidates and {withheld_right} of the {withheld_n} matched the
+2. **H2, verification reduces hallucination: not testable here.** No answer contained a number absent from the
+   filing, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
+   every filing and would count as a wrong value, not a hallucination. The V3 gate withheld {withheld_n} candidates and {withheld_right} of the {withheld_n} matched the
    key, so V3's final answers ({n_strict('V3')}/{disc}) were less accurate than its own answers before the gate
    ({n_strict('V3_candidate')}/{disc};
-   V3 vs V2 p = {p_v3v2:.3f}).
+   V3 vs V2 p = {p_v3v2:.3f}). The gate was also inconsistent: it accepted, flagged or rejected the same
+   "not less than 1.00%" sentence depending on the deal.
 3. **Most of the original "structural" errors were about definitions, not reading.** With rules, zeros and
    dollar/percent forms scored as the filing states them, every version answers the required reserve and
    overcollateralization almost perfectly. What remains is small: one FICO confusion (V1), two misses in V2/V3, and the
    verifier's {withheld_n} withheld answers.
 
-**What this means in practice:** within these 27 standardized prospectuses, a current long-context model reading the full
-document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
+**What this means in practice:** in this sample of 27 standardized prospectuses, and after post-hoc answer-key
+corrections, a current long-context model reading the full document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
 values. These results come from issuers that also appear in the development set, so they say little about unseen issuers.
 
-{bar_chart({k: hold_v.loc[k].strict_accuracy for k in ['V1', 'V2', 'V3', 'V3_candidate']}, "Holdout accuracy (revised strict scoring)", xmax=1)}
+{bar_chart({k: hold_v.loc[k].strict_accuracy for k in ['V1', 'V2', 'V3', 'V3_candidate']}, "Holdout accuracy (revised scoring)", xmax=1)}
 
 *{n_hold} holdout deals, 12 fields each, gemini-3.5-flash at temperature 0. Prompts were tuned on {n_dev} development deals
 and frozen before the holdout run. The original benchmark (V1 312/320, V2 311/320, V3 305/320) is kept for comparison on the
-[Results](results.qmd) page. With credit for a derived amount, V1 is {n_right('V1')}/{disc} (Carvana 2025-P1's minimum
-required reserve given in dollars).*
+[Results](results.qmd) page. Floors and caps are scored alike in every deal (decided on 8 December, after the
+results were seen); under the earlier Carvana 2025-P1 label V1 had 315/{disc}, tied with V2.*
 """
 write("index.qmd", "VeriABS: Verified AI for Asset-Backed Securities", home)
 
@@ -280,15 +282,16 @@ st_disp = st_disp[["comparison", "a_right_b_wrong", "a_wrong_b_right", "differen
 
 results = f"""
 All numbers on this page are from the **{n_hold} holdout deals**, which were not used while building the prompts.
-They use the **revised strict scoring** (rules and labels revised on 7 December 2026, after the holdout run); the original numbers are in the comparison table below.
+They use the **revised scoring** (rules and labels revised on 7 and 8 December 2026, after the holdout run); the original numbers are in the comparison table below.
 
 ## By version
 
 {md_table(vt_disp)}
 
 **Strict accuracy** (the headline) = answers that give the value or rule the filing states, divided by the {disc} fields
-the filings disclose. **With derived credit** also counts an amount correctly worked out from stated inputs; it is a
-sensitivity check, and it changes one answer (V1's Carvana 2025-P1 required reserve, a minimum given in dollars).
+the filings disclose. For a floor or cap ("at least $3,526,448.55", "not less than the initial deposit"), both the printed
+amount and the rule count, in every deal. **With derived credit** also counts an amount correctly worked out from stated
+inputs; on the holdout no answer is derived-only, so the two columns are the same.
 Both rescore the same saved answers with rules and labels revised after the holdout run.
 **Hallucination** = a number that appears nowhere in the filing (the scorer's filing-wide rule). That rule does *not* say whether a number belongs to the
 field: a real number from the wrong line is a wrong value, and V3's quotes are checked separately ([Error analysis](errors.qmd)).
@@ -298,16 +301,14 @@ field: a real number from the wrong line is a wrong value, and V3's quotes are c
 
 {md_table(counts)}
 
-## Paired tests (revised strict scoring)
+## Paired tests (revised scoring)
 
 Each version answered the same questions, so the tests compare them question by question.
 
 {md_table(st_disp)}
 
 With three comparisons, a cautious reader would ask for p below about 0.017 (0.05 / 3); none of the differences passes that bar.
-With derived credit (V1 also gets the Carvana reserve floor), V3 vs V1 becomes {int(st.loc[("revised_with_derived_credit", "V3 minus V1"), "a_right_b_wrong"])} to
-{int(st.loc[("revised_with_derived_credit", "V3 minus V1"), "a_wrong_b_right"])}, p = {st.loc[("revised_with_derived_credit", "V3 minus V1"), "mcnemar_exact_p"]:.3f};
-the other two comparisons do not change in direction, and none passes the bar.
+McNemar treats every field as independent; the deal-level bootstrap resamples whole deals and does not.
 The direction is consistent, though: the verification gate is the only step that lowered accuracy.
 
 ## Original versus revised scoring
@@ -371,14 +372,13 @@ v3n = int(ver_h.answers.sum())
 
 errors = f"""
 Every holdout answer that was not right under the revised scoring, grouped by type. Of {total_answers} holdout answers,
-{len(errs)} were errors when an amount derived from stated inputs gets credit. Under strict scoring there are
-{len(errs) + int(hold_v.loc[['V1', 'V2', 'V3']].correct_derived.sum())}: V1 also gave Carvana 2025-P1's required reserve as its
-minimum in dollars ($3,013,911.21) instead of the filing's floor rule.
+{len(errs)} were errors. None contains a number absent from the filing; one quote (Exeter 2025-3) was stitched from two passages.
 
 ## What went wrong, in plain words
 
 - **Withheld by the verifier ({int(hold_v.loc['V3'].withheld)}).** V3's model found the right value, but the gate removed it.
-  Three times the filing says the reserve is "not less than 1.00%" and the checker read a floor as "not the value";
+  Three times the filing says the initial reserve is "not less than 1.00%" and the checker read a floor as "not the value"
+  (it accepted the same wording for all three Bridgecrest deals and flagged it for Santander Drive 2025-2 and 2025-3);
   twice the quote was a table row without its "New | Used | Total" header, so the checker could not see that 9.83% was the
   new-vehicle column; once the quote was stitched from two sentences and failed the exact-text check.
 - **Missed ({int(hold_v.loc[['V1', 'V2', 'V3']].missed.sum())}).** V2 and V3 both missed World Omni 2025-A's explicit
@@ -386,7 +386,8 @@ minimum in dollars ($3,013,911.21) instead of the filing's floor rule.
   closing-date dollar amount and a payment-date percentage).
 - **Wrong value ({int(hold_v.loc[['V1', 'V2', 'V3']].wrong_value.sum())}).** V1 gave Exeter Select 2025-1's weighted average
   credit bureau score (669) instead of its weighted average FICO (645). Both numbers are in the filing, so this is a
-  real number in the wrong field, not an invented one.
+  real number in the wrong field, not an invented one. (The key uses the FICO table because the field is defined as the
+  weighted average FICO.)
 
 ## The verification gate
 
@@ -588,6 +589,7 @@ the model outputs were seen; they are applied to every version the same way, and
 ## Research rules
 
 - Prompts and retrieval settings were tuned on {n_dev} development deals only, then frozen on 2026-12-07, before the holdout run.
+  They never changed afterwards. The scoring rules and seven answer-key labels were revised after the run (post-hoc, logged).
   The three development issuers (CarMax, Honda, Santander) also have deals in the holdout.
 - Every model response is saved, and every call is logged with model, temperature and prompt version.
 - The revised scoring used only the saved responses: no new API calls.
@@ -597,7 +599,13 @@ the model outputs were seen; they are applied to every version the same way, and
 - {n_hold + n_dev} deals, all 2025 auto ABS prospectuses, from issuers that overlap between tuning and holdout: results may not carry
   over to unseen issuers, other asset classes or less standardized documents.
 - One model (gemini-3.5-flash). A smaller-context or older model could benefit more from retrieval.
-- 154 answer-key rows were covered by the random audit rather than checked one by one, and the audit has no separate log.
+- 154 answer-key rows were not checked one by one; a random audit of 52 other rows found no errors (consistent with an
+  error rate of up to about 6%), and the audit has no separate log. Six of the seven later corrections were in rows marked
+  reviewed (about 3% of 206).
+- Labels were re-examined only where a model disagreed with the key, so the revised accuracy is an upper estimate.
+- The evidence log (`key_evidence.csv`) is confirmed by hand for 7 of 73 rows; a script confirms the numbers in 72 of them
+  appear in the filing, not that they belong to the field.
+- "Hallucination" means a number absent from the whole filing, so a wrong but common number is never counted as one.
 - The evidence check on V3's quotes is a keyword rule, not a reading by a person.
 - Latency and dollar cost were not measured for the holdout run.
 
@@ -605,7 +613,8 @@ the model outputs were seen; they are applied to every version the same way, and
 
 {md_table(fd)}
 
-Code: [github.com/HammurabiCodes/VeriABS](https://github.com/HammurabiCodes/VeriABS) (private).
+Code: [github.com/HammurabiCodes/VeriABS](https://github.com/HammurabiCodes/VeriABS) (private; access on request). The parsed
+filings and saved model responses are in the release's data archive (`veriabs-data.zip`).
 """
 write("method.qmd", "Method & code", method)
 

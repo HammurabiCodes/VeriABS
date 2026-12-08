@@ -120,7 +120,8 @@ VERIFY_SCHEMA = {"type": "object",
 
 
 def usage_row(deal_id: str, version: str, note: str, prompt: str, out: dict) -> dict:
-    """One run-log row. Since 2026-12-07 it also records thinking tokens, total tokens and latency,
+    """One run-log row. Since 2026-12-07 it also records thinking tokens, total tokens and latency
+    (added, not yet exercised on a live call: cached calls have no latency),
     and verifier calls are logged too (before, V3 token totals left the verifier out)."""
     u = out["usage"]
     return {"time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "deal_id": deal_id,

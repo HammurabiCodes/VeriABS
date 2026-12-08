@@ -10,42 +10,44 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 <div class="kpis">
 <div class="kpi"><div class="v">27</div><div class="l">holdout deals scored (3 more used for tuning)</div></div>
 <div class="kpi"><div class="v">972</div><div class="l">holdout answers scored</div></div>
-<div class="kpi"><div class="v">315/317</div><div class="l">disclosed fields right, full document (V1, strict)</div></div>
-<div class="kpi"><div class="v">0</div><div class="l">numeric hallucinations flagged by the scorer (filing-wide rule), all versions</div></div>
+<div class="kpi"><div class="v">316/317</div><div class="l">disclosed fields right, full document (V1)</div></div>
+<div class="kpi"><div class="v">0</div><div class="l">answers with a number absent from the filing, all versions</div></div>
 </div>
 
-## Findings (revised strict scoring, post-hoc)
+## Findings (revised scoring, post-hoc)
 
 These results rescore the saved answers of the holdout run with revised field rules and seven logged answer-key
-corrections, made after the holdout results were seen. **Strict** scoring counts stated values and rules only; crediting
-amounts derived from stated inputs is shown as a sensitivity check on the [Results](results.qmd) page.
+corrections, made after the holdout results were seen. **All of the gain over the original scoring comes from those
+answer-key changes; the model's answers did not change.** Labels were re-examined only where a model disagreed with the
+key, so the revised accuracy is an upper estimate.
 
 
-1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, 315/317)
-   and reading only retrieved sections (V2, 315/317) were tied (paired test p = 1.00).
+1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, 316/317)
+   and reading only retrieved sections (V2, 315/317) were within one answer of each other (paired test p = 1.00).
    V2 sent 81.4% fewer extraction input tokens. V1 and V2 differ in two ways at once (the text they see, and
    one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
    designs, not retrieval alone.
-2. **H2, verification reduces hallucination: not testable here.** The scorer flagged zero numeric
-   hallucinations under its filing-wide rule (every number in an answer appears somewhere in the filing), so there was
-   nothing to remove. The V3 gate withheld 6 candidates and 6 of the 6 matched the
+2. **H2, verification reduces hallucination: not testable here.** No answer contained a number absent from the
+   filing, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
+   every filing and would count as a wrong value, not a hallucination. The V3 gate withheld 6 candidates and 6 of the 6 matched the
    key, so V3's final answers (309/317) were less accurate than its own answers before the gate
    (315/317;
-   V3 vs V2 p = 0.031).
+   V3 vs V2 p = 0.031). The gate was also inconsistent: it accepted, flagged or rejected the same
+   "not less than 1.00%" sentence depending on the deal.
 3. **Most of the original "structural" errors were about definitions, not reading.** With rules, zeros and
    dollar/percent forms scored as the filing states them, every version answers the required reserve and
    overcollateralization almost perfectly. What remains is small: one FICO confusion (V1), two misses in V2/V3, and the
    verifier's 6 withheld answers.
 
-**What this means in practice:** within these 27 standardized prospectuses, a current long-context model reading the full
-document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
+**What this means in practice:** in this sample of 27 standardized prospectuses, and after post-hoc answer-key
+corrections, a current long-context model reading the full document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
 values. These results come from issuers that also appear in the development set, so they say little about unseen issuers.
 
-<svg viewBox="0 0 560 166" width="100%" role="img" aria-label="Holdout accuracy (revised strict scoring)">
-<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Holdout accuracy (revised strict scoring)</text>
+<svg viewBox="0 0 560 166" width="100%" role="img" aria-label="Holdout accuracy (revised scoring)">
+<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Holdout accuracy (revised scoring)</text>
 <text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
-<rect x="210" y="30" width="278.2" height="18" rx="3" fill="#4C6A92"/>
-<text x="494.2" y="43" font-size="12" fill="currentColor">99.4%</text>
+<rect x="210" y="30" width="279.1" height="18" rx="3" fill="#4C6A92"/>
+<text x="495.1" y="43" font-size="12" fill="currentColor">99.7%</text>
 <text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
 <rect x="210" y="64" width="278.2" height="18" rx="3" fill="#5B9A8B"/>
 <text x="494.2" y="77" font-size="12" fill="currentColor">99.4%</text>
@@ -59,5 +61,5 @@ values. These results come from issuers that also appear in the development set,
 
 *27 holdout deals, 12 fields each, gemini-3.5-flash at temperature 0. Prompts were tuned on 3 development deals
 and frozen before the holdout run. The original benchmark (V1 312/320, V2 311/320, V3 305/320) is kept for comparison on the
-[Results](results.qmd) page. With credit for a derived amount, V1 is 316/317 (Carvana 2025-P1's minimum
-required reserve given in dollars).*
+[Results](results.qmd) page. Floors and caps are scored alike in every deal (decided on 8 December, after the
+results were seen); under the earlier Carvana 2025-P1 label V1 had 315/317, tied with V2.*
