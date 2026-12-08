@@ -1,0 +1,4 @@
+comparison,n_fields,accuracy_a,accuracy_b,difference,a_right_b_wrong,a_wrong_b_right,mcnemar_exact_p,boot_ci_low,boot_ci_high
+V2 minus V1,320,0.975,0.9719,-0.0031,3,2,1.0,-0.0159,0.0094
+V3 minus V2,320,0.9719,0.9531,-0.0188,6,0,0.0312,-0.0314,-0.0063
+V3 minus V1,320,0.975,0.9531,-0.0219,9,2,0.0654,-0.0406,-0.0031
