@@ -1,0 +1,9 @@
+split,gate,reason,answers,candidate_correct,quote_supports_field
+development,accepted,,26,26,26
+development,"flagged (kept, needs review)",,8,8,7
+development,no candidate,,2,0,0
+holdout,accepted,,215,215,212
+holdout,"flagged (kept, needs review)",,94,94,80
+holdout,no candidate,,9,0,0
+holdout,withheld,QUOTE_NOT_IN_FILING,1,1,1
+holdout,withheld,model check said unsupported,5,5,3

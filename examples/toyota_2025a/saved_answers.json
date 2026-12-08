@@ -1,0 +1,105 @@
+{
+ "deal_id": "TAOT_2025-A",
+ "note": "Saved answers from output/extractions.csv (gemini-3.5-flash, temperature 0). No AI call is made by the example.",
+ "answers": [
+  {
+   "field_id": "initial_oc_pct",
+   "version": "V1",
+   "value": "NOT_FOUND",
+   "unit": "percent",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "reserve_initial",
+   "version": "V1",
+   "value": "4750000.00",
+   "unit": "USD",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "reserve_required",
+   "version": "V1",
+   "value": "the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date",
+   "unit": "formula",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "initial_oc_pct",
+   "version": "V2",
+   "value": "NOT_FOUND",
+   "unit": "percent",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "reserve_initial",
+   "version": "V2",
+   "value": "4750000.00",
+   "unit": "USD",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "reserve_required",
+   "version": "V2",
+   "value": "the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date",
+   "unit": "formula",
+   "source_quote": "",
+   "code_check": "",
+   "verification_status": "",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "initial_oc_pct",
+   "version": "V3",
+   "value": "NOT_FOUND",
+   "unit": "percent",
+   "source_quote": "NOT_FOUND",
+   "code_check": "",
+   "verification_status": "NOT_FOUND",
+   "model_check": "",
+   "raw_value": ""
+  },
+  {
+   "field_id": "reserve_initial",
+   "version": "V3",
+   "value": "4750000.00",
+   "unit": "USD",
+   "source_quote": "On the closing date, the depositor will cause to be deposited at least $4,750,000.00 into the reserve account, which is approximately 0.25% of the adjusted pool balance as of the cutoff date.",
+   "code_check": "PASS",
+   "verification_status": "SUPPORTED",
+   "model_check": "The source quote explicitly states that $4,750,000.00 will be deposited into the reserve account on the closing date, which directly matches the field definition.",
+   "raw_value": "4750000.00"
+  },
+  {
+   "field_id": "reserve_required",
+   "version": "V3",
+   "value": "lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date",
+   "unit": "formula",
+   "source_quote": "The “specified reserve account balance” is, on any payment date, the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date.",
+   "code_check": "PASS",
+   "verification_status": "SUPPORTED",
+   "model_check": "The source quote explicitly defines the specified reserve account balance using the exact formula extracted.",
+   "raw_value": "lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date"
+  }
+ ]
+}

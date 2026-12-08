@@ -3,40 +3,95 @@ title: "Results"
 ---
 
 All numbers on this page are from the **27 holdout deals**, which were not used while building the prompts.
+They use the **revised scoring** (rules and labels revised on 7 and 8 December 2026, after the holdout run); the original numbers are in the comparison table below.
 
 ## By version
 
-| Version | Accuracy | Hallucination | Formula, not value | Missed | Input tokens |
-|---|---|---|---|---|---|
-| V1 Full document | 97.5% | 0.0% | 0.9% | 0.9% | 5,645,815 |
-| V2 Retrieval | 97.2% | 0.0% | 1.2% | 1.6% | 1,049,020 |
-| V3 Retrieval + verification | 95.3% | 0.0% | 1.2% | 3.4% | 1,051,774 |
+| Version | Right, strict | Strict accuracy | With derived credit | Missed | Withheld | Hallucination |
+|---|---|---|---|---|---|---|
+| V1 Full document | 316/317 | 99.7% | 99.7% | 0 | 0 | 0 |
+| V2 Retrieval | 315/317 | 99.4% | 99.4% | 2 | 0 | 0 |
+| V3 Retrieval + verification | 309/317 | 97.5% | 97.5% | 2 | 6 | 0 |
+| V3 before the verifier | 315/317 | 99.4% | 99.4% | 2 | 0 | 0 |
 
-<svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Input tokens sent to the model (holdout)">
-<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Input tokens sent to the model (holdout)</text>
-<text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
-<rect x="210" y="30" width="280.0" height="18" rx="3" fill="#4C6A92"/>
-<text x="496.0" y="43" font-size="12" fill="currentColor">5.65M</text>
-<text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
-<rect x="210" y="64" width="52.0" height="18" rx="3" fill="#5B9A8B"/>
-<text x="268.0" y="77" font-size="12" fill="currentColor">1.05M</text>
-<text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
-<rect x="210" y="98" width="52.2" height="18" rx="3" fill="#C98B3C"/>
-<text x="268.2" y="111" font-size="12" fill="currentColor">1.05M</text>
-</svg>
-
-**Accuracy** = correct / fields the filing actually states. **Hallucination** = a number that does not appear anywhere in the filing.
-**Formula, not value** = the model wrote the filing's rule in words ("the lesser of ...") where the answer key has a number.
+**Strict accuracy** (the headline) = answers that give the value or rule the filing states, divided by the 317 fields
+the filings disclose. For a floor or cap ("at least $3,526,448.55", "not less than the initial deposit"), both the printed
+amount and the rule count, in every deal. **With derived credit** also counts an amount correctly worked out from stated
+inputs; on the holdout no answer is derived-only, so the two columns are the same.
+Both rescore the same saved answers with rules and labels revised after the holdout run.
+**Hallucination** = a number that appears nowhere in the filing (the scorer's filing-wide rule). That rule does *not* say whether a number belongs to the
+field: a real number from the wrong line is a wrong value, and V3's quotes are checked separately ([Error analysis](errors.qmd)).
+**V3 before the verifier** scores the answer V3's model gave before its verification gate.
 
 ### Outcome counts
 
-| Version | Correct | Correct NOT_FOUND | Missed | Wrong value | Formula, not value | Hallucination |
+| Version | Correct (stated value) | Correct (filing's rule) | Correct NOT_FOUND | Missed (model) | Withheld by verifier | Wrong value |
 |---|---|---|---|---|---|---|
-| V1 Full document | 312 | 4 | 3 | 2 | 3 | 0 |
-| V2 Retrieval | 311 | 4 | 5 | 0 | 4 | 0 |
-| V3 Retrieval + verification | 305 | 4 | 11 | 0 | 4 | 0 |
+| V1 Full document | 300 | 16 | 7 | 0 | 0 | 1 |
+| V2 Retrieval | 298 | 17 | 7 | 2 | 0 | 0 |
+| V3 Retrieval + verification | 292 | 17 | 7 | 2 | 6 | 0 |
 
-## By field
+## Paired tests (revised scoring)
+
+Each version answered the same questions, so the tests compare them question by question.
+
+| Comparison | Reference only correct | Comparison only correct | Difference | McNemar p | 95% deal bootstrap |
+|---|---|---|---|---|---|
+| V2 vs V1 (reference: V1) | 2 | 1 | -0.3 pts | 1.0 | -1.3 to +0.6 pts |
+| V3 vs V2 (reference: V2) | 6 | 0 | -1.9 pts | 0.0312 | -3.2 to -0.6 pts |
+| V3 vs V1 (reference: V1) | 8 | 1 | -2.2 pts | 0.0391 | -3.8 to -0.6 pts |
+
+With three comparisons, a cautious reader would ask for p below about 0.017 (0.05 / 3); none of the differences passes that bar.
+McNemar treats every field as independent; the deal-level bootstrap resamples whole deals and does not.
+The direction is consistent, though: the verification gate is the only step that lowered accuracy.
+
+## Original versus revised scoring
+
+| Version | Original: correct | Original: errors | Revised: right, strict | Revised: with derived credit | Revised: errors |
+|---|---|---|---|---|---|
+| V1 Full document | 312/320 (97.5%) | 3 missed, 3 formula, 2 wrong | 316/317 (99.7%) | 316/317 (99.7%) | 0 missed, 0 withheld, 1 wrong |
+| V2 Retrieval | 311/320 (97.2%) | 5 missed, 4 formula, 0 wrong | 315/317 (99.4%) | 315/317 (99.4%) | 2 missed, 0 withheld, 0 wrong |
+| V3 Retrieval + verification | 305/320 (95.3%) | 11 missed, 4 formula, 0 wrong | 309/317 (97.5%) | 309/317 (97.5%) | 2 missed, 6 withheld, 0 wrong |
+
+| Why the outcome changed | Answers |
+|---|---|
+| label correction (data/ground_truth/label_corrections.csv) | 20 |
+| other unit accepted because the filing states it for the same fact (key_evidence.csv) | 1 |
+| relabel only: formula answer matched by operator and components | 39 |
+| verifier rejection now counted apart from a model miss | 6 |
+
+The original scorer and its results are kept (`scripts/legacy/04_evaluate_original.py`, `output/original/`).
+Seven answer-key labels were corrected after the holdout run, each logged with its source in
+`data/ground_truth/label_corrections.csv`; see [Method](method.qmd#answer-key).
+
+## Cost: tokens measured from the saved responses
+
+| Version | Extraction calls | Extraction input tokens | Verifier calls | Verifier input tokens | Thinking tokens | Total tokens |
+|---|---|---|---|---|---|---|
+| V1 Full document | 27 | 5,645,815 | 0 | 0 | 71,240 | 5,730,095 |
+| V2 Retrieval | 54 | 1,049,020 | 0 | 0 | 85,066 | 1,146,319 |
+| V3 Retrieval + verification | 54 | 1,051,774 | 283 | 56,559 | 230,398 | 1,377,286 |
+
+Extraction input tokens match the run log exactly. The verifier's calls were not in the run log; they are recovered here from
+the saved responses (314 answers, of which
+31 shared an identical prompt, so they were one call each).
+Thinking tokens are reported by Gemini separately from visible output and were not in the original log.
+**Latency was not recorded and cost was not computed**; new runs now log both tokens and latency for every call.
+
+<svg viewBox="0 0 560 132" width="100%" role="img" aria-label="Total tokens incl. thinking and verifier (holdout)">
+<text x="0" y="14" font-size="13" font-weight="600" fill="currentColor">Total tokens incl. thinking and verifier (holdout)</text>
+<text x="0" y="43" font-size="12" fill="currentColor">V1 Full document</text>
+<rect x="210" y="30" width="280.0" height="18" rx="3" fill="#4C6A92"/>
+<text x="496.0" y="43" font-size="12" fill="currentColor">5.73M</text>
+<text x="0" y="77" font-size="12" fill="currentColor">V2 Retrieval</text>
+<rect x="210" y="64" width="56.0" height="18" rx="3" fill="#5B9A8B"/>
+<text x="272.0" y="77" font-size="12" fill="currentColor">1.15M</text>
+<text x="0" y="111" font-size="12" fill="currentColor">V3 Retrieval + verification</text>
+<rect x="210" y="98" width="67.3" height="18" rx="3" fill="#C98B3C"/>
+<text x="283.3" y="111" font-size="12" fill="currentColor">1.38M</text>
+</svg>
+
+## By field (strict accuracy)
 
 | Field | Group | V1 | V2 | V3 |
 |---|---|---|---|---|
@@ -47,29 +102,28 @@ All numbers on this page are from the **27 holdout deals**, which were not used 
 | Weighted average original term | collateral | 100% | 100% | 100% |
 | Weighted average remaining term | collateral | 100% | 100% | 100% |
 | Average principal balance | collateral | 100% | 100% | 100% |
-| Share of new vehicles | collateral | 96% | 96% | 89% |
-| Initial overcollateralization | structure | 92% | 88% | 88% |
+| Share of new vehicles | collateral | 100% | 100% | 92% |
+| Initial overcollateralization | structure | 100% | 96% | 96% |
 | Target overcollateralization | structure | 100% | 100% | 100% |
-| Initial reserve account | structure | 96% | 100% | 89% |
-| Required reserve account | structure | 89% | 81% | 78% |
+| Initial reserve account | structure | 100% | 100% | 89% |
+| Required reserve account | structure | 100% | 96% | 93% |
 
-## By credit tier
+## By credit tier (strict accuracy)
 
-| Tier | Version | Deals | Accuracy | Missed |
-|---|---|---|---|---|
-| near-prime | V1 Full document | 1 | 91.7% | 0.0% |
-| prime | V1 Full document | 14 | 95.7% | 1.8% |
-| subprime | V1 Full document | 12 | 100.0% | 0.0% |
-| near-prime | V2 Retrieval | 1 | 100.0% | 0.0% |
-| prime | V2 Retrieval | 14 | 94.5% | 3.0% |
-| subprime | V2 Retrieval | 12 | 100.0% | 0.0% |
-| near-prime | V3 Retrieval + verification | 1 | 100.0% | 0.0% |
-| prime | V3 Retrieval + verification | 14 | 94.5% | 3.0% |
-| subprime | V3 Retrieval + verification | 12 | 95.8% | 4.2% |
+| Tier | Version | Deals | Accuracy | Missed | Withheld |
+|---|---|---|---|---|---|
+| near-prime | V1 Full document | 1 | 91.7% | 0 | 0 |
+| prime | V1 Full document | 14 | 100.0% | 0 | 0 |
+| subprime | V1 Full document | 12 | 100.0% | 0 | 0 |
+| near-prime | V2 Retrieval | 1 | 100.0% | 0 | 0 |
+| prime | V2 Retrieval | 14 | 98.8% | 2 | 0 |
+| subprime | V2 Retrieval | 12 | 100.0% | 0 | 0 |
+| near-prime | V3 Retrieval + verification | 1 | 100.0% | 0 | 0 |
+| prime | V3 Retrieval + verification | 14 | 98.8% | 2 | 0 |
+| subprime | V3 Retrieval + verification | 12 | 95.8% | 0 | 6 |
 
 ## Development deals (tuning set, for reference)
 
 On the 3 development deals, after tuning, all three versions scored 100.0%,
-100.0% and 100.0%.
-Before tuning, V2 and V3 scored 82%: retrieval was missing the sections that held the answers, which led to two fixes
-(the parser was skipping text in some filings, and retrieval now passes 7 sections instead of 5).
+100.0% and 100.0%. The development issuers (CarMax, Honda, Santander)
+also issued holdout deals, so the holdout is not a test on unseen issuers.

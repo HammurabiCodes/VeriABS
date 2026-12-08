@@ -2,47 +2,111 @@
 title: "Method & code"
 ---
 
+## Scope
+
+The benchmark scores **deal-level prospectuses (Form 424B5)** only: pool statistics as of the cutoff date and the
+credit-enhancement terms set at issuance. Monthly servicer reports (10-D, delinquencies and losses) and loan-level data (ABS-EE)
+are future extensions, not part of these results.
+
 ## Pipeline
 
 | Step | Script | What it does |
 |---|---|---|
 | 1 Acquire | `scripts/01_acquire.py` | Downloads each prospectus (Form 424B5) from SEC EDGAR, at a polite rate |
 | 2 Parse | `scripts/02_parse.py` | HTML → clean text; tables become `label \| value` lines; splits into sections with printed page numbers |
-| 3 Extract | `scripts/03_extract.py` | Runs V1, V2 and V3 with Gemini (structured JSON output, temperature 0) |
-| 4 Evaluate | `scripts/04_evaluate.py` | Scores every answer against the answer key and writes the metrics |
+| 3 Extract | `scripts/03_extract.py` | Runs V1, V2 and V3 with Gemini (structured JSON output, temperature 0); logs every call, verifier included |
+| 4 Evaluate | `scripts/04_evaluate.py` | Validates rows, then scores every answer with the rules in `scripts/scoring.py` |
+| 6 Compare | `scripts/06_compare.py` | Original vs revised scoring, every changed answer with its reason, paired tests |
+| Tokens | `scripts/token_accounting.py` | Recovers token usage of every call, verifier included, from the saved responses |
 | 5 Site | `scripts/05_build_site.py` | Builds this website from the saved results (no AI calls) |
-| Check | `scripts/check_retrieval.py` | Measures retrieval on its own: was the answer even in the text sent to the model? |
+| Evidence | `scripts/find_evidence.py` | Finds a phrase in a parsed filing with its section and printed page (used for spot checks) |
+| Demo | `scripts/demo_walkthrough.py` | The offline [walkthrough](walkthrough.qmd) |
+| Tests | `tests/test_scoring.py` | Regression tests for the scoring rules (`python -m pytest tests`) |
 
-## The three versions
+## The three versions, and what each comparison changes
 
 | Version | The model sees | It must return |
 |---|---|---|
-| V1 Full document | The whole prospectus (≈120k–250k tokens) | Value or NOT_FOUND |
-| V2 Retrieval | The 7 sections with the most keyword hits, per field group | Value or NOT_FOUND |
-| V3 Retrieval + verification | The same 7 sections | Value **and a verbatim quote**, then a code check and a model check |
+| V1 Full document | The whole prospectus (≈120k–250k tokens), all 12 fields in one call | Value or NOT_FOUND |
+| V2 Retrieval | The 7 sections with the most keyword hits, in two calls (8 collateral fields, 4 structural fields) | Value or NOT_FOUND |
+| V3 Retrieval + verification | The same 7 sections and grouping | Value **and a verbatim quote**, then a code check and a model check |
 
-**Why keyword retrieval, not embeddings?** It is transparent (you can see exactly why a section was picked), free,
-and prospectuses use very standard vocabulary. The separate retrieval check found the answer inside the retrieved text
-for 100% of development fields and 88% of holdout fields.
+- **V1 → V2** changes two things at once: the text the model sees (whole document vs retrieved sections) *and* the grouping
+  (one 12-field call vs two calls covering eight collateral fields and four structural fields). A difference between them cannot be put on retrieval alone.
+- **V2 → V3** also changes two things: the model must write a quote, *and* a verification gate can withhold the answer.
+  Scoring V3's answer before the gate separates the two: before the gate V3 matched V2 exactly (315/317);
+  all of V3's loss came from the gate.
 
-## Answer key
+## Scoring rules (revised 8 December 2026)
 
-360 rows (12 fields × 30 deals), each with value, printed page and verbatim source quote. The first 10 deals were checked
-in full by hand; for the other 20, every value the text search could not locate was found by hand, and a random 25%
-of the rest was audited (0 errors in 52 rows). The key was frozen before any model output existed.
+- **Units and tolerances per field** (`config/scoring_rules.csv`): counts must be whole numbers and exactly equal; dollars within $1;
+  percentages within 0.005 points; FICO within half a point. A decimal is read as a percentage (0.094 → 9.4%) only for percent
+  fields and only if it is a bare fraction. Signs are kept.
+- **Formulas** are compared by operator (sum, greater of, lesser of, difference, floor) and by each component, including what
+  each percentage is a percentage of (current pool vs cut-off pool) and, for a note balance, whether it is measured before
+  or after that payment date's principal payments. This is what "strict" checks for a rule: the implemented operator and
+  operand checks. The timing check catches explicit timing conflicts (before vs after); an answer that leaves the timing
+  unspecified is not penalized, and other wording is not compared.
+- **Every key fact has a type**: a stated value; a disclosed rule; derivable only (for example "$0.00" when the field is a
+  percentage); or not disclosed. Explicit zeros ("approximately 0.00%") are stated values.
+- **Dollars vs percent:** an answer in the other unit counts as correct only if the filing states that form for the same fact
+  and date. A conversion through a pool balance is reported as a derived amount, using the denominator the filing names
+  (often the *adjusted* pool balance). This replaces the earlier rule (decided 7 December, before the holdout run) that accepted
+  either unit after converting through the unadjusted pool with 2% slack.
+- **Formula answers** are no longer one error bucket: a rule that matches the filing's rule is correct; a rule where the filing
+  states a number is "formula, not value"; a different rule is "wrong rule". This replaces the 7 December relabeling.
+- **V3 is scored twice** (before and after the gate), and a withheld answer is counted apart from a model miss.
+
+## Answer key {#answer-key}
+
+360 rows (12 fields × 30 deals). In the committed key, 206 rows are marked
+reviewed and 154 were outside the manual sample; 23 carry
+an ambiguity flag set before any model output existed. By check type: 120 full check (first 10 deals),
+34 found by hand, 52 random audit, 154 not sampled.
+The review workbook (`answer_key_review.xlsx`) matches the CSV cell for cell.
+
+**The 52-row random audit:** all 52 rows are marked reviewed, and none of their values differs from the draft key, so the
+recorded result is 0 corrections in 52. The project has no separate audit log (who checked, when, what was compared), so that
+result rests on the review flags alone.
+
+**Spot checks and corrections (8 December 2026).** 29 labels that could change the conclusions (reserve and
+overcollateralization, explicit zeros, ambiguous rows, model disagreements) were checked against the parsed 424B5
+(`data/ground_truth/spot_checks.csv`, with accession, section, printed page and table headers). Seven were corrected,
+each logged with its source and reason in `data/ground_truth/label_corrections.csv`. These corrections were made **after**
+the model outputs were seen; they are applied to every version the same way, and the original key and results are kept.
+
+| Deal | Field | Change | Page |
+|---|---|---|---|
+| TAOT_2025-A | initial_oc_pct | 0.00 → NOT_FOUND | 49 |
+| TAOT_2025-B | initial_oc_pct | 0.00 → NOT_FOUND | 49 |
+| CRVNA_2025-P1 | pct_new_vehicles | 0.00 → NOT_FOUND | 3 |
+| TAOT_2025-A | reserve_required | 4750000.00 → the lesser of (a) the amount deposited into the reserve acco | 20-21 |
+| TAOT_2025-B | reserve_required | 4750000.59 → the lesser of (a) the amount deposited into the reserve acco | 20-21 |
+| BMWOT_2025-A | reserve_required | 4487179.49 → the lesser of (a) the aggregate outstanding principal amount | 11-22 |
+| CRVNA_2025-P1 | reserve_required | 3013911.21 → an amount not less than the Reserve Account Initial Deposit | 6 |
 
 ## Research rules
 
 - Prompts and retrieval settings were tuned on 3 development deals only, then frozen on 2026-12-07, before the holdout run.
+  They never changed afterwards. The scoring rules and seven answer-key labels were revised after the run (post-hoc, logged).
+  The three development issuers (CarMax, Honda, Santander) also have deals in the holdout.
 - Every model response is saved, and every call is logged with model, temperature and prompt version.
-- Two scoring rules were added and documented: reserve values may be given in dollars or percent (decided before the holdout run),
-  and formula answers are labelled separately from hallucinations (decided after; it does not change accuracy).
+- The revised scoring used only the saved responses: no new API calls.
 
 ## Limitations
 
-- 30 deals, all 2025 auto ABS prospectuses: results may not carry over to other asset classes or longer, less standardized documents.
+- 30 deals, all 2025 auto ABS prospectuses, from issuers that overlap between tuning and holdout: results may not carry
+  over to unseen issuers, other asset classes or less standardized documents.
 - One model (gemini-3.5-flash). A smaller-context or older model could benefit more from retrieval.
-- 154 answer-key rows on the added deals were covered by the random audit rather than checked one by one.
+- 154 answer-key rows were not checked one by one; a random audit of 52 other rows found no errors (consistent with an
+  error rate of up to about 6%), and the audit has no separate log. Six of the seven later corrections were in rows marked
+  reviewed (about 3% of 206).
+- Labels were re-examined only where a model disagreed with the key, so the revised accuracy is an upper estimate.
+- The evidence log (`key_evidence.csv`) is confirmed by hand for 7 of 73 rows; a script confirms the numbers in 72 of them
+  appear in the filing, not that they belong to the field.
+- "Hallucination" means a number absent from the whole filing, so a wrong but common number is never counted as one.
+- The evidence check on V3's quotes is a keyword rule, not a reading by a person.
+- Latency and dollar cost were not measured for the holdout run.
 
 ## Fields
 
@@ -61,4 +125,5 @@ of the rest was audited (0 errors in 52 rows). The key was frozen before any mod
 | Initial reserve account | structure | Amount deposited into the reserve account (or reserve fund) at closing, as stated: a percentage of the initial pool balance, or a dollar amount | percent or USD |
 | Required reserve account | structure | Specified (required) reserve account balance after closing, as stated: a percentage of the initial pool balance, or a dollar amount | percent or USD |
 
-Code: [github.com/HammurabiCodes/VeriABS](https://github.com/HammurabiCodes/VeriABS) (private).
+Code: [github.com/HammurabiCodes/VeriABS](https://github.com/HammurabiCodes/VeriABS) (private; access on request). The parsed
+filings and saved model responses are in the release's data archive (`veriabs-data.zip`).

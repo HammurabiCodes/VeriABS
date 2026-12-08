@@ -12,6 +12,8 @@ website:
         text: Results
       - href: errors.qmd
         text: Error analysis
+      - href: walkthrough.qmd
+        text: Walkthrough
       - href: explorer.qmd
         text: Deal explorer
       - href: method.qmd

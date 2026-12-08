@@ -4,8 +4,10 @@
 .kpi .v{font-size:1.7rem;font-weight:700;line-height:1.1}
 .kpi .l{font-size:.85rem;opacity:.8}
 table.deal td,table.deal th{font-size:.85rem;padding:4px 6px;vertical-align:top}
-.o-correct,.o-correct_not_found{background:rgba(60,160,90,.18)}
-.o-missed{background:rgba(220,170,40,.25)}
-.o-wrong_value,.o-formula_not_value{background:rgba(230,120,40,.25)}
+.o-correct,.o-correct_not_found,.o-correct_rule{background:rgba(60,160,90,.18)}
+.o-correct_derived{background:rgba(60,160,90,.10)}
+.o-missed,.o-withheld{background:rgba(220,170,40,.25)}
+.o-wrong_value,.o-formula_not_value,.o-wrong_rule,.o-value_for_absent_field{background:rgba(230,120,40,.25)}
 .o-hallucination{background:rgba(210,50,50,.28)}
+pre.walk{font-size:.78rem;white-space:pre-wrap}
 details{margin:.4rem 0}

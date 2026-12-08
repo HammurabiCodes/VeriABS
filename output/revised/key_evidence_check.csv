@@ -1,0 +1,74 @@
+deal_id,field_id,value_type,stated_forms,stated_numbers_in_filing,explicit_zero,rule_text_in_filing,derived_forms,machine_check,human_confirmed
+CARMX_2025-1,reserve_initial,stated,3787881.14 USD,yes,,,0.25 percent,pass,no
+SDART_2025-1,reserve_initial,stated,1.00 percent; 22487571.11 USD,yes,,,,pass,no
+HAROT_2025-1,reserve_initial,stated,6072877.00 USD; 0.25 percent,yes,,,,pass,no
+TAOT_2025-A,reserve_initial,stated,4750000.00 USD; 0.25 percent,yes,,,,pass,no
+WOART_2025-A,reserve_initial,stated,3063404.27 USD; 0.25 percent,yes,,,,pass,no
+HART_2025-A,reserve_initial,stated,5141655.66 USD,yes,,,0.25 percent,pass,no
+ALLYA_2025-1,reserve_initial,stated,2804997.09 USD; 0.25 percent,yes,,,,pass,no
+EART_2025-1,reserve_initial,stated,1.00 percent; 14491268 USD,yes,,,,pass,no
+BLAST_2025-1,reserve_initial,stated,1.50 percent; 10875000 USD; 10875000.06 USD,yes,,,,pass,no
+DRIVE_2025-1,reserve_initial,stated,1.00 percent; 15220921.47 USD,yes,,,,pass,no
+NAROT_2025-A,reserve_initial,stated,3846154.00 USD; 0.25 percent,yes,,,,pass,no
+BMWOT_2025-A,reserve_initial,stated,0.25 percent,yes,,,4487179.49 USD,pass,no
+VALET_2025-1,reserve_initial,stated,3255209.92 USD; 0.25 percent,yes,,,,pass,no
+GMCAR_2025-1,reserve_initial,stated,0.25 percent; 3983502.75 USD,yes,,,,pass,no
+CARMX_2025-2,reserve_initial,stated,3526448.55 USD,yes,,,0.25 percent,pass,no
+TAOT_2025-B,reserve_initial,stated,4750000.59 USD; 0.25 percent,yes,,,,pass,no
+HAROT_2025-2,reserve_initial,stated,6207848.43 USD; 0.25 percent,yes,,,,pass,no
+HART_2025-B,reserve_initial,stated,5185274.44 USD,yes,,,0.25 percent,pass,no
+CRVNA_2025-P1,reserve_initial,stated,3013911.21 USD; 0.50 percent,yes,,,,pass,no
+COPAR_2025-1,reserve_initial,stated,3579610.54 USD; 0.25 percent,yes,,,,pass,no
+SDART_2025-2,reserve_initial,stated,1.00 percent; 20606222.70 USD,yes,,,,pass,no
+SDART_2025-3,reserve_initial,stated,1.00 percent; 21503093.91 USD,yes,,,,pass,no
+SDART_2025-4,reserve_initial,stated,1.00 percent; 19191693.34 USD,yes,,,,pass,no
+DRIVE_2025-2,reserve_initial,stated,1.00 percent; 18665184.67 USD,yes,,,,pass,no
+EART_2025-2,reserve_initial,stated,1.00 percent; 10503167 USD,yes,,,,pass,no
+EART_2025-3,reserve_initial,stated,1.00 percent; 10979959 USD,yes,,,,pass,no
+EART_2025-4,reserve_initial,stated,1.00 percent; 12982276 USD,yes,,,,pass,no
+BLAST_2025-2,reserve_initial,stated,1.50 percent; 12750000 USD; 12750000.89 USD,yes,,,,pass,no
+BLAST_2025-3,reserve_initial,stated,1.50 percent; 8250006 USD; 8250006.20 USD,yes,,,,pass,no
+ESART_2025-1,reserve_initial,stated,1.00 percent; 3367892 USD,yes,,,,pass,no
+CARMX_2025-1,reserve_required,stated,3787881.14 USD,yes,,,0.25 percent,pass,no
+SDART_2025-1,reserve_required,stated,1.00 percent,yes,,,22487571.11 USD,pass,no
+HAROT_2025-1,reserve_required,stated,0.25 percent,yes,,,6072877.00 USD,pass,no
+TAOT_2025-A,reserve_required,rule,4750000.00 USD,yes,,verbatim,0.25 percent,pass,yes
+WOART_2025-A,reserve_required,stated,0.25 percent,yes,,,3063404.27 USD,pass,no
+HART_2025-A,reserve_required,stated,0.25 percent,yes,,,5141655.66 USD,pass,no
+ALLYA_2025-1,reserve_required,stated,0.25 percent,yes,,,2804997.09 USD,pass,no
+EART_2025-1,reserve_required,stated,1.00 percent,yes,,,14491268 USD,pass,no
+BLAST_2025-1,reserve_required,stated,1.50 percent,yes,,,10875000.06 USD; 10875000 USD,pass,no
+DRIVE_2025-1,reserve_required,stated,1.00 percent,yes,,,15220921.47 USD,pass,no
+NAROT_2025-A,reserve_required,stated,0.25 percent,yes,,,3846154.00 USD,pass,no
+BMWOT_2025-A,reserve_required,rule,4487179.49 USD,yes,,no,0.25 percent,check by hand,yes
+VALET_2025-1,reserve_required,stated,3255209.92 USD; 0.25 percent,yes,,,,pass,no
+GMCAR_2025-1,reserve_required,stated,0.25 percent; 3983502.75 USD,yes,,,,pass,no
+CARMX_2025-2,reserve_required,stated,3526448.55 USD,yes,,,0.25 percent,pass,no
+TAOT_2025-B,reserve_required,rule,4750000.59 USD,yes,,verbatim,0.25 percent,pass,yes
+HAROT_2025-2,reserve_required,stated,0.25 percent,yes,,,6207848.43 USD,pass,no
+HART_2025-B,reserve_required,stated,0.25 percent,yes,,,5185274.44 USD,pass,no
+CRVNA_2025-P1,reserve_required,rule,3013911.21 USD,yes,,verbatim,0.50 percent,pass,yes
+COPAR_2025-1,reserve_required,stated,3579610.54 USD; 0.25 percent,yes,,,,pass,no
+SDART_2025-2,reserve_required,stated,1.00 percent,yes,,,20606222.70 USD,pass,no
+SDART_2025-3,reserve_required,stated,1.00 percent,yes,,,21503093.91 USD,pass,no
+SDART_2025-4,reserve_required,stated,1.00 percent,yes,,,19191693.34 USD,pass,no
+DRIVE_2025-2,reserve_required,stated,1.00 percent,yes,,,18665184.67 USD,pass,no
+EART_2025-2,reserve_required,stated,1.00 percent,yes,,,10503167 USD,pass,no
+EART_2025-3,reserve_required,stated,1.00 percent,yes,,,10979959 USD,pass,no
+EART_2025-4,reserve_required,stated,1.00 percent,yes,,,12982276 USD,pass,no
+ESART_2025-1,reserve_required,stated,1.00 percent,yes,,,3367892 USD,pass,no
+BLAST_2025-2,reserve_required,stated,1.50 percent,yes,,,12750000 USD; 12750000.89 USD,pass,no
+BLAST_2025-3,reserve_required,stated,1.50 percent,yes,,,8250006 USD; 8250006.20 USD,pass,no
+TAOT_2025-A,initial_oc_pct,derivable_only,,yes,,,0.00 percent,pass,yes
+TAOT_2025-B,initial_oc_pct,derivable_only,,yes,,,0.00 percent,pass,yes
+CRVNA_2025-P1,pct_new_vehicles,derivable_only,,yes,,,0.00 percent,pass,yes
+WOART_2025-A,initial_oc_pct,stated,0.00 percent,yes,yes,,,pass,no
+CRVNA_2025-P1,initial_oc_pct,stated,0.00 percent,yes,yes,,,pass,no
+COPAR_2025-1,initial_oc_pct,stated,0.00 percent,yes,yes,,,pass,no
+HAROT_2025-1,initial_oc_pct,not_disclosed,,yes,,,,pass,no
+HAROT_2025-1,target_oc_pct,not_disclosed,,yes,,,,pass,no
+HAROT_2025-2,initial_oc_pct,not_disclosed,,yes,,,,pass,no
+HAROT_2025-2,target_oc_pct,not_disclosed,,yes,,,,pass,no
+NAROT_2025-A,target_oc_pct,not_disclosed,,yes,,,,pass,no
+VALET_2025-1,target_oc_pct,not_disclosed,,yes,,,,pass,no
+ESART_2025-1,wa_fico,stated,645 score,yes,,,,pass,no

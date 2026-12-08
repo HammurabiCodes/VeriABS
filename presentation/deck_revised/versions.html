@@ -1,0 +1,13 @@
+<section id="versions">
+<div class="head">
+<p class="eyebrow">Method</p>
+<h2>Three versions, same model, only the method changes</h2>
+</div>
+<div class="cards">
+<div class="card v1 rise" style="--i:0"><p class="tag">V1 · Baseline</p><h3>Full document</h3><p>Gemini reads the whole prospectus and returns all 12 fields in one call, or NOT_FOUND.</p></div>
+<div class="card v2 rise" style="--i:1"><p class="tag">V2 · Retrieval</p><h3>Top 7 sections</h3><p>Code scores sections by finance keywords (“FICO”, “reserve account”) and sends the best 7 per field group, in two calls: 8 collateral and 4 structural fields.</p></div>
+<div class="card v3 rise" style="--i:2"><p class="tag">V3 · Verification</p><h3>Sections + quote + checks</h3><p>The model must quote its source. Code checks the quote is in the filing and holds the number; then the model judges if it fits the field. Unsupported answers are withheld.</p></div>
+</div>
+<p>All versions: gemini-3.5-flash, temperature 0, structured JSON output, every response saved and logged.</p>
+<aside>Same model, same temperature, same output format. V1 sends the whole document in one call. V2 uses simple keyword retrieval, which I chose over embeddings because it’s transparent and free, and it splits the fields into two calls, so V1 versus V2 changes two things at once. V3 adds verification in two steps: an objective code check, and a model check. If either fails, the answer is withheld and flagged for a human.</aside>
+</section>

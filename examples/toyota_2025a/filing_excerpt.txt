@@ -1,0 +1,18 @@
+Toyota Auto Receivables 2025-A Owner Trust, Form 424B5, accession 0000929638-25-000276
+https://www.sec.gov/Archives/edgar/data/2047571/000092963825000276/taot2025a-424b5.htm
+Short excerpts from the parsed prospectus (data/processed/TAOT_2025-A), kept here so the example runs offline.
+
+[Reserve Account | printed pages 20-21]
+On the closing date, the depositor will cause to be deposited at least $4,750,000.00 into the reserve account, which is approximately 0.25% of the adjusted pool balance as of the cutoff date. On each payment date, after making required payments to the servicer, the indenture trustee, the owner trustee, the asset representations reviewer and the noteholders, any remaining available collections will be deposited into the reserve account to the extent necessary to maintain the amount on deposit in the reserve account at the specified reserve account balance.
+
+[Reserve Account | printed pages 20-21]
+The “specified reserve account balance” is, on any payment date, the lesser of (a) the amount deposited into the reserve account on the closing date and (b) the aggregate outstanding principal amount of the notes after giving effect to all payments of principal on that payment date.
+
+[CAPITALIZATION OF THE ISSUING ENTITY | printed page 49]
+Class B Notes | $ 47,500,000.00
+Reserve Account Initial Deposit | $ 4,750,000.00
+Yield Supplement Overcollateralization Amount | $ 77,161,496.74
+Initial Overcollateralization | $ 0.00
+
+[Overcollateralization | printed page 21]
+The adjusted pool balance as of the cutoff date is expected to be approximately equal to the aggregate initial principal amount of the notes.
