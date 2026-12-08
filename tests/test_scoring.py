@@ -136,6 +136,28 @@ def test_toyota_payment_date_rule_and_derived_amount_are_told_apart():
     assert classify(wrong_op, "formula", key, RULES["reserve_required"], FILING) == "wrong_rule"
 
 
+def test_before_and_after_payment_timing_are_told_apart():
+    # BMW 2025-A: the payment adjustment belongs to the note balance, the first operand
+    bmw = ("the lesser of (a) the aggregate outstanding principal amount of the notes after giving effect to all "
+           "payments of principal on that payment date and (b) the amount deposited into the reserve account on the "
+           "closing date")
+    key = KeyFact("reserve_required", "rule", [], bmw)
+    before = bmw.replace("after giving effect to", "before giving effect to")
+    assert classify(bmw, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
+    assert classify(before, "formula", key, RULES["reserve_required"], FILING) == "wrong_rule"
+    prior = bmw.replace("after giving effect to all payments of principal", "prior to any payments of principal")
+    assert classify(prior, "formula", key, RULES["reserve_required"], FILING) == "wrong_rule"
+    # Toyota: the same rule with the operands in the other order still matches
+    toyota_order = ("lesser of (a) the amount deposited into the reserve account on the closing date and (b) the "
+                    "aggregate outstanding principal amount of the notes after giving effect to all payments of "
+                    "principal on that payment date")
+    assert classify(toyota_order, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
+    # known limit: an answer that does not state the timing is not penalized
+    no_timing = ("the lesser of (a) the aggregate outstanding principal amount of the notes and (b) the amount "
+                 "deposited into the reserve account on the closing date")
+    assert classify(no_timing, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
+
+
 def test_reserve_in_other_unit_needs_the_filing_to_state_it():
     only_pct = stated("reserve_initial", ("1.00", "percent"))          # filing states only 1.00%
     assert classify("22487571.11", "USD", only_pct, RULES["reserve_initial"], FILING | {D("22487571.11")}) == "wrong_value"

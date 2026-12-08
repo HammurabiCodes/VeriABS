@@ -238,14 +238,14 @@ counts = pd.DataFrame({"Version": [VERSIONS[v] for v in VERSIONS],
                        **{OUTCOME_LABEL[c]: [int(hold_v.loc[v, c]) for v in VERSIONS] for c in OUTCOME_LABEL}})
 counts = counts.loc[:, (counts != 0).any(axis=0)]
 
-ft = hold[hold.level == "field"].pivot(index="field_id", columns="version", values="accuracy").reindex(fields.field_id)
+ft = hold[hold.level == "field"].pivot(index="field_id", columns="version", values="strict_accuracy").reindex(fields.field_id)
 ft_disp = pd.DataFrame({"Field": fields.set_index("field_id").loc[ft.index, "field_name"].values,
                         "Group": fields.set_index("field_id").loc[ft.index, "group"].values,
                         **{v: [pct(x, 0) for x in ft[v]] for v in VERSIONS}})
 
 ct = hold[(hold.level == "credit_tier") & hold.version.isin(VERSIONS)]
 ct_disp = ct.assign(Version=ct.version.map(VERSIONS), Tier=ct.credit_tier, Deals=(ct.fields // 12).astype(int),
-                    Accuracy=ct.accuracy.map(pct))[["Tier", "Version", "Deals", "Accuracy", "missed", "withheld"]] \
+                    Accuracy=ct.strict_accuracy.map(pct))[["Tier", "Version", "Deals", "Accuracy", "missed", "withheld"]] \
     .rename(columns={"missed": "Missed", "withheld": "Withheld"})
 
 orig_rows = []
@@ -271,10 +271,11 @@ for v in VERSIONS:
                      "Total tokens": f"{int(t.total_tokens.sum()):,}"})
 st_disp = stats[stats.scoring == "revised_strict"][["comparison", "a_right_b_wrong", "a_wrong_b_right", "difference",
                                              "mcnemar_exact_p", "boot_ci_low", "boot_ci_high"]]
-st_disp = st_disp.assign(difference=st_disp.difference.map(lambda x: f"{100 * x:+.1f} pts"),
+st_disp = st_disp.assign(comparison=st_disp.comparison.map(lambda c: "{1} vs {0} (reference: {0})".format(*c.split(" minus ")[::-1])),
+                         difference=st_disp.difference.map(lambda x: f"{100 * x:+.1f} pts"),
                          interval=[f"{100 * a:+.1f} to {100 * b:+.1f} pts" for a, b in zip(st_disp.boot_ci_low, st_disp.boot_ci_high)])
 st_disp = st_disp[["comparison", "a_right_b_wrong", "a_wrong_b_right", "difference", "mcnemar_exact_p", "interval"]].rename(
-    columns={"comparison": "Comparison", "a_right_b_wrong": "First right, second wrong", "a_wrong_b_right": "First wrong, second right",
+    columns={"comparison": "Comparison", "a_right_b_wrong": "Reference only correct", "a_wrong_b_right": "Comparison only correct",
              "difference": "Difference", "mcnemar_exact_p": "McNemar p", "interval": "95% deal bootstrap"})
 
 results = f"""
@@ -331,11 +332,11 @@ Thinking tokens are reported by Gemini separately from visible output and were n
 
 {bar_chart({k: tok_total.get(k, 0) for k in VERSIONS}, "Total tokens incl. thinking and verifier (holdout)", fmt=lambda x: f"{x / 1e6:.2f}M")}
 
-## By field
+## By field (strict accuracy)
 
 {md_table(ft_disp)}
 
-## By credit tier
+## By credit tier (strict accuracy)
 
 {md_table(ct_disp)}
 
@@ -550,7 +551,9 @@ are future extensions, not part of these results.
   percentages within 0.005 points; FICO within half a point. A decimal is read as a percentage (0.094 → 9.4%) only for percent
   fields and only if it is a bare fraction. Signs are kept.
 - **Formulas** are compared by operator (sum, greater of, lesser of, difference, floor) and by each component, including what
-  each percentage is a percentage of (current pool vs cut-off pool).
+  each percentage is a percentage of (current pool vs cut-off pool) and, for a note balance, whether it is measured before
+  or after that payment date's principal payments. This is what "strict" checks for a rule: the implemented operator and
+  operand checks. An answer that omits the timing is not penalized, and other wording is not compared.
 - **Every key fact has a type**: a stated value; a disclosed rule; derivable only (for example "$0.00" when the field is a
   percentage); or not disclosed. Explicit zeros ("approximately 0.00%") are stated values.
 - **Dollars vs percent:** an answer in the other unit counts as correct only if the filing states that form for the same fact

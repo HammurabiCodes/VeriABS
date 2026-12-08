@@ -244,6 +244,12 @@ PARAS = {
          "automated check against the prior month is natural, (5) test hybrid retrieval with a full-document "
          "fallback, and (6) time a manual review against the pipeline to test whether it saves analyst time. The "
          "code, prompts, answer key, scored outputs and a results website are in the project repository (Appendix B)."),
+    105: (None,
+          "I used an AI assistant (Claude) to help write and comment the Python code, draft the results website and "
+          "edit this report. After the holdout run, it also helped review the scoring code and spot-check answer-key "
+          "labels against the filings; I confirmed every label correction against the SEC prospectuses. The research "
+          "question, the hypotheses, the choice of deals and fields, the verification of the answer key, and the "
+          "scoring decisions are my own. Gemini 3.5 Flash is the model being evaluated."),
     103: (None,
           "The GitHub repository HammurabiCodes/VeriABS contains the code, prompts, configuration, the frozen answer "
           "key, the label corrections and evidence log, and the scored outputs. The raw model responses and the "
@@ -280,10 +286,10 @@ TABLES = {
         ["V3 Retrieval + verification", "97.5%", "309", "309 (97.5%)", "2 / 6", "0", "0", "1,051,774"],
         ["V3 candidate (before the gate)", "99.4%", "315", "315 (99.4%)", "2 / –", "0", "0", "–"],
         ["First scoring: V1 / V2 / V3", "97.5 / 97.2 / 95.3%", "312 / 311 / 305 of 320", "", "", "", "0", ""]],
-    3: [["Comparison", "Difference", "First right, second wrong", "First wrong, second right", "McNemar p", "Bootstrap 95% CI"],
-        ["V2 vs. V1", "0.0 pts", "2", "2", "1.00", "−1.3 to +1.3"],
-        ["V3 vs. V2", "−1.9 pts", "6", "0", "0.031", "−3.2 to −0.6"],
-        ["V3 vs. V1", "−1.9 pts", "8", "2", "0.11", "−3.8 to 0.0"]],
+    3: [["Comparison (reference)", "Difference", "Reference only correct", "Comparison only correct", "McNemar p", "Bootstrap 95% CI"],
+        ["V2 vs. V1 (reference V1)", "0.0 pts", "2", "2", "1.00", "−1.3 to +1.3"],
+        ["V3 vs. V2 (reference V2)", "−1.9 pts", "6", "0", "0.031", "−3.2 to −0.6"],
+        ["V3 vs. V1 (reference V1)", "−1.9 pts", "8", "2", "0.11", "−3.8 to 0.0"]],
     4: [["Field", "V1", "V2", "V3"],
         ["Required reserve account", "96%", "96%", "93%"],
         ["Initial overcollateralization", "100%", "96%", "96%"],
@@ -291,6 +297,19 @@ TABLES = {
         ["Initial reserve account", "100%", "100%", "89%"],
         ["Weighted average FICO score", "96%", "100%", "100%"],
         ["All other 7 fields", "100%", "100%", "100%"]],
+    5: [["Field", "Group", "Definition (abridged)", "Unit"],
+        ["Initial pool balance", "Collateral", "Aggregate principal balance of the receivables as of the cutoff date", "USD"],
+        ["Number of receivables", "Collateral", "Number of loan contracts in the pool as of the cutoff date", "count"],
+        ["Weighted average FICO", "Collateral", "Weighted average obligor credit score at origination; NOT_FOUND if only a distribution is given", "score"],
+        ["Weighted average APR", "Collateral", "Weighted average contract rate of the receivables", "percent"],
+        ["Weighted average original term", "Collateral", "Weighted average original term to maturity", "months"],
+        ["Weighted average remaining term", "Collateral", "Weighted average remaining term as of the cutoff date", "months"],
+        ["Average principal balance", "Collateral", "Average principal balance per receivable", "USD"],
+        ["Share of new vehicles", "Collateral", "Percentage of the pool (by balance) secured by new vehicles; NOT_FOUND if no percentage is stated", "percent"],
+        ["Initial overcollateralization", "Structure", "Overcollateralization at closing, as a percentage of the initial pool balance; NOT_FOUND if only a dollar amount is given", "percent"],
+        ["Target overcollateralization", "Structure", "Target (required) overcollateralization as stated: a percentage or the filing's formula", "percent or formula"],
+        ["Initial reserve account", "Structure", "Deposit into the reserve account at closing, as a percentage or dollar amount the filing states", "percent or USD"],
+        ["Required reserve account", "Structure", "Specified reserve balance on each payment date after closing, as stated: a percentage, a dollar amount, or the filing's formula (for example \"the lesser of ...\"), keeping its payment timing", "percent, USD or formula"]],
 }
 
 # headings / captions to retitle, matched on exact original text

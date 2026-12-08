@@ -108,7 +108,7 @@ def same_number(p: Decimal, k: Decimal, unit: str, rule: FieldRule, pred_text: s
 @dataclass(frozen=True)
 class Rule:
     op: str                       # sum, max, min, diff, floor
-    components: tuple             # ("pct", Decimal, basis) or ("ref", name)
+    components: tuple             # ("pct", Decimal, basis) or ("ref", name, timing)
 
 
 _OPS = [
@@ -120,6 +120,17 @@ _OPS = [
 ]
 _CURRENT = r"collection period|current|end of the|last day of|as of each|then[- ]outstanding"
 _CUTOFF = r"cut-?off|initial|closing date|original"
+_AFTER = r"after giving effect|after (?:all |the )?(?:payments?|distributions?)|after .{0,40}payments? of principal"
+_BEFORE = r"before giving effect|prior to giving effect|before (?:all |the |any )?(?:payments?|distributions?)|prior to (?:all |the |any )?(?:payments?|distributions?)"
+
+
+def _timing(segment: str) -> str:
+    """Whether a note balance is measured before or after that payment date's principal payments."""
+    if re.search(_BEFORE, segment):
+        return "before_payment"
+    if re.search(_AFTER, segment):
+        return "after_payment"
+    return "unspecified"
 
 
 def _basis(segment: str) -> str:
@@ -143,12 +154,13 @@ def parse_rule(text: str, closing_deposit_usd: Decimal | None = None) -> Rule | 
         end = pct[i + 1].start() if i + 1 < len(pct) else len(t)
         comps.append(("pct", Decimal(m.group(1).replace("−", "-")), _basis(t[m.end():end][:160])))
     if re.search(r"deposited into the reserve|initial deposit|amount deposited|reserve account initial", t):
-        comps.append(("ref", "closing_deposit"))
+        comps.append(("ref", "closing_deposit", ""))
     elif closing_deposit_usd is not None and any(abs(n - closing_deposit_usd) <= USD_TOLERANCE
                                                   for n in numbers(re.sub(r"\d+(?:\.\d+)?\s?%", "", t))):
-        comps.append(("ref", "closing_deposit"))      # "lesser of (a) $4,487,179.49 and (b) ..."
-    if re.search(r"outstanding principal (amount|balance) of the notes|note balance|principal amount of the notes", t):
-        comps.append(("ref", "notes_balance"))
+        comps.append(("ref", "closing_deposit", ""))  # "lesser of (a) $4,487,179.49 and (b) ..."
+    notes = re.search(r"outstanding principal (amount|balance) of the notes|note balance|principal amount of the notes", t)
+    if notes:                                         # timing is read from the words after the note balance
+        comps.append(("ref", "notes_balance", _timing(t[notes.end():notes.end() + 120].split(" and (")[0])))
     if not comps:
         return None
     if op != "diff":                                  # order does not matter for sum/max/min/floor
@@ -164,6 +176,8 @@ def rules_match(pred: Rule | None, key: Rule | None) -> bool:
             return False
         if a[0] == "ref" and a[1] != b[1]:
             return False
+        if a[0] == "ref" and "unspecified" not in (a[2], b[2]) and a[2] != b[2]:
+            return False                              # note balance before vs after that payment date's payments
         if a[0] == "pct" and (abs(a[1] - b[1]) > PCT_TOLERANCE or a[2] != b[2]):
             return False
     return True
