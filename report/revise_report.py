@@ -90,11 +90,14 @@ def load_numbers() -> dict:
         for v in ["V1", "V2", "V3"]:
             n[f"{f}_{v}"] = f"{100 * fld.loc[f, v]:.0f}%"
     n["perfect_fields"] = int((fld[["V1", "V2", "V3"]] == 1).all(axis=1).sum())
+    disc = m[(m.level == "field") & (m.version == "V1")].set_index("field_id").disclosed_in_filing
+    for f in disc.index:
+        n[f"{f}_disc"] = int(disc[f])
     for (v, t), r in tier.iterrows():
         n[f"{v}_{t}"] = pct(r.strict_accuracy)
     ext = lambda v: int(tok.loc[(v, "extraction"), "input_tokens"])
     n.update(tok_v1=ext("V1"), tok_v2=ext("V2"), tok_v3=ext("V3"),
-             tok_saving=pct(1 - ext("V2") / ext("V1"), 0),
+             tok_saving=pct(1 - ext("V2") / ext("V1"), 1),
              tot_v1=int(tok.loc[("V1", "extraction"), "total_tokens"]),
              tot_v2=int(tok.loc[("V2", "extraction"), "total_tokens"]),
              tot_v3=int(tok.loc[("V3", "extraction"), "total_tokens"] + tok.loc[("V3", "verifier"), "total_tokens"]),
@@ -243,7 +246,7 @@ PARAS = {
         f"scoring, V1 got {n['V1']} of the {n['disclosed']} disclosed holdout values right ({n['V1_pct']}), V2 "
         f"{n['V2']} ({n['V2_pct']}) and V3 {n['V3']} ({n['V3_pct']}); V3's answers before its verification gate were "
         f"also {n['V3_candidate']}. The first scoring gave {n['V1_orig_pct']}, {n['V2_orig_pct']} and "
-        f"{n['V3_orig_pct']}. No answer contained a number absent from the filing, a deliberately low bar. Retrieval "
+        f"{n['V3_orig_pct']}. The scorer flagged no numeric hallucinations (a number absent from the filing), a deliberately low bar. Retrieval "
         f"did not change accuracy measurably, but it used {n['tok_saving']} fewer extraction input tokens. The "
         f"verification gate withheld {n['withheld']} candidates that matched the key, and it gave different verdicts "
         "to near-identical quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
@@ -371,15 +374,16 @@ PARAS = {
          f" Under the revised scoring, V1 got {n['V1']} of {n['disclosed']} right and V2 {n['V2']}. On "
          f"{v2v1['a_only'] + v2v1['b_only']} questions exactly one of them was right, {v2v1['a_only']} to {v2v1['b_only']} in V1's favour (McNemar "
          f"p = {v2v1['p']}), and the bootstrap interval for the difference runs from {v2v1['lo']} to {v2v1['hi']} "
-         "points, so retrieval neither helped nor measurably hurt. What retrieval did change is cost: V2 sent "
-         f"{M(n['tok_v2'])} extraction input tokens to the model across the holdout deals, against {M(n['tok_v1'])} "
-         f"for V1, {n['tok_saving']} fewer. Two cautions apply. V2 also groups fields differently from V1 (one "
+         "points. The observed difference was small, and the interval includes both a modest decrease and a modest "
+         f"increase in accuracy. The retrieval workflow used {n['tok_saving']} fewer extraction input tokens: "
+         f"{M(n['tok_v2'])} for V2 across the holdout deals, against {M(n['tok_v1'])} for V1. Dollar cost and latency "
+         "were not measured. Two cautions apply. V2 also groups fields differently from V1 (one "
          "12-field call versus two calls covering eight collateral fields and four structural fields), so the "
          "comparison tests the retrieval design as a whole, not retrieval alone. And all three development sponsors "
          "also appear among the holdout deals, so the holdout is new deals, not new sponsors."),
     58: ("H2 (verification reduces hallucination): not supported, because there was nothing to reduce.",
-         " No answer in any version contained a number absent from the filing, including V1 with no retrieval and no "
-         "quotes. Verification still had an effect, and it was negative. Before the gate, V3's candidate answers were "
+         " The scorer flagged zero numeric hallucinations under its filing-wide rule, in any version, including V1 with "
+         "no retrieval and no quotes, so there were no observed cases on which to evaluate hallucination reduction. Verification still had an effect, and it was negative. Before the gate, V3's candidate answers were "
          f"exactly as accurate as V2's ({n['V3_candidate']} of {n['disclosed']}). The gate withheld {n['withheld']} "
          f"candidates that matched the key. V3 was {v3v2['diff'].lstrip('−')} points less accurate than V2; V3 was "
          f"never right where V2 was wrong ({v3v2['a_only']} to {v3v2['b_only']}, McNemar p = {v3v2['p']}), and the "
@@ -387,9 +391,10 @@ PARAS = {
          f"{v3v1['diff'].lstrip('−')} points lower ({v3v1['a_only']} to {v3v1['b_only']}, McNemar p = {v3v1['p']}, "
          f"bootstrap {v3v1['lo']} to {v3v1['hi']}). No p-value is below the Bonferroni threshold of 0.0167, so I read this as "
          "a consistent but small loss. Because V3 adds both the quote requirement and the gate, the comparison cannot "
-         "say whether asking for quotes alone changes accuracy; the candidate answers suggest it does not."),
+         "say whether asking for quotes alone changes accuracy; what it does show is that V2 and V3 had the same "
+         "aggregate accuracy before the gate."),
     60: ("Which fields are hard.",
-         f" {n['perfect_fields']} of the twelve fields were extracted perfectly by all three versions on all 27 deals, "
+         f" All three versions were correct on every disclosed instance of {n['perfect_fields']} of the twelve fields, "
          "including all of the simple pool statistics (balance, count, APR, terms, average balance) and the target "
          "overcollateralization. The remaining errors were in the required reserve account "
          f"({n['reserve_required_V1']}, {n['reserve_required_V2']} and {n['reserve_required_V3']} accuracy for V1, V2 "
@@ -403,9 +408,10 @@ PARAS = {
          f" Under the revised scoring, V1 was {n['V1_prime']} accurate on the 14 prime deals and {n['V1_subprime']} on "
          "the 12 subprime deals; its one wrong value, a FICO score, was on the single near-prime deal (Exeter Select "
          f"2025-1). V2 and V3 each missed two values on prime deals ({n['V2_prime']}), and V3's {n['withheld']} "
-         f"withheld answers were all on subprime deals ({n['V3_subprime']}). That is not because subprime filings are "
-         "harder: the verifier accepted the same \"not less than 1.50%\" reserve wording for all three Bridgecrest "
-         "deals, which are subprime too, and rejected near-identical wording elsewhere (Section 6). The first scoring "
+         f"withheld answers were all on subprime deals ({n['V3_subprime']}). These results do not establish that subprime "
+         "filings are harder to extract. The verifier accepted similar reserve-floor language (\"not less than 1.50%\") "
+         "on all three Bridgecrest deals, which are subprime too, and rejected near-identical wording elsewhere "
+         "(Section 6), so the example shows variation in verifier decisions within the tier. The first scoring "
          "suggested that prime filings were harder; that pattern came from the formula and zero-value definitions and "
          "does not survive the revision. With 12 to 14 deals per tier, none of these patterns is conclusive."),
     64: (None,
@@ -459,7 +465,7 @@ PARAS = {
          "value appears anywhere in the retrieved text. That is not the same as finding the key's quote: the "
          "retrieved sections contained the key's exact quote for only 88% of holdout fields, yet V2 was "
          f"{n['V2_pct']} accurate, because most values appear in more than one place. Both of V2's misses were values "
-         f"that the retrieved sections did not contain at all. Its real value is cost: {n['tok_saving']} fewer "
+         f"that the retrieved sections did not contain at all. Its measured benefit is input size: {n['tok_saving']} fewer "
          "extraction input tokens. I did not record latency, so any speed benefit is untested. If I were building "
          "this for a team, I would use retrieval for routine runs and fall back to the full document for any field "
          "that comes back NOT_FOUND."),
@@ -605,7 +611,8 @@ TABLES = {
         ["V3 vs. V2 (reference V2)", f"{v3v2['diff']} pts", str(v3v2["a_only"]), str(v3v2["b_only"]), v3v2["p"], f"{v3v2['lo']} to {v3v2['hi']}"],
         ["V3 vs. V1 (reference V1)", f"{v3v1['diff']} pts", str(v3v1["a_only"]), str(v3v1["b_only"]), v3v1["p"], f"{v3v1['lo']} to {v3v1['hi']}"]],
     4: [["Field", "V1", "V2", "V3"]] + [
-        [name, n[f"{f}_V1"], n[f"{f}_V2"], n[f"{f}_V3"]] for name, f in [
+        [name + (f" ({n[f'{f}_disc']} of 27 deals disclose it)" if n[f"{f}_disc"] < 27 else ""),
+         n[f"{f}_V1"], n[f"{f}_V2"], n[f"{f}_V3"]] for name, f in [
             ("Required reserve account", "reserve_required"), ("Initial overcollateralization", "initial_oc_pct"),
             ("Share of new vehicles", "pct_new_vehicles"), ("Initial reserve account", "reserve_initial"),
             ("Weighted average FICO score", "wa_fico")]] + [
