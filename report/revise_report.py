@@ -249,7 +249,7 @@ PARAS = {
         f"{n['V3_orig_pct']}. The scorer flagged no numeric hallucinations (a number absent from the filing), a deliberately low bar. Retrieval "
         f"did not change accuracy measurably, but it used {n['tok_saving']} fewer extraction input tokens. The "
         f"verification gate withheld {n['withheld']} candidates that matched the key, and it gave different verdicts "
-        "to near-identical quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
+        "to similar quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
         "answer key defined structural fields (formulas, zero values, units), which suggests that precise field "
         "definitions matter at least as much as verification layers."),
     15: (None,
@@ -410,17 +410,17 @@ PARAS = {
          f"2025-1). V2 and V3 each missed two values on prime deals ({n['V2_prime']}), and V3's {n['withheld']} "
          f"withheld answers were all on subprime deals ({n['V3_subprime']}). These results do not establish that subprime "
          "filings are harder to extract. The verifier accepted similar reserve-floor language (\"not less than 1.50%\") "
-         "on all three Bridgecrest deals, which are subprime too, and rejected near-identical wording elsewhere "
+         "on all three Bridgecrest deals, which are subprime too, and rejected similar wording elsewhere "
          "(Section 6), so the example shows variation in verifier decisions within the tier. The first scoring "
          "suggested that prime filings were harder; that pattern came from the formula and zero-value definitions and "
          "does not survive the revision. With 12 to 14 deals per tier, none of these patterns is conclusive."),
     64: (None,
          f"{ERR_NOTE} I read every one. The revisions resolved {n['resolved']} errors and created none. All of them "
-         f"were definitional, and all come from changing the answer key, not the scorer: {n['resolved_by_labels']} "
-         f"trace to the seven label corrections ({n['resolved_formula']} rule answers that match the filing's own rule "
+         f"were definitional. {n['resolved_by_labels']} were resolved by the seven label corrections ({n['resolved_formula']} rule answers that match the filing's own rule "
          f"and {n['resolved_not_found']} zero or not-stated values that the corrected key now treats the way the filing "
-         f"does), and {n['resolved_other_unit']} to the evidence log (a dollar reserve that the filing states in both "
-         f"units). In other words, the gain from {n['V1_orig_pct']} to {n['V1_pct']} for V1 comes from correcting the "
+         f"does), and {n['resolved_other_unit']} by adding an accepted form to the evidence log (a dollar reserve that the "
+         f"filing states in both units). The revised scorer applied those changes to the same saved outputs. "
+         f"In other words, the gain from {n['V1_orig_pct']} to {n['V1_pct']} for V1 comes from correcting the "
          "answer key after seeing the outputs; the model's answers did not change. No remaining error contains a "
          "number absent from the filing. They fall into three groups, and I discuss what verification flagged "
          "separately."),
@@ -430,20 +430,25 @@ PARAS = {
          "minimum is the value, and two were shares of new vehicles whose quoted table row lacked its column header "
          "(Exeter 2025-1 and 2025-2). The code check rejected one correct value whose quote had been stitched "
          "together from two places (Exeter 2025-3 required reserve). The checker was right about that quote, but the "
-         "value was right too. The model check was also inconsistent at temperature 0: the same \"not less than\" "
-         "deposit sentence was SUPPORTED for Bridgecrest 2025-1, 2025-2 and 2025-3, AMBIGUOUS for Santander Drive "
-         "2025-2 and 2025-3, and UNSUPPORTED for Drive 2025-1 and 2025-2 and Santander Drive 2025-4; the same "
-         "headerless table row was UNSUPPORTED for Exeter 2025-1 and 2025-2 and AMBIGUOUS for Exeter 2025-3, 2025-4 "
-         "and Exeter Select 2025-1. So the gate is not only cautious, it is unpredictable, which matters for H2."),
+         "value was right too. The model check also gave different judgments on similar evidence at temperature 0: "
+         "similar \"not less than\" reserve-floor language was SUPPORTED for Bridgecrest 2025-1, 2025-2 and 2025-3, AMBIGUOUS for Santander Drive "
+         "2025-2 and 2025-3, and UNSUPPORTED for Drive 2025-1 and 2025-2 and Santander Drive 2025-4; similarly "
+         "formatted table rows without column headers were UNSUPPORTED for Exeter 2025-1 and 2025-2 and AMBIGUOUS for Exeter 2025-3, 2025-4 "
+         "and Exeter Select 2025-1. The quotes vary in wording and numbers, so these records show inconsistent "
+         "judgments on similar evidence; they do not show whether rerunning identical inputs would change a verdict. "
+         "That inconsistency matters for H2."),
     66: (f"2. Retrieval misses ({n['V2_missed'] + n['V3_missed']} errors, V2 and V3).",
-         " Retrieval did not return the right text for two fields, each missed by both V2 and V3 and found by V1 "
-         "reading the whole document: World Omni 2025-A's initial overcollateralization, which the filing states "
-         "explicitly as approximately 0.00%, and Honda 2025-2's required reserve."),
+         " V2 and V3 both returned NOT_FOUND for two fields that V1, reading the whole document, found: World Omni "
+         "2025-A's initial overcollateralization, which the filing states explicitly as approximately 0.00%, and Honda "
+         "2025-2's required reserve. These are misses in the retrieval workflows. For both, the saved V2 and V3 "
+         "prompts do not contain the passage that states the value (World Omni's summary sentence on closing-date "
+         "overcollateralization; Honda's glossary definition of the Specified Reserve Fund Balance), so the evidence "
+         "was not in the text sent to the model."),
     67: ("3. One wrong value (V1).",
          " For Exeter Select 2025-1, V1 reported a FICO score of 669 where the pool table states 645; V2 and V3, "
-         "reading the retrieved table, were correct. This is a judgement call worth stating: the filing's summary "
-         "page also gives a \"weighted average credit bureau score\" of 669, and the key uses the FICO table because "
-         "the field is defined as the weighted average FICO score."),
+         "reading the retrieved table, were correct. This is a field-definition distinction: the filing reports both "
+         "a weighted average credit bureau score (669) and a weighted average FICO score (645), and the field asks for "
+         "the FICO score."),
     68: ("What verification flagged.",
          f" Besides the {n['withheld']} withheld answers, V3 rated {n['flagged']} answers AMBIGUOUS and kept them with "
          f"a review flag; all {n['flagged']} matched the key. In total the gate accepted {n['accepted']} of V3's "
@@ -451,14 +456,15 @@ PARAS = {
          f"withheld {n['withheld']} ({n['withheld_pct']}), and {n['no_candidate']} had no candidate. A withheld "
          "candidate matched the key every time. As a separate check, an automated quote check looks for number, field "
          "and date cues in each kept quote (for example, the closing-date deposit versus the payment-date "
-         f"requirement); {n['quote_pass']} of the {n['kept']} kept answers pass it. The {n['kept'] - n['quote_pass']} "
-         "that do not are values that match the key but have thin evidence, which is a reason to keep a human review "
-         "step for structural fields."),
+         f"requirement); {n['quote_pass']} of the {n['kept']} kept answers pass it. The other {n['kept'] - n['quote_pass']} "
+         "matched the key but did not pass the automated quote check. A failure identifies a quote to review; some "
+         "failures may reflect the limits of the heuristic rather than weak evidence."),
     69: (None,
          "The code check that was meant to catch fabricated quotes passed every V3 quote but one, and that one (the "
-         "stitched Exeter 2025-3 quote) carried a correct value. No answer contained a number absent from the filing; "
-         "since that test cannot see a wrong but common number, it shows the model copied numbers rather than "
-         "invented them, not that every number was the right one."),
+         "stitched Exeter 2025-3 quote) carried a correct value. The scorer flagged no numeric hallucinations: every "
+         "number in every answer appears somewhere in the filing. That filing-wide match is a low bar. It cannot "
+         "establish that the model copied a number or used the right source passage, and it cannot see a real "
+         "filing number taken from the wrong field, date or denominator."),
     71: ("Why didn't retrieval help?",
          " Gemini 3.5 Flash read every holdout prospectus whole (up to about 503,000 input tokens), and on this task it did not get \"lost in the middle\": V1 was "
          "the most accurate version. Retrieval can only remove information, so its accuracy is capped by whether the "
@@ -474,7 +480,7 @@ PARAS = {
          "failure on this task. What remained in the first scoring were errors of meaning (formula versus value, "
          "zero versus missing), which a quote check cannot see. Meanwhile, the model check behaved like a cautious "
          "and inconsistent junior analyst: it flagged almost a third of the answers, withheld six correct ones, and "
-         "judged near-identical quotes differently. That is not useless, because a review flag on a structural field "
+         "judged similar quotes differently. That is not useless, because a review flag on a structural field "
          f"is a reasonable workflow, but it adds cost ({c(n['ver_tot'])} more tokens) and lowers measured accuracy "
          "without catching anything."),
     73: ("What this means for an analyst.",
