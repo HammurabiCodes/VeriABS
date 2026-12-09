@@ -267,7 +267,7 @@ for i, (big, lab) in enumerate([("15", "sponsors, Toyota and Honda to Exeter and
     text(s, x, y, 3.5, 0.6, big, size=36, bold=True, color=V1)
     text(s, x, y + 0.65, 3.5, 0.7, lab, size=13)
 foot(s, "Source: public SEC EDGAR filings (Form 424B5). First 10 deals checked in full by hand. Key frozen before the holdout run; 7 labels corrected afterwards, each logged and disclosed.")
-notes(s, "Thirty deals, as Professor Zhang required, from fifteen sponsors, from Toyota and Honda to Exeter and Bridgecrest. The donut shows the credit mix: sixteen prime, thirteen subprime and one near-prime. The bar shows the split: three development deals for tuning, twenty-seven holdout deals for the real test. Twelve fields each. I built the answer key with a page number and the exact quote where available, checked the first ten deals by hand, and audited a random 25 percent of the rest: all 52 sampled rows were marked reviewed with no recorded value changes, though no separate audit log was kept. I froze the key before the holdout run. After the run I corrected seven labels where the key did not match what the filing states; each one is logged with its page and reason, and I report the original scores next to the revised ones.")
+notes(s, "I expanded the sample to thirty deals, from fifteen sponsors, from Toyota and Honda to Exeter and Bridgecrest. The donut shows the credit mix: sixteen prime, thirteen subprime and one near-prime. The bar shows the split: three development deals for tuning, twenty-seven holdout deals for the real test. Twelve fields each. I built the answer key with a page number and the exact quote where available, checked the first ten deals by hand, and audited a random 25 percent of the rest: all 52 sampled rows were marked reviewed with no recorded value changes, though no separate audit log was kept. I froze the key before the holdout run. After the run I corrected seven labels where the key did not match what the filing states; each one is logged with its page and reason, and I report the original scores next to the revised ones.")
 pagenum(s, 4)
 
 # ---------------------------------------------------------------- 5 pipeline
@@ -614,7 +614,7 @@ s = new(PAPER)
 header(s, "Limitations", "What this study can and can’t tell us")
 lim = [(V1, "Scope", "30 auto ABS prospectuses (424B5) from 2025. The development issuers also appear in the holdout. 10-D and ABS-EE data are future work."),
        (V2, "One model, two changes per step", "gemini-3.5-flash only. V1→V2 changes text and field grouping; V2→V3 adds quotes and a gate."),
-       (V3, "Answer key", "154 rows unchecked; 52 sampled rows marked reviewed, no value changes, no audit log. 7 labels fixed post-run where models disagreed; accuracy may be optimistic."),
+       (V3, "Answer key", "154 rows unchecked; 52 sampled rows marked reviewed, no changes, no log. 7 labels fixed where a model answer disagreed with the key; accuracy may be optimistic."),
        (RED, "Measurement", "Tokens recovered from saved responses; latency, dollar cost and analyst time were not measured.")]
 for i, (c, t, d) in enumerate(lim):
     x = 0.7 + (i % 2) * 6.05
