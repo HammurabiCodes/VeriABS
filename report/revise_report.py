@@ -142,12 +142,22 @@ PARAS = {
          "In an auto ABS deal, a lender (the sponsor) sells a pool of car loans, through a special-purpose depositor, "
          "to a trust, which issues notes backed by the loan payments. Investors are protected by credit enhancement: "
          "overcollateralization (the pool balance exceeds the notes), a cash reserve account, subordination of junior "
-         "classes, and excess spread. Public offerings file a prospectus with the SEC, usually under Rule 424(b) (form "
-         "type 424B5), that describes the pool and these structural features. Since Regulation AB II (SEC, 2014), auto "
-         "ABS issuers must also file a preliminary prospectus before pricing and provide loan-level data (Form ABS-EE) "
-         "at issuance and in each monthly report. Regulation AB prescribes what a prospectus must disclose but not how "
-         "it is laid out, so the same field can appear as a table row in one filing and as a sentence in another. That "
-         "variation is what makes extraction harder than it looks."),
+         "classes, and excess spread. Each deal in this study files a final prospectus under Rule 424(b)(5) (EDGAR "
+         "form type 424B5) that describes the pool and these structural features. Since Regulation AB II (SEC, 2014), "
+         "shelf offerings on Form SF-3 must also file a preliminary prospectus under Rule 424(h) at least three "
+         "business days before the first sale, and covered registered auto ABS offerings must file asset-level data on "
+         "Form ABS-EE at the offering stage and with each Form 10-D distribution report. Regulation AB prescribes what "
+         "a prospectus must disclose but not how it is laid out, so the same field can appear as a table row in one "
+         "filing and as a sentence in another. That variation is what makes extraction harder than it looks."),
+    20: (None,
+         "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
+         "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
+         "(Chen et al., 2021) built a benchmark for numerical reasoning over financial reports. FinanceBench (Islam et "
+         "al., 2023), drawn from 10-Ks, 10-Qs, earnings reports and other public company disclosures, found that GPT-4 "
+         "Turbo with retrieval answered incorrectly or declined to answer 81% of a 150-question sample. Some public "
+         "work has applied LLMs to ABS prospectus due diligence and to extraction from other securities prospectuses. "
+         "My contribution is narrower: a benchmark for extracting pool statistics and structural terms from auto ABS "
+         "prospectuses, scored against a key checked against the filings."),
     8: (None,
         "Analysts who buy or rate auto asset-backed securities (ABS) still copy pool statistics and structural terms "
         "out of long prospectuses by hand. Large language models (LLMs) can read these documents, but they may also "
@@ -466,6 +476,8 @@ PARAS = {
 }
 
 # text replaced inside one run, keeping that paragraph's other runs (bold words) as they are
+DELETE = [92]   # Kim, Muhn and Nikolaev (2024): withdrawn by the authors in February 2025
+
 IN_RUN = {
     29: ("turned out to matter more than any pipeline choice (Section 6)",
          "turned out to matter at least as much as any pipeline choice (Section 6)"),
@@ -571,6 +583,9 @@ def main():
         set_para(paras[i], None, text)
     for ti, rows in TABLES.items():
         fill_table(d.tables[ti], rows)
+    for i in DELETE:
+        assert "Kim, A., Muhn, M." in paras[i].text, f"paragraph {i}: unexpected text"
+        paras[i]._element.getparent().remove(paras[i]._element)
     d.save(DST)
     print("wrote", DST.relative_to(ROOT.parent))
 
