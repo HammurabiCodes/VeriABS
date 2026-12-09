@@ -17,8 +17,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from scoring import (FieldRule, KeyFact, classify, evidence_supports, numbers, parse_rule,  # noqa: E402
-                     rules_match, v3_final_outcome)
+from scoring import (FieldRule, KeyFact, check_unit, classify, evidence_check, evidence_supports,  # noqa: E402
+                     numbers, parse_rule, rules_match, v3_final_outcome)
 
 RULES = {r["field_id"]: FieldRule.from_row(r)
          for r in pd.read_csv(ROOT / "config" / "scoring_rules.csv", dtype=str, keep_default_na=False).to_dict("records")}
@@ -154,10 +154,10 @@ def test_before_and_after_payment_timing_are_told_apart():
                     "aggregate outstanding principal amount of the notes after giving effect to all payments of "
                     "principal on that payment date")
     assert classify(toyota_order, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
-    # known limit: an answer that does not state the timing is not penalized
+    # tightened 2026-12-09: the key states the timing, so an answer that leaves it out is not the same rule
     no_timing = ("the lesser of (a) the aggregate outstanding principal amount of the notes and (b) the amount "
                  "deposited into the reserve account on the closing date")
-    assert classify(no_timing, "formula", key, RULES["reserve_required"], FILING) == "correct_rule"
+    assert classify(no_timing, "formula", key, RULES["reserve_required"], FILING) == "wrong_rule"
 
 
 def test_reserve_in_other_unit_needs_the_filing_to_state_it():
@@ -229,3 +229,105 @@ def test_offline_walkthrough_matches_expected_output():
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "demo_walkthrough.py")], capture_output=True,
                          text=True, check=True).stdout
     assert out == (ROOT / "examples" / "toyota_2025a" / "expected_output.txt").read_text(encoding="utf-8")
+
+
+# ==== tightened 2026-12-09 ======================================================================
+# Each test below plants a mistake the 2026-12-07 scorer accepted (scripts/legacy/scoring_revised.py)
+# and checks that the current scorer rejects it.
+
+def revised():
+    spec = importlib.util.spec_from_file_location("scoring_revised", ROOT / "scripts" / "legacy" / "scoring_revised.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["scoring_revised"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+APR = stated("wa_apr", ("7.82", "percent"))
+POOL = stated("initial_pool_balance", ("1515152457.31", "usd"))
+NUMS = FILING | {D("7.82"), D("15.64"), D("1515152457.31")}
+
+
+# ---- A. units ----------------------------------------------------------------------------------
+
+def test_a_percentage_labelled_usd_is_a_wrong_unit():
+    r = RULES["wa_apr"]
+    assert revised().classify("7.82", "USD", APR, r, NUMS) == "correct"      # the old loophole
+    assert classify("7.82", "USD", APR, r, NUMS) == "wrong_unit"
+    assert classify("7.82", "percent", APR, r, NUMS) == "correct"
+    assert classify("7.82%", "", APR, r, NUMS) == "correct"                  # no label: the field has one unit
+
+
+def test_label_and_symbol_must_agree():
+    assert check_unit("1.00%", "USD", RULES["reserve_initial"])[1] != ""
+    assert check_unit("$7.82", "percent", RULES["wa_apr"])[1] != ""
+    assert classify("$7.82", "percent", APR, RULES["wa_apr"], NUMS) == "wrong_unit"
+    assert classify("1515152457.31%", "USD", POOL, RULES["initial_pool_balance"], NUMS) == "wrong_unit"
+
+
+def test_unknown_label_and_unlabelled_reserve_are_rejected():
+    assert classify("7.82", "bps", APR, RULES["wa_apr"], NUMS) == "wrong_unit"
+    res = stated("reserve_initial", ("1.00", "percent"))
+    assert revised().classify("1.00", "", res, RULES["reserve_initial"], NUMS) == "correct"
+    assert classify("1.00", "", res, RULES["reserve_initial"], NUMS) == "wrong_unit"   # $ or %? it must say
+
+
+def test_an_invented_number_is_still_a_hallucination_whatever_its_unit():
+    assert classify("6.66", "USD", APR, RULES["wa_apr"], NUMS) == "hallucination"
+
+
+# ---- B. one typed value --------------------------------------------------------------------------
+
+def test_first_number_of_several_gets_no_credit():
+    r = RULES["wa_apr"]
+    for ans in ["7.82% or 15.64%", "7.82 to 15.64", "between 7.82% and 15.64%"]:
+        assert revised().classify(ans, "percent", APR, r, NUMS) == "correct"   # the old loophole
+        assert classify(ans, "percent", APR, r, NUMS) == "not_single_value"
+    assert classify("approximately 7.82%", "percent", APR, r, NUMS) == "correct"   # words are fine, one number
+    assert classify("see the table", "percent", APR, r, NUMS) == "not_single_value"
+
+
+# ---- C. formulas: every operator, every operand, timing -------------------------------------------
+
+def test_every_operator_counts_not_just_the_first():
+    key = "greater of 12.00% of current pool and 1.50% of cutoff pool"
+    extra = ("the greater of 12.00% of the pool balance as of the end of the collection period and 1.50% of the "
+             "pool balance as of the cutoff date, but not more than the note balance")
+    assert parse_rule(extra).ops == {"max", "cap"}
+    assert not rules_match(parse_rule(extra), parse_rule(key))
+
+
+def test_a_dollar_operand_must_match():
+    key = "the greater of 1.00% of the current pool balance and $5,000,000"
+    assert rules_match(parse_rule("greater of $5,000,000 and 1.00% of the pool as of the end of the collection period"),
+                       parse_rule(key))
+    assert not rules_match(parse_rule("greater of $3,000,000 and 1.00% of the current pool balance"), parse_rule(key))
+    assert not rules_match(parse_rule("1.00% of the current pool balance"), parse_rule(key))
+
+
+def test_what_a_percentage_is_of_must_match():
+    key = "not less than 0.25% of the adjusted pool balance as of the cutoff date"
+    assert rules_match(parse_rule(key), parse_rule(key))
+    assert not rules_match(parse_rule("not less than 0.25% of the outstanding notes as of the cutoff date"),
+                           parse_rule(key))
+
+
+def test_a_cap_is_not_a_floor():
+    key = KeyFact("reserve_required", "rule", [(D("3013911.21"), "usd")],
+                  "an amount not less than the Reserve Account Initial Deposit", closing_deposit_usd=D("3013911.21"))
+    assert classify("an amount not more than the Reserve Account Initial Deposit", "formula", key,
+                    RULES["reserve_required"], FILING) == "wrong_rule"
+
+
+# ---- D. evidence is checked on its own ----------------------------------------------------------
+
+def test_evidence_check_says_what_is_wrong_and_never_changes_the_grade():
+    r = RULES["reserve_required"]
+    assert evidence_check("", "1.00", r) == "no_quote"
+    assert evidence_check("the reserve account on each payment date, 2.00%", "1.00", r) == "value_not_in_quote"
+    assert evidence_check("on each payment date, 1.00%", "1.00", r) == "field_not_named"
+    assert evidence_check("the reserve account will be 1.00%", "1.00", r) == "date_not_named"
+    assert evidence_check("on each payment date the reserve account will be 1.00%", "1.00", r) == "supports"
+    # classify() has no quote argument: a weak quote cannot turn a right value wrong or a wrong one right
+    import inspect
+    assert "quote" not in inspect.signature(classify).parameters

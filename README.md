@@ -101,6 +101,28 @@ These rescore the same saved answers with the field rules and seven label correc
 
 **Original benchmark, kept for comparison:** V1 312/320 (97.5%), V2 311/320 (97.2%), V3 305/320 (95.3%). The ranking is unchanged. What changed is the reading of the errors: most original "structural" errors were rules, zeros and dollar/percent forms the scorer or the key handled differently from the filing, not misreadings. Full comparison: [`output/revised/comparison.csv`](output/revised/comparison.csv), every changed answer: [`output/revised/changes.csv`](output/revised/changes.csv), report: [`docs/CHANGE_REPORT.md`](docs/CHANGE_REPORT.md).
 
+## Tightened scorer (9 December 2026, follow-up work; the submitted report uses the numbers above)
+
+The scorer is the measuring stick, so it was tightened before any new model runs. Same saved answers, no new AI calls. The submitted scorer is frozen at `scripts/legacy/scoring_revised.py` and still reproduces `output/revised/` exactly; the tightened one is `scripts/scoring.py` and writes `output/strict/`.
+
+| Rule | Before | Now |
+|---|---|---|
+| **A. Unit** | The unit label was ignored except for the reserves: `7.82` labelled `USD` passed as an APR. | Label and symbol must agree with each other and with the field. Otherwise `wrong_unit`. |
+| **B. One value** | Only the first number was compared: `9.40% or 12.00%` got credit for 9.40. | A scalar answer needs exactly one number. Otherwise `not_single_value`. A formula given for a stated number counts only if it reduces to it (one number, no operator but a floor). |
+| **C. Formulas** | Only the first operator was compared; a dollar operand other than the closing deposit was ignored; a missing timing passed. | Every operator (sum, greater of, lesser of, minus, floor, cap), every operand (percent, as of when, of what; dollar amounts; note balance; closing deposit) and the stated timing must match. |
+| **D. Evidence** | Computed beside the grade. | `evidence_check()` says what is wrong with a quote (`no_quote`, `value_not_in_quote`, `field_not_named`, `date_not_named`) and `classify()` never sees the quote. |
+
+| Holdout, 317 disclosed fields | Submitted | Tightened | Change |
+|---|---|---|---|
+| V1 Full document | 316 | 314 | −2 |
+| V2 Retrieval | 315 | 313 | −2 |
+| V3 Retrieval + verification | 309 | 306 | −3 |
+| V3 before the verifier | 315 | 312 | −3 |
+
+**7 final grades changed (plus the same 3 V3 candidates), all from rule B:** the model wrote a rule where the key records one number. World Omni 2025-A target OC (V1, V2, V3: "0.90% … but not less than 0.50% …"), Ally 2025-1 required reserve (V1, V2, V3: "lesser of 0.25% … and the notes") and GM Financial 2025-1 required reserve (V3: a floor plus a cap). These answers may be fuller than the key, so they go to the blind key audit rather than being called model errors. No formula grade changed under rule C, and no saved answer had a unit problem. The ranking does not change, but one paired-test conclusion does. V2 vs V1 stays p = 1.00. V3 vs V2 goes from 6 vs 0 (p = 0.031) to 7 vs 0 (p = 0.016), which now falls below the Bonferroni threshold for three comparisons (0.05/3 = 0.0167). V3 vs V1 goes from 8 vs 1 (p = 0.039) to 9 vs 1 (p = 0.022), still above it. So under the tightened scorer, V3 scoring lower than V2 is significant after correction; under the submitted scorer it was not. See [`output/strict/stats.csv`](output/strict/stats.csv).
+
+**Stress test.** Because the saved run rarely tripped the loose rules, each answer graded correct was copied with one planted mistake (wrong unit label, a second number, a swapped operator, dropped timing, an extra dollar operand). The submitted scorer accepted **4,683 of 5,023** planted mistakes; the tightened scorer accepts **0**. Details: [`output/strict/stress_test.csv`](output/strict/stress_test.csv), every changed grade: [`output/strict/changes.csv`](output/strict/changes.csv), quotes checked on their own: [`output/strict/evidence.csv`](output/strict/evidence.csv).
+
 ## Research rules
 
 1. **Development vs. holdout.** Prompts are tuned on the 3 development deals only, then frozen. Headline results come from the 27 holdout deals.
@@ -120,12 +142,12 @@ VeriABS/
 │   ├── processed/     clean text split into sections (not in git: see Data archive)
 │   └── ground_truth/  answer_key.csv (frozen) · label_corrections.csv · key_evidence.csv · spot_checks.csv
 ├── prompts/           versioned prompts for V1, V2, V3
-├── scripts/           01_acquire · 02_parse · 03_extract · 04_evaluate (+ scoring.py) · 05_build_site · 06_compare
-│                      token_accounting · check_key_evidence · find_evidence · demo_walkthrough · legacy/04_evaluate_original
+├── scripts/           01_acquire · 02_parse · 03_extract · 04_evaluate (+ scoring.py) · 05_build_site · 06_compare · 07_compare_strict
+│                      token_accounting · check_key_evidence · find_evidence · demo_walkthrough · legacy/04_evaluate_original · legacy/scoring_revised
 ├── report/            revise_report.py builds the report .docx from output/revised/
 ├── tests/             scoring rules, key building, metrics, paired tests, missing-data guards, headline counts
 ├── examples/          toyota_2025a: offline walkthrough with expected output
-├── output/            extractions.csv · run_log.csv · original/ (first benchmark) · revised/ (current results)
+├── output/            extractions.csv · run_log.csv · original/ (first benchmark) · revised/ (submitted results) · strict/ (tightened scorer)
 │                      raw_responses/ (saved model responses, not in git: see Data archive)
 └── site/              Quarto website (pre-computed results, no live AI calls)
 ```
@@ -148,14 +170,16 @@ python scripts/01_acquire.py                       # download the 30 prospectuse
 python scripts/02_parse.py                         # clean text + sections
 python scripts/llm.py                              # one-word health check of the Gemini key
 python scripts/03_extract.py --split development   # V1/V2/V3 on the 3 tuning deals
-python scripts/04_evaluate.py                      # score against the answer key (writes output/revised/)
+python scripts/04_evaluate.py                      # score with the tightened scorer (writes output/strict/)
+python scripts/04_evaluate.py --revised            # frozen submitted scorer (writes output/revised/)
 # after freezing prompts:
 python scripts/03_extract.py --split holdout && python scripts/04_evaluate.py
 python scripts/06_compare.py                       # original vs revised scoring, paired tests
+python scripts/07_compare_strict.py                # revised vs tightened: changed grades, stress test
 python scripts/token_accounting.py                 # token usage per call, verifier included
 python scripts/check_key_evidence.py               # checks the evidence log against the filings
 python scripts/legacy/04_evaluate_original.py      # re-create the original benchmark (output/original/)
-python -m pytest tests -q                          # 30 tests (pip install pytest); also run on every push
+python -m pytest tests -q                          # 41 tests (pip install pytest); also run on every push
 python report/revise_report.py                     # rebuild the report .docx from the outputs
 # results website (needs Quarto from quarto.org; no AI calls, no extra Python packages):
 python scripts/05_build_site.py && cd site && quarto preview

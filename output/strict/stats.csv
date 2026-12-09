@@ -1,0 +1,4 @@
+scoring,comparison,n_fields,accuracy_a,accuracy_b,difference,a_right_b_wrong,a_wrong_b_right,mcnemar_exact_p,boot_ci_low,boot_ci_high
+strict,V2 minus V1,317,0.9905,0.9874,-0.0032,2,1,1.0,-0.013,0.0063
+strict,V3 minus V2,317,0.9874,0.9653,-0.0221,7,0,0.0156,-0.0374,-0.0095
+strict,V3 minus V1,317,0.9905,0.9653,-0.0252,9,1,0.0215,-0.0417,-0.0094

@@ -1,0 +1,5 @@
+version,disclosed_fields,correct_submitted,correct_strict,change,accuracy_submitted,accuracy_strict
+V1,317,316,314,-2,0.9968,0.9905
+V2,317,315,313,-2,0.9937,0.9874
+V3,317,309,306,-3,0.9748,0.9653
+V3 before the verifier,317,315,312,-3,0.9937,0.9842

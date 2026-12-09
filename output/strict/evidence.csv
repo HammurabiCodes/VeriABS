@@ -1,0 +1,11 @@
+split,evidence_status,verification_status,candidate_right,answers
+development,field_not_named,AMBIGUOUS,True,1
+development,supports,AMBIGUOUS,True,7
+development,supports,SUPPORTED,True,26
+holdout,field_not_named,AMBIGUOUS,True,14
+holdout,field_not_named,SUPPORTED,True,3
+holdout,field_not_named,UNSUPPORTED,True,2
+holdout,supports,AMBIGUOUS,True,80
+holdout,supports,SUPPORTED,False,3
+holdout,supports,SUPPORTED,True,209
+holdout,supports,UNSUPPORTED,True,4

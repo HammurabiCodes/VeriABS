@@ -61,12 +61,20 @@ def test_floor_stated_as_an_amount_accepts_the_amount_or_the_same_floor_written_
     assert classify("at least $3,013,911.21", "formula", carmax, r, FILING) == "formula_not_value"
 
 
-def test_rule_shaped_answer_against_a_stated_percentage_uses_its_first_number():
-    # Ally 2025-1: key 0.25%; the model wrote the whole "lesser of" sentence
+def test_rule_shaped_answer_against_a_stated_percentage_must_reduce_to_that_number():
+    # Ally 2025-1: key 0.25%; the model wrote the whole "lesser of" sentence. The 2026-12-07 scorer
+    # credited its FIRST number; the tightened scorer does not, because "lesser of 0.25% of the
+    # initial pool and the notes" is a different amount once the notes pay down.
     ally = KeyFact("reserve_required", "stated", [(D("0.25"), "percent")])
     ans = "the lesser of at least 0.25% of the initial aggregate receivables principal balance and the notes"
-    assert classify(ans, "formula", ally, RULES["reserve_required"], FILING) == "correct"
+    assert classify(ans, "formula", ally, RULES["reserve_required"], FILING) == "formula_not_value"
     assert classify(ans.replace("0.25%", "1.00%"), "formula", ally, RULES["reserve_required"], FILING) == "formula_not_value"
+    # a floor with the one stated number still reduces to it
+    assert classify("not less than 0.25% of the adjusted pool balance as of the cutoff date", "formula", ally,
+                    RULES["reserve_required"], FILING) == "correct"
+    # World Omni: "less the YSOC Amount" describes the adjusted pool, it is not a subtraction
+    assert classify("0.25% of the aggregate starting principal balance less the YSOC Amount as of the Cutoff Date",
+                    "formula", ally, RULES["reserve_required"], FILING) == "correct"
 
 
 # ---- building the key: corrections are applied, and stale ones stop the run ------------------
@@ -160,23 +168,29 @@ def holdout_counts(df: pd.DataFrame) -> dict:
     return out
 
 
-HEADLINE = {"V1": 316, "V2": 315, "V3": 309, "V3 before the gate": 315, "disclosed": 317}
+HEADLINE = {"V1": 316, "V2": 315, "V3": 309, "V3 before the gate": 315, "disclosed": 317}         # submitted
+STRICT_HEADLINE = {"V1": 314, "V2": 313, "V3": 306, "V3 before the gate": 312, "disclosed": 317}  # 2026-12-09
 
 
 def test_saved_scores_give_the_reported_headline():
     scored = pd.read_csv(ROOT / "output" / "revised" / "scored.csv", dtype=str, keep_default_na=False)
     assert holdout_counts(scored) == HEADLINE
+    strict = pd.read_csv(ROOT / "output" / "strict" / "scored.csv", dtype=str, keep_default_na=False)
+    assert holdout_counts(strict) == STRICT_HEADLINE
 
 
 @pytest.mark.skipif(not HAVE_DATA, reason="data/processed/ is not in git (see README, Data)")
-def test_rescoring_the_saved_answers_reproduces_scored_csv():
+@pytest.mark.parametrize("which", ["revised", "strict"])
+def test_rescoring_the_saved_answers_reproduces_scored_csv(which):
+    """The frozen scorer reproduces the submitted output/revised/ exactly; the current one output/strict/."""
     read = ev.read
     deals = read(ROOT / "config" / "deals.csv")[["deal_id", "split", "credit_tier"]]
     rules = {r["field_id"]: FieldRule.from_row(r) for r in read(ROOT / "config" / "scoring_rules.csv").to_dict("records")}
     gt = ROOT / "data" / "ground_truth"
     key, facts = ev.build_key(read(gt / "answer_key.csv"), read(gt / "label_corrections.csv"), read(gt / "key_evidence.csv"))
-    df = ev.score(read(ROOT / "output" / "extractions.csv"), deals, rules, key, facts)
-    saved = pd.read_csv(ROOT / "output" / "revised" / "scored.csv", dtype=str, keep_default_na=False)
+    scorer = ev.load_revised_scorer() if which == "revised" else ev.scoring
+    df = ev.score(read(ROOT / "output" / "extractions.csv"), deals, rules, key, facts, scorer=scorer)
+    saved = pd.read_csv(ROOT / "output" / which / "scored.csv", dtype=str, keep_default_na=False)
     assert list(df.outcome) == list(saved.outcome)
     assert list(df.outcome_candidate.fillna("")) == list(saved.outcome_candidate)
-    assert holdout_counts(df) == HEADLINE
+    assert holdout_counts(df) == (HEADLINE if which == "revised" else STRICT_HEADLINE)
