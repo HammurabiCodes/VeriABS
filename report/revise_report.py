@@ -149,6 +149,26 @@ PARAS = {
          "Form ABS-EE at the offering stage and with each Form 10-D distribution report. Regulation AB prescribes what "
          "a prospectus must disclose but not how it is laid out, so the same field can appear as a table row in one "
          "filing and as a sentence in another. That variation is what makes extraction harder than it looks."),
+    22: (None,
+         "Retrieval-augmented generation (Lewis et al., 2020) was introduced to give a model access to external "
+         "knowledge during generation, by retrieving relevant passages and conditioning the answer on them. Current "
+         "models can read several hundred thousand tokens at once, so for a single long filing the choice between "
+         "retrieving sections and reading the whole document is an open one. Liu et al. (2024) found that models "
+         "sometimes used evidence less reliably when it appeared in the middle of a long input (\"lost in the "
+         "middle\"), which motivates testing retrieval, although their study does not show that retrieval improves "
+         "auto ABS extraction. Li et al. (2024) found that full-context processing performed better on average in "
+         "their experiments when enough context was available, while retrieval cost less. My H1 is a small, "
+         "domain-specific test of this trade-off."),
+    23: (None,
+         "Ji et al. (2023) survey hallucination, meaning fluent output that is not supported by the source, across "
+         "many generation tasks. VeriABS measures a narrower case: a numeric hallucination is a number in an answer "
+         "that appears nowhere in the filing. Three lines of work are precedents for V3's design. Gao et al. (2023) "
+         "studied whether model citations support the generated text; Manakul et al. (2023) checked consistency "
+         "across sampled responses; and Dhuliawala et al. (2024) had the model answer follow-up verification "
+         "questions. V3 combines a quote with two checks. Code first normalizes the quote and the parsed filing text "
+         "(lower case, with spacing and symbols removed) and checks that the quote appears in the filing and that "
+         "every number in the answer appears in the quote. If those checks pass, a separate call to the same model "
+         "judges whether the quote supports the requested field."),
     20: (None,
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
