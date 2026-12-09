@@ -295,8 +295,8 @@ PARAS = {
     45: (None,
          "The first development run (prompt v0, five retrieved sections) scored 97% for V1 (33 of 34) and 82% for V2 "
          "and V3 (28 of 34); these scores are saved in the repository history (commit f8da858, output/metrics.csv). "
-         "For the fields V2 and V3 missed, the evidence was not in the text sent to the model, which identifies a "
-         "retrieval failure for those fields. The tuning pass then changed several things together: the parser was "
+         "Inspection of early misses identified cases where the reference evidence was absent from the retrieved "
+         "text. The tuning pass then changed several things together: the parser was "
          "fixed to find the section headings it had missed in several filings; retrieval was widened from 5 to 7 "
          "sections, each up to 30,000 characters instead of 15,000; one prompt rule about reserve fields was added "
          "(prompt v1); and V1's input cap was raised from 800,000 to 1,000,000 characters after one development filing "
@@ -473,7 +473,8 @@ PARAS = {
          "The code check that was meant to catch fabricated quotes passed every V3 quote but one, and that one (the "
          "stitched Exeter 2025-3 quote) carried a correct value. The evaluator assigned zero responses to its numeric "
          "hallucination category. That filing-wide match is a low bar, and it is applied only to answers that earned "
-         "no credit; a credited answer is matched on its first number, so its other numbers are not checked. It cannot "
+         "no credit; when an answer receives credit through the numeric-match route, the scorer checks its first number and "
+         "does not check later numbers on that route. It cannot "
          "establish that the model copied a number or used the right source passage, and it cannot see a real "
          "filing number taken from the wrong field, date or denominator."),
     71: ("Why didn't retrieval help?",
