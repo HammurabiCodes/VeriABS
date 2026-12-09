@@ -244,7 +244,7 @@ PARAS = {
          "Every result depends on the answer key, so I built it before seeing any model output and checked it against "
          "the filings; the seven "
          "labels I corrected after the holdout run are described below. For each of the 360 deal-field pairs (30 × 12) "
-         "it records the value, unit, printed page, a verbatim quote from the filing, and an ambiguity flag. A text "
+         "it records the value, unit and an ambiguity flag, and, where available, the printed page and a quotation from the filing. Four NOT_FOUND rows have neither, and a table row rendered as text keeps the source wording but not its layout. A text "
          "search script proposed a first draft and located the quote; I then verified the rows as follows:"),
     34: ("Random audit",
          " of 25% of the remaining rows on the added deals (52 rows, fixed random seed). I set a rule in advance: if "
@@ -253,20 +253,24 @@ PARAS = {
          "workbook is the only record of the audit. In total 206 of the 360 rows were marked reviewed; the other 154 "
          "rows on the added deals were not checked one by one and were accepted on the strength of the audit."),
     35: (None,
-         "The key was frozen on December 7, 2026, before the holdout run. In the first version, six of the 360 values "
-         "were genuinely absent from their filing (for example, a deal with no target overcollateralization), so the "
-         "correct answer for those is NOT_FOUND. After the holdout run I reviewed the key against the filings and "
-         "corrected seven labels, each logged with its accession, section, page and reason "
-         "(data/ground_truth/label_corrections.csv), and I confirmed each against the SEC prospectus. Three values that "
-         "the filing never states as a percentage became NOT_FOUND: Toyota 2025-A and 2025-B initial "
-         "overcollateralization, which the capitalization tables give only in dollars ($0.00 and $235.59), and "
-         "Carvana 2025-P1's share of new vehicles, which is inferred from a used-vehicle pool. A rounded 0.00% is kept "
-         "as a derived value. Four required-reserve values became the rule the filing actually discloses. For Toyota "
-         "2025-A and 2025-B and BMW 2025-A, that is the lesser of the closing deposit and the outstanding note "
-         "principal after the principal payments on that payment date. For Carvana 2025-P1 it is a floor: not less "
-         "than the initial deposit of $3,013,911.21. Because I had seen the model outputs before making these "
-         "corrections, they are post-hoc; they are applied to every version alike, and the original key and scores "
-         "are kept. The revised key has 9 NOT_FOUND values, 7 of them on holdout deals."),
+          "The key was frozen on December 7, 2026, before the holdout run. In the first version, six of the 360 values "
+          "were genuinely absent from their filing (for example, a deal with no target overcollateralization), so the "
+          "correct answer for those is NOT_FOUND. After the holdout run I re-examined the labels where a model answer "
+          "disagreed with the key, checked them against the filings, and corrected seven, each logged with its "
+          "accession, section, page and reason (data/ground_truth/label_corrections.csv); I confirmed each against "
+          "the SEC prospectus. Three became NOT_FOUND because no percentage was explicitly stated: Toyota 2025-A and "
+          "2025-B initial overcollateralization, which the capitalization tables give only in dollars ($0.00 and "
+          "$235.59), and Carvana 2025-P1's share of new vehicles, which is only inferred from a pool described as used "
+          "vehicles. The derived percentages (0.00% in each case; $235.59 rounds to 0.00% at the reported precision) "
+          "are kept separately as derived values, not as labels. Four required-reserve labels became the rule the "
+          "filing actually discloses. For Toyota 2025-A and 2025-B and BMW 2025-A, that is the lesser of the closing "
+          "deposit and the outstanding note principal after the principal payments on that payment date. For Carvana "
+          "2025-P1 it is a floor: not less than the initial deposit of $3,013,911.21. Separately from these labels, "
+          "the scoring policy (Section 4.4) also accepts a stated dollar amount for such a rule, so Carvana's stated "
+          "floor of $3,013,911.21 counts as correct. The corrections apply to every version alike. Because I made them "
+          "after seeing the model outputs, and only where a model disagreed, the revised accuracy comes from a "
+          "benchmark updated after the outputs were seen; I therefore report the original scores alongside the "
+          "revised ones. The revised key has 9 NOT_FOUND values, 7 of them on holdout deals."),
     45: (None,
          "The first development run (prompt v0) scored 97% for V1 but only 82% for V2 and V3. Reading the misses showed "
          "that retrieval, not the model, was the problem: the answer was not in the text sent to the model. Two fixes "
