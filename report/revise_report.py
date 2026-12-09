@@ -186,6 +186,20 @@ PARAS = {
          "machine learning: if I tuned prompts on the deals I report, the results would look better than the method "
          "really is. All three development sponsors also appear in the holdout, so the split tests performance on "
          "different deals, with some sponsor overlap."),
+    29: (None,
+         "The model extracts 12 fields (Appendix A), in two groups. Collateral fields describe the loan pool: initial "
+         "pool balance, number of receivables, weighted average FICO score, weighted average APR, weighted average "
+         "original and remaining term, average principal balance, and share of new vehicles, measured by principal "
+         "balance rather than by number of loans. Structure fields describe credit enhancement: initial and target "
+         "overcollateralization, and the initial and required reserve account. The initial reserve is the deposit at "
+         "closing; the required reserve is the specified balance on later payment dates, which the filing may express "
+         "as a rule (for example, \"the lesser of\" a percentage and the outstanding note balance). Each field has a "
+         "written definition with its unit, format and a NOT_FOUND rule. The rules separate two cases. A value that is "
+         "not disclosed is NOT_FOUND (for example, \"NOT_FOUND if only a distribution is given and no weighted average "
+         "is stated; do not compute one\"). A value the filing discloses as a formula, as it often does for target "
+         "overcollateralization and the required reserve, is a valid answer, and the model should preserve the "
+         "formula rather than compute a number. Revising the answer key and scoring rules for these definitions "
+         "changed measured accuracy on the same model outputs (Section 6)."),
     20: (None,
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
@@ -525,10 +539,7 @@ INSERT_AFTER = {   # new references, placed alphabetically after the given origi
 
 DELETE = [92]   # Kim, Muhn and Nikolaev (2024): withdrawn by the authors in February 2025
 
-IN_RUN = {
-    29: ("turned out to matter more than any pipeline choice (Section 6)",
-         "turned out to matter at least as much as any pipeline choice (Section 6)"),
-}
+IN_RUN = {}
 
 TABLES = {
     0: [["Version", "What the model sees", "What it must return"],
@@ -570,7 +581,7 @@ TABLES = {
         ["Weighted average original term", "Collateral", "Weighted average original term to maturity", "months"],
         ["Weighted average remaining term", "Collateral", "Weighted average remaining term as of the cutoff date", "months"],
         ["Average principal balance", "Collateral", "Average principal balance per receivable", "USD"],
-        ["Share of new vehicles", "Collateral", "Percentage of the pool (by balance) secured by new vehicles; NOT_FOUND if no percentage is stated", "percent"],
+        ["Share of new vehicles", "Collateral", "Percentage of the pool (by principal balance) secured by new vehicles; NOT_FOUND if no percentage is stated", "percent"],
         ["Initial overcollateralization", "Structure", "Overcollateralization at closing, as a percentage of the initial pool balance; NOT_FOUND if only a dollar amount is given", "percent"],
         ["Target overcollateralization", "Structure", "Target (required) overcollateralization as stated: a percentage or the filing's formula", "percent or formula"],
         ["Initial reserve account", "Structure", "Deposit into the reserve account at closing, as a percentage or dollar amount the filing states", "percent or USD"],
