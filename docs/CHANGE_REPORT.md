@@ -26,7 +26,7 @@ No paired comparison passes a Bonferroni bar of 0.05 / 3 = 0.017. McNemar treats
 
 The 11 remaining errors are: 6 correct answers withheld by V3's verifier, 4 retrieval misses (World Omni 2025-A initial OC and Honda 2025-2 required reserve, each in V2 and V3), and 1 wrong value (V1, Exeter Select 2025-1 FICO 669 vs 645; the summary page also states a "credit bureau score" of 669).
 
-**All of the accuracy gain comes from changing the answer key after seeing the outputs.** Of the 21 errors resolved, 20 trace to the 7 label corrections (11 formula answers that now match a rule, 9 misses that are now correct NOT_FOUND) and 1 to `key_evidence.csv` (GM Financial dollar reserve). The new scoring rules only relabelled answers that were already correct. Labels were re-examined only where a model disagreed with the key, so the revised accuracy is an upper estimate.
+**All of the accuracy gain comes from changing the answer key after seeing the outputs.** Of the 21 errors resolved, 20 trace to the 7 label corrections (11 formula answers that now match a rule, 9 misses that are now correct NOT_FOUND) and 1 to `key_evidence.csv` (GM Financial dollar reserve). The new scoring rules only relabelled answers that were already correct. Labels were re-examined only where a model disagreed with the key, so the revised accuracy may be optimistic because the post-run review focused on disagreements with the key.
 
 Of the 69 answers whose outcome changed (`output/revised/changes.csv`):
 - 42 were rule answers already scored correct, now labelled "correct rule" (no accuracy change; 3 of them development);
@@ -36,7 +36,7 @@ Of the 69 answers whose outcome changed (`output/revised/changes.csv`):
 
 ## 2. Which conclusions changed, and why
 
-- **Unchanged:** V3 last, V1 and V2 within one answer of each other, H1 not supported, H2 not supported, zero hallucinations, the 81% token saving.
+- **Unchanged:** V3 last, V1 and V2 within one answer of each other, H1 not supported, H2 with no observed cases (the evaluator assigned zero responses to its numeric hallucination category), the 81.4% extraction input token saving.
 - **Changed: where the errors come from.** The original "formula instead of a number" (11) and "zero read as not stated" (9) errors were mostly definitional. The key or the scorer treated a rule or an unstated zero as a number. Once the key states what each filing actually discloses, those are not model errors.
 - **Changed: "structural fields are hard."** The lowest field accuracy went from 78% to 89% (V3, initial reserve, entirely from withheld answers). V1 is 100% on every structural field under the floors and caps rule (96% on the required reserve before it).
 - **Changed: credit tier.** "Subprime filings were easier" no longer holds. V1 is 100% on prime and subprime alike (under the floors and caps rule), and V3's withheld answers are all on subprime deals; that is the verifier's inconsistency (section 9), not filing style.
@@ -79,7 +79,7 @@ Of the 69 answers whose outcome changed (`output/revised/changes.csv`):
 ## 4. Answer key
 
 - **Counts confirmed.** 360 rows: 206 reviewed, 154 not sampled, 23 ambiguous. The review workbook matches `answer_key.csv` cell for cell.
-- **The 52-row audit.** All 52 rows are marked reviewed, and none of their values differ from the draft, so the audit found 0 errors. **There is no separate audit log**; the workbook is the only record.
+- **The 52-row audit.** 52 sampled rows were marked reviewed and their recorded values were unchanged from the draft. **There is no separate audit log**; the workbook is the only record.
 - **Seven label corrections** (`data/ground_truth/label_corrections.csv`) were made after seeing the model outputs. Each is applied to all versions and disclosed as post-hoc.
   - Toyota 2025-A and 2025-B initial OC: 0.00 → NOT_FOUND. The filing states it only as $0.00, and the dictionary asks for a percent.
   - Carvana 2025-P1 share of new vehicles: 0.00 → NOT_FOUND. The filing does not state it.

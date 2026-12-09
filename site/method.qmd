@@ -98,13 +98,14 @@ the model outputs were seen; they are applied to every version the same way, and
 - 30 deals, all 2025 auto ABS prospectuses, from issuers that overlap between tuning and holdout: results may not carry
   over to unseen issuers, other asset classes or less standardized documents.
 - One model (gemini-3.5-flash). A smaller-context or older model could benefit more from retrieval.
-- 154 answer-key rows were not checked one by one; a random audit of 52 other rows found no errors (consistent with an
-  error rate of up to about 6%), and the audit has no separate log. Six of the seven later corrections were in rows marked
-  reviewed (about 3% of 206).
-- Labels were re-examined only where a model disagreed with the key, so the revised accuracy is an upper estimate.
+- 154 answer-key rows were not checked one by one. The 52 sampled audit rows were marked reviewed and their recorded
+  values were unchanged from the draft; no separate audit log was retained. Six of the seven later corrections were in
+  rows marked reviewed, a count found during targeted follow-up, not an estimated error rate.
+- The revised accuracy may be optimistic because the post-run review focused on disagreements with the key.
 - The evidence log (`key_evidence.csv`) is confirmed by hand for 7 of 73 rows; a script confirms the numbers in 72 of them
   appear in the filing, not that they belong to the field.
-- "Hallucination" means a number absent from the whole filing, so a wrong but common number is never counted as one.
+- "Hallucination" means a number absent from the whole filing, checked only for answers that earned no credit, so a
+  wrong but common number is never counted as one.
 - The evidence check on V3's quotes is a keyword rule, not a reading by a person.
 - Latency and dollar cost were not measured for the holdout run.
 

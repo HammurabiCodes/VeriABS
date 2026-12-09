@@ -11,7 +11,7 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 <div class="kpi"><div class="v">27</div><div class="l">holdout deals scored (3 more used for tuning)</div></div>
 <div class="kpi"><div class="v">972</div><div class="l">holdout answers scored</div></div>
 <div class="kpi"><div class="v">316/317</div><div class="l">disclosed fields right, full document (V1)</div></div>
-<div class="kpi"><div class="v">0</div><div class="l">answers with a number absent from the filing, all versions</div></div>
+<div class="kpi"><div class="v">0</div><div class="l">responses the evaluator assigned to its numeric hallucination category, all versions</div></div>
 </div>
 
 ## Findings (revised scoring, post-hoc)
@@ -19,7 +19,7 @@ from SEC prospectuses (Form 424B5) in three ways, and scores every answer agains
 These results rescore the saved answers of the holdout run with revised field rules and seven logged answer-key
 corrections, made after the holdout results were seen. **All of the gain over the original scoring comes from those
 answer-key changes; the model's answers did not change.** Labels were re-examined only where a model disagreed with the
-key, so the revised accuracy is an upper estimate.
+key, so the revised accuracy may be optimistic because the post-run review focused on disagreements with the key.
 
 
 1. **H1, retrieval improves accuracy: not supported in this sample.** Reading the whole prospectus (V1, 316/317)
@@ -27,20 +27,22 @@ key, so the revised accuracy is an upper estimate.
    V2 sent 81.4% fewer extraction input tokens. V1 and V2 differ in two ways at once (the text they see, and
    one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
    designs, not retrieval alone.
-2. **H2, verification reduces hallucination: not testable here.** No answer contained a number absent from the
-   filing, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
+2. **H2, verification reduces hallucination: no observed cases under the implemented metric.** The evaluator
+   assigned zero responses to its numeric hallucination category, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
    every filing and would count as a wrong value, not a hallucination. The V3 gate withheld 6 candidates and 6 of the 6 matched the
    key, so V3's final answers (309/317) were less accurate than its own answers before the gate
    (315/317;
-   V3 vs V2 p = 0.031). The gate was also inconsistent: it accepted, flagged or rejected the same
-   "not less than 1.00%" sentence depending on the deal.
+   V3 vs V2 p = 0.031). The gate also issued different verdicts on similar supporting excerpts: it accepted,
+   flagged or rejected similar "not less than" reserve-floor language depending on the deal.
 3. **Most of the original "structural" errors were about definitions, not reading.** With rules, zeros and
    dollar/percent forms scored as the filing states them, every version answers the required reserve and
    overcollateralization almost perfectly. What remains is small: one FICO confusion (V1), two misses in V2/V3, and the
    verifier's 6 withheld answers.
 
 **What this means in practice:** in this sample of 27 standardized prospectuses, and after post-hoc answer-key
-corrections, a current long-context model reading the full document was already reliable. Retrieval cut cost. Quotes make answers auditable, but an automatic gate removed correct
+corrections, full-document extraction achieved high measured accuracy on this benchmark. Retrieval used
+81.4% fewer extraction input tokens, with one fewer correct answer; dollar cost, latency and analyst time
+were not measured. Quotes make answers auditable, but an automatic gate removed correct
 values. These results come from issuers that also appear in the development set, so they say little about unseen issuers.
 
 <svg viewBox="0 0 560 166" width="100%" role="img" aria-label="Holdout accuracy (revised scoring)">

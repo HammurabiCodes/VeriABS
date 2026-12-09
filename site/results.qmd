@@ -19,7 +19,9 @@ the filings disclose. For a floor or cap ("at least $3,526,448.55", "not less th
 amount and the rule count, in every deal. **With derived credit** also counts an amount correctly worked out from stated
 inputs; on the holdout no answer is derived-only, so the two columns are the same.
 Both rescore the same saved answers with rules and labels revised after the holdout run.
-**Hallucination** = a number that appears nowhere in the filing (the scorer's filing-wide rule). That rule does *not* say whether a number belongs to the
+**Hallucination** = a number that appears nowhere in the filing (the scorer's filing-wide rule). The rule is applied
+only to answers that earned no credit: when an answer receives credit through the numeric-match route, the scorer checks
+its first number and does not check later numbers on that route. The rule does *not* say whether a number belongs to the
 field: a real number from the wrong line is a wrong value, and V3's quotes are checked separately ([Error analysis](errors.qmd)).
 **V3 before the verifier** scores the answer V3's model gave before its verification gate.
 

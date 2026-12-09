@@ -3,7 +3,7 @@ title: "Error analysis"
 ---
 
 Every holdout answer that was not right under the revised scoring, grouped by type. Of 972 holdout answers,
-11 were errors. None contains a number absent from the filing; one quote (Exeter 2025-3) was stitched from two passages.
+11 were errors. The evaluator assigned none of them to its numeric hallucination category; one quote (Exeter 2025-3) was stitched from two passages.
 
 ## What went wrong, in plain words
 
@@ -36,7 +36,7 @@ withheld 6 (1.9%), and had no candidate for 9.
 | withheld | model check said unsupported | 5 | 5 | 3 |
 
 **Zero numeric hallucinations is not the same as "the evidence supports the field".** The scorer's filing-wide rule only
-asks whether each number in an answer appears somewhere in the filing. A separate automated quote check looks for number,
+asks whether the numbers in an uncredited answer appear somewhere in the filing. A separate automated quote check looks for number,
 field and date cues: it asks whether V3's quote contains the number and names the field and its date (for example "closing date" for the initial reserve, "payment date" or "specified"
 for the required reserve). 292 of the 309 answers V3 kept pass it.
 The ones that do not are mostly table rows quoted without the header that says what the column is, which is exactly where
