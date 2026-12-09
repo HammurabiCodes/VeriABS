@@ -169,7 +169,8 @@ PARAS = {
          "reads and how fields are grouped into calls, and V3 adds both a quote requirement and a gate that can "
          "withhold answers (Section 4.2)."),
     31: (None,
-         "Every result depends on the answer key, so I built it by hand before seeing any model output; the seven "
+         "Every result depends on the answer key, so I built it before seeing any model output and checked it against "
+         "the filings; the seven "
          "labels I corrected after the holdout run are described below. For each of the 360 deal-field pairs (30 × 12) "
          "it records the value, unit, printed page, a verbatim quote from the filing, and an ambiguity flag. A text "
          "search script proposed a first draft and located the quote; I then verified the rows as follows:"),
@@ -443,7 +444,7 @@ PARAS = {
           "raw model responses and the parsed filings are too large for the repository; they are attached to the "
           "repository's release as a data archive (veriabs-data.zip), and the filings can also be downloaded again "
           "from EDGAR with 01_acquire.py. The pipeline runs with 01_acquire.py, 02_parse.py, 03_extract.py, "
-          "04_evaluate.py (revised scoring), 05_build_site.py (results website) and 06_compare.py (original versus "
+          "04_evaluate.py (revised scoring), 05_build_site.py (results website, not hosted; available on request) and 06_compare.py (original versus "
           "revised results and Table 4); token_accounting.py recovers token counts and check_key_evidence.py checks "
           "the evidence log against the filings. The original scorer is scripts/legacy/04_evaluate_original.py, and "
           "its results are in output/original/. The tests run with python -m pytest tests, and an offline "
