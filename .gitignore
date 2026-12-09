@@ -18,3 +18,7 @@ site/.quarto/
 
 # macOS
 .DS_Store
+
+# Data archive (veriabs-data.zip on the release page), too large for git
+data/processed/
+output/raw_responses/

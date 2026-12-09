@@ -1,5 +1,12 @@
 """
-Step 4 - EVALUATE (revised 2026-12-07): score every saved extraction against the answer key.
+Step 4 - EVALUATE (revised 2026-12-07, tightened 2026-12-09): score every saved extraction
+against the answer key.
+
+Where results go
+  python scripts/04_evaluate.py              current scorer (scripts/scoring.py) -> output/strict/
+  python scripts/04_evaluate.py --revised    frozen 2026-12-07 scorer (scripts/legacy/scoring_revised.py)
+                                             -> output/revised/, the submitted results
+  scripts/07_compare_strict.py then lists every grade that changed between the two.
 
 No AI calls: this reads output/extractions.csv (the saved answers) and the answer key, so it can be
 re-run for free. The original scorer is kept at scripts/legacy/04_evaluate_original.py and its
@@ -13,7 +20,8 @@ What it does, in order
      Each fact gets a type: stated value, disclosed rule, derivable only, or not disclosed.
   3. Scores each answer with the rules in scripts/scoring.py (field units, tolerances, signs,
      formulas). V3 is scored twice: its ORIGINAL candidate (before the verifier) and its FINAL answer.
-  4. Writes output/revised/: scored.csv, metrics.csv, verifier.csv, validation.txt, key_audit.csv.
+  4. Writes scored.csv, metrics.csv, verifier.csv, validation.txt, key_audit.csv.
+  5. Checks each quote separately (evidence_status). The quote never changes a value's grade.
 
 Outcomes (one per answer)
   correct               the value the filing states for this field (any form the filing states)
@@ -22,7 +30,10 @@ Outcomes (one per answer)
   correct_not_found     NOT_FOUND, and the filing does not state the value
   missed                NOT_FOUND although the filing states it (model miss)
   withheld              V3 only: the model found a value but the verifier rejected it
-  formula_not_value     a rule written out where the filing states a number
+  formula_not_value     a rule written out where the filing states a number (a floor that reduces to
+                        the stated number, such as "at least $3,526,448.55", is still correct)
+  wrong_unit            the unit label does not fit the field, or contradicts the value ($ vs %)
+  not_single_value      a scalar answer with no number or several numbers ("9.40% or 12.00%")
   wrong_rule            a rule that differs from the filing's rule (operator or components)
   wrong_value           a number that is in the filing, but not this field's value
   value_for_absent_field  a real filing number given for a field the filing does not state
@@ -37,18 +48,21 @@ Metrics
     python scripts/04_evaluate.py
 """
 
+import argparse
+import importlib.util
 import sys
 from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
 
-from scoring import (CORRECT, FieldRule, KeyFact, classify, evidence_supports, is_not_found, numbers,
-                     parse_forms, v3_final_outcome)
+import scoring
+from scoring import CORRECT, FieldRule, KeyFact, is_not_found, numbers, parse_forms
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = PROJECT_DIR / "output"
-REV_DIR = OUT_DIR / "revised"
+REV_DIR = OUT_DIR / "revised"      # frozen 2026-12-07 scorer: the submitted results
+STRICT_DIR = OUT_DIR / "strict"    # current scorer (tightened 2026-12-09)
 GT_DIR = PROJECT_DIR / "data" / "ground_truth"
 PROC_DIR = PROJECT_DIR / "data" / "processed"
 VERSIONS = ["V1", "V2", "V3"]
@@ -134,9 +148,22 @@ def filing_numbers(deal_id: str, cache: dict, proc_dir: Path = PROC_DIR) -> set[
     return cache[deal_id]
 
 
+def load_revised_scorer():
+    """The frozen 2026-12-07 scorer, to reproduce output/revised/ exactly."""
+    spec = importlib.util.spec_from_file_location("scoring_revised",
+                                                  PROJECT_DIR / "scripts" / "legacy" / "scoring_revised.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["scoring_revised"] = mod           # dataclasses look their module up while loading
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def score(ext: pd.DataFrame, deals: pd.DataFrame, rules: dict, key: pd.DataFrame, facts: dict,
-          proc_dir: Path = PROC_DIR) -> pd.DataFrame:
-    """One scored row per saved answer (no file writing, so tests can re-score the saved run)."""
+          proc_dir: Path = PROC_DIR, scorer=scoring) -> pd.DataFrame:
+    """One scored row per saved answer (no file writing, so tests can re-score the saved run).
+    scorer: the module with classify() etc.; scoring (current) or load_revised_scorer() (frozen)."""
+    classify, v3_final_outcome, evidence_supports = scorer.classify, scorer.v3_final_outcome, scorer.evidence_supports
+    evidence_check = getattr(scorer, "evidence_check", None)
     cache: dict = {}
     rows = []
     for r in ext.merge(deals, on="deal_id").itertuples():
@@ -147,17 +174,25 @@ def score(ext: pd.DataFrame, deals: pd.DataFrame, rules: dict, key: pd.DataFrame
         if r.version == "V3":
             out = v3_final_outcome(out, r.value, cand_value, r.verification_status)
         k = key[(key.deal_id == r.deal_id) & (key.field_id == r.field_id)].iloc[0]
-        rows.append({**r._asdict(), "value_key": k.value, "unit_key": k.unit, "source_quote_key": k.source_quote,
-                     "key_type": fact.value_type, "key_exists": fact.exists,
-                     "candidate_value": cand_value if r.version == "V3" else "",
-                     "outcome": out, "outcome_candidate": cand,
-                     "evidence_supports_field": (evidence_supports(r.source_quote, cand_value, rule)
-                                                 if r.version == "V3" and not is_not_found(cand_value) else "")})
+        has_cand = r.version == "V3" and not is_not_found(cand_value)
+        row = {**r._asdict(), "value_key": k.value, "unit_key": k.unit, "source_quote_key": k.source_quote,
+               "key_type": fact.value_type, "key_exists": fact.exists,
+               "candidate_value": cand_value if r.version == "V3" else "",
+               "outcome": out, "outcome_candidate": cand,
+               "evidence_supports_field": evidence_supports(r.source_quote, cand_value, rule) if has_cand else ""}
+        if evidence_check is not None:            # evidence, checked on its own; never feeds `outcome`
+            row["evidence_status"] = evidence_check(r.source_quote, cand_value, rule) if has_cand else ""
+        rows.append(row)
     df = pd.DataFrame(rows).drop(columns=["Index"])
     return df
 
 
-def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
+OUTCOMES = ["correct", "correct_rule", "correct_derived", "correct_not_found", "missed", "withheld",
+            "formula_not_value", "wrong_rule", "wrong_value", "value_for_absent_field", "hallucination"]
+NEW_OUTCOMES = ["wrong_unit", "not_single_value"]          # added 2026-12-09 (current scorer only)
+
+
+def summarize(df: pd.DataFrame, by: list[str], outcomes: list[str] = OUTCOMES + NEW_OUTCOMES) -> pd.DataFrame:
     rows = []
     for k, g in df.groupby(by):
         n = g.outcome.value_counts()
@@ -166,9 +201,7 @@ def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
         correct_any = c("correct") + c("correct_rule") + c("correct_derived")
         rows.append({**dict(zip(by, k if isinstance(k, tuple) else (k,))), "fields": len(g),
                      "disclosed_in_filing": exist,
-                     **{o: c(o) for o in ["correct", "correct_rule", "correct_derived", "correct_not_found",
-                                          "missed", "withheld", "formula_not_value", "wrong_rule", "wrong_value",
-                                          "value_for_absent_field", "hallucination"]},
+                     **{o: c(o) for o in outcomes},
                      "accuracy": round(correct_any / exist, 4) if exist else None,
                      "strict_accuracy": round((c("correct") + c("correct_rule")) / exist, 4) if exist else None,
                      "answer_correct": round(sum(c(o) for o in CORRECT) / len(g), 4),
@@ -179,6 +212,12 @@ def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap.add_argument("--revised", action="store_true",
+                    help="use the frozen 2026-12-07 scorer and write output/revised/ (the submitted results)")
+    args = ap.parse_args()
+    scorer = load_revised_scorer() if args.revised else scoring
+    REV_DIR = OUT_DIR / ("revised" if args.revised else "strict")   # noqa: N806 (where this run writes)
     REV_DIR.mkdir(parents=True, exist_ok=True)
     deals = read(PROJECT_DIR / "config" / "deals.csv")[["deal_id", "split", "credit_tier"]]
     rules = {r["field_id"]: FieldRule.from_row(r) for r in read(PROJECT_DIR / "config" / "scoring_rules.csv").to_dict("records")}
@@ -193,17 +232,18 @@ def main() -> None:
 
     key, facts = build_key(read(GT_DIR / "answer_key.csv"), read(GT_DIR / "label_corrections.csv"),
                            read(GT_DIR / "key_evidence.csv"))
-    df = score(ext, deals, rules, key, facts)
+    df = score(ext, deals, rules, key, facts, scorer=scorer)
     df.to_csv(REV_DIR / "scored.csv", index=False)
 
     # V3's original candidate scored as if it were the final answer, for the before/after comparison
     cand = df[df.version == "V3"].assign(version="V3_candidate", outcome=lambda x: x.outcome_candidate)
     both = pd.concat([df, cand], ignore_index=True)
+    oc = OUTCOMES if args.revised else OUTCOMES + NEW_OUTCOMES
     metrics = pd.concat([
-        summarize(both, ["split", "version"]).assign(level="version"),
-        summarize(both, ["split", "version", "field_id"]).assign(level="field"),
-        summarize(both, ["split", "version", "credit_tier"]).assign(level="credit_tier"),
-        summarize(both, ["split", "version", "key_type"]).assign(level="key_type"),
+        summarize(both, ["split", "version"], oc).assign(level="version"),
+        summarize(both, ["split", "version", "field_id"], oc).assign(level="field"),
+        summarize(both, ["split", "version", "credit_tier"], oc).assign(level="credit_tier"),
+        summarize(both, ["split", "version", "key_type"], oc).assign(level="key_type"),
     ], ignore_index=True)
     metrics.to_csv(REV_DIR / "metrics.csv", index=False)
 
@@ -225,7 +265,7 @@ def main() -> None:
     for k in key.itertuples():
         f = facts[(k.deal_id, k.field_id)]
         if f.value_type == "stated" and k.source_quote:
-            ok_q = evidence_supports(k.source_quote, k.value if f.stated else "", rules[k.field_id])
+            ok_q = scorer.evidence_supports(k.source_quote, k.value if f.stated else "", rules[k.field_id])
             audit.append({"deal_id": k.deal_id, "field_id": k.field_id, "value": k.value,
                           "check_type": k.check_type, "quote_names_field_and_date": ok_q, "source_quote": k.source_quote})
     pd.DataFrame(audit).to_csv(REV_DIR / "key_audit.csv", index=False)

@@ -1,0 +1,6 @@
+Saved answer rows: 1080; expected 1080 (30 deals x 12 fields x 3 versions)
+Duplicate rows: 0
+Missing rows: 0
+Unexpected rows: 0
+  development: 3 deals, 108 rows (108 unique)
+  holdout: 27 deals, 972 rows (972 unique)
