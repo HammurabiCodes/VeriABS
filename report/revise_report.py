@@ -344,16 +344,22 @@ PARAS = {
          "and its outputs are kept unchanged (scripts/legacy/, output/original/), and the outcome of every answer that "
          "changed is listed with its reason (output/revised/changes.csv)."),
     52: (None,
-         f"Because all three versions answer exactly the same {n['disclosed']} questions, I compare them with paired "
-         "tests rather than comparing two separate percentages. McNemar's exact test (McNemar, 1947) uses only the "
-         "questions on which the two versions disagree: if the versions were equally good, those disagreements should "
-         "split roughly 50/50, like coin flips, and the test reports how surprising the observed split is. McNemar "
-         "treats every field as an independent question. Fields from the same deal are not independent (one badly "
-         "formatted filing can cause several errors), so I also compute a deal-level bootstrap (Efron and Tibshirani, "
-         "1993): I resample the 27 deals with replacement 10,000 times, recompute the accuracy difference each time, "
-         "and take the middle 95% as a confidence interval. If the interval contains zero, the data are consistent "
-         "with no difference. Because I make three comparisons, I also note whether a p-value is below 0.05 / 3 = "
-         "0.017 (a Bonferroni correction). Both are computed by scripts/06_compare.py."),
+         f"All three versions were scored on the same {n['disclosed']} disclosed deal-field pairs under the revised "
+         "key, so I compare them with paired tests rather than comparing two separate percentages. McNemar's exact "
+         "test (McNemar, 1947) uses only the pairs where one version was correct and the other was not. Two versions "
+         "can return different answers and both be wrong; such a pair contributes nothing to the test. If the versions "
+         "were equally good, the informative pairs should split roughly 50/50, like coin flips, and the test reports "
+         "how surprising the observed split is. McNemar assumes the pairs are independent, but fields from the same "
+         "deal are not (one badly formatted filing can cause several errors), so its field-level p-values should be "
+         "read with that caution. I therefore also compute a deal-level bootstrap (Efron and Tibshirani, 1993): I "
+         "resample the 27 deals with replacement 10,000 times, keeping each deal's fields together and using the same "
+         "resampled deals for both versions, so the pairing is preserved and within-deal dependence is accounted for. "
+         "Possible dependence across deals from the same sponsor is not modeled. I recompute the accuracy difference "
+         "each time and take the middle 95% as an unadjusted confidence interval. An interval that contains zero "
+         "leaves zero among the plausible differences. Separately, because I make three McNemar comparisons, I note "
+         "whether a p-value is below the Bonferroni threshold of 0.05 / 3 ≈ 0.0167. The two methods handle "
+         "dependence differently and use different thresholds, so an interval that excludes zero can coexist with a "
+         "p-value above the adjusted threshold. Both are computed by scripts/06_compare.py."),
     56: (None,
          "All versions also returned 7 correct NOT_FOUND answers. The V3 candidate row is V3's answer before the "
          "verification gate. All revised figures rescore the same saved responses with rules and labels introduced "
@@ -362,8 +368,8 @@ PARAS = {
          f"were {M(n['tot_v1'])} (V1), {M(n['tot_v2'])} (V2) and {M(n['tot_v3'])} (V3). Latency and cost were not "
          "recorded for this run."),
     57: ("H1 (retrieval improves accuracy): not supported.",
-         f" Under the revised scoring, V1 got {n['V1']} of {n['disclosed']} right and V2 {n['V2']}. They disagreed on "
-         f"{v2v1['a_only'] + v2v1['b_only']} questions, {v2v1['a_only']} to {v2v1['b_only']} in V1's favour (McNemar "
+         f" Under the revised scoring, V1 got {n['V1']} of {n['disclosed']} right and V2 {n['V2']}. On "
+         f"{v2v1['a_only'] + v2v1['b_only']} questions exactly one of them was right, {v2v1['a_only']} to {v2v1['b_only']} in V1's favour (McNemar "
          f"p = {v2v1['p']}), and the bootstrap interval for the difference runs from {v2v1['lo']} to {v2v1['hi']} "
          "points, so retrieval neither helped nor measurably hurt. What retrieval did change is cost: V2 sent "
          f"{M(n['tok_v2'])} extraction input tokens to the model across the holdout deals, against {M(n['tok_v1'])} "
@@ -379,7 +385,7 @@ PARAS = {
          f"never right where V2 was wrong ({v3v2['a_only']} to {v3v2['b_only']}, McNemar p = {v3v2['p']}), and the "
          f"bootstrap interval of {v3v2['lo']} to {v3v2['hi']} points excludes zero. Compared with V1, V3 was "
          f"{v3v1['diff'].lstrip('−')} points lower ({v3v1['a_only']} to {v3v1['b_only']}, McNemar p = {v3v1['p']}, "
-         f"bootstrap {v3v1['lo']} to {v3v1['hi']}). No p-value is below the Bonferroni bar of 0.017, so I read this as "
+         f"bootstrap {v3v1['lo']} to {v3v1['hi']}). No p-value is below the Bonferroni threshold of 0.0167, so I read this as "
          "a consistent but small loss. Because V3 adds both the quote requirement and the gate, the comparison cannot "
          "say whether asking for quotes alone changes accuracy; the candidate answers suggest it does not."),
     60: ("Which fields are hard.",
