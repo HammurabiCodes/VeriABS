@@ -605,6 +605,27 @@ PARAS = {
 
 # text replaced inside one run, keeping that paragraph's other runs (bold words) as they are
 INSERT_AFTER = {   # new references, placed alphabetically after the given original paragraph
+    # Limitations: post-hoc scorer sensitivity (outputs on a follow-up branch, commit 5456b7f, output/strict/)
+    78: ("Scorer sensitivity.",
+         " After the results above were finalized, I tested a stricter version of the scorer on the same saved model "
+         "outputs, with no new model calls. The stricter scorer requires the unit label to match the field, gives "
+         "credit to a single-value field only when the answer contains exactly one number, and checks the formula "
+         "operators, operands and payment-date timing it recognizes. It also reports evidence checks separately from "
+         "value grades. To test it, I generated 5,023 modified test cases from correct answers, each with one planted "
+         "mistake (for example a wrong unit label, a second number or a range). The revised scorer accepted 4,683 of "
+         "them and the stricter scorer accepted none; that zero applies to those specific mutations. On the 317 "
+         "disclosed holdout fields, accuracy fell from 316 to 314 for V1, from 315 to 313 for V2 and from 309 to 306 "
+         "for V3. The ranking of the three workflows was unchanged, but one paired-test conclusion changed: V3 versus "
+         "V2 became 7 to 0 (McNemar p = 0.016, bootstrap −3.7 to −0.9 points), below the Bonferroni threshold of "
+         "0.0167, while V3 versus V1 (9 to 1, p = 0.022) and V2 versus V1 (p = 1.00) stayed above it. This is a "
+         "post-hoc sensitivity result, and the caveat in Section 4.5 about correlated fields within deals applies. "
+         "All seven changed final grades are cases where the model returned a rule and the answer key records a "
+         "single number: World Omni 2025-A's target overcollateralization and Ally 2025-1's required reserve in all "
+         "three versions, and GM Financial 2025-1's required reserve in V3. The model's answer may be the more "
+         "complete one in these cases, so they are priorities for the blind answer-key review proposed in Section 9. "
+         "The headline results use the revised scorer described in Section 4.4. The sensitivity outputs are on a "
+         "follow-up branch, not on main: https://github.com/HammurabiCodes/VeriABS/tree/"
+         "5456b7f5c132e52cb3f2946f2492034439b56ad5/output/strict"),
     85: "Break Through Tech AI Program (2026). PIMCO 1C: AI surveillance analysis based on ABS prospectuses "
         "[GitHub repository; team S. Telang, M. Sheth and M. Tran]. "
         "https://github.com/Break-Through-Tech/PIMCO-1C-ai-surveillance-analysis-based-on-abs-prospectuses",
@@ -749,7 +770,7 @@ def main():
         new = copy.deepcopy(paras[i]._element)
         paras[i]._element.addnext(new)
         q = docx.text.paragraph.Paragraph(new, paras[i]._parent)
-        set_para(q, None, text)
+        set_para(q, *(text if isinstance(text, tuple) else (None, text)))
     d.save(DST)
     print("wrote", DST.relative_to(ROOT.parent))
 
