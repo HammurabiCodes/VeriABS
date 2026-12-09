@@ -28,8 +28,8 @@ key, so the revised accuracy may be optimistic because the post-run review focus
    one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
    designs, not retrieval alone.
 2. **H2, verification reduces hallucination: no observed cases under the implemented metric.** The evaluator
-   assigned zero responses to its numeric hallucination category, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
-   every filing and would count as a wrong value, not a hallucination. The V3 gate withheld 6 candidates and 6 of the 6 matched the
+   assigned zero responses to its numeric hallucination category, so there was nothing to remove. That is a low bar: a number found elsewhere in
+   the filing can still be wrong for the requested field, and it counts as a wrong value, not a hallucination. The V3 gate withheld 6 candidates and 6 of the 6 matched the
    key, so V3's final answers (309/317) were less accurate than its own answers before the gate
    (315/317;
    V3 vs V2 p = 0.031). The gate also issued different verdicts on similar supporting excerpts: it accepted,

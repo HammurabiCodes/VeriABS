@@ -202,8 +202,8 @@ key, so the revised accuracy may be optimistic because the post-run review focus
    one 12-field call versus two calls covering eight collateral fields and four structural fields), so this compares two
    designs, not retrieval alone.
 2. **H2, verification reduces hallucination: no observed cases under the implemented metric.** The evaluator
-   assigned zero responses to its numeric hallucination category, so there was nothing to remove. That is a low bar: a wrong but common number (0.25%, 1.00%) appears in almost
-   every filing and would count as a wrong value, not a hallucination. The V3 gate withheld {withheld_n} candidates and {withheld_right} of the {withheld_n} matched the
+   assigned zero responses to its numeric hallucination category, so there was nothing to remove. That is a low bar: a number found elsewhere in
+   the filing can still be wrong for the requested field, and it counts as a wrong value, not a hallucination. The V3 gate withheld {withheld_n} candidates and {withheld_right} of the {withheld_n} matched the
    key, so V3's final answers ({n_strict('V3')}/{disc}) were less accurate than its own answers before the gate
    ({n_strict('V3_candidate')}/{disc};
    V3 vs V2 p = {p_v3v2:.3f}). The gate also issued different verdicts on similar supporting excerpts: it accepted,
@@ -610,7 +610,7 @@ the model outputs were seen; they are applied to every version the same way, and
 - The evidence log (`key_evidence.csv`) is confirmed by hand for 7 of 73 rows; a script confirms the numbers in 72 of them
   appear in the filing, not that they belong to the field.
 - "Hallucination" means a number absent from the whole filing, checked only for answers that earned no credit, so a
-  wrong but common number is never counted as one.
+  number found elsewhere in the filing but wrong for the field is never counted as one.
 - The evidence check on V3's quotes is a keyword rule, not a reading by a person.
 - Latency and dollar cost were not measured for the holdout run.
 

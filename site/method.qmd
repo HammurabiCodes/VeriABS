@@ -105,7 +105,7 @@ the model outputs were seen; they are applied to every version the same way, and
 - The evidence log (`key_evidence.csv`) is confirmed by hand for 7 of 73 rows; a script confirms the numbers in 72 of them
   appear in the filing, not that they belong to the field.
 - "Hallucination" means a number absent from the whole filing, checked only for answers that earned no credit, so a
-  wrong but common number is never counted as one.
+  number found elsewhere in the filing but wrong for the field is never counted as one.
 - The evidence check on V3's quotes is a keyword rule, not a reading by a person.
 - Latency and dollar cost were not measured for the holdout run.
 

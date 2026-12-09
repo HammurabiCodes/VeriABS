@@ -258,16 +258,16 @@ label_in(b, "3", size=18, bold=True)
 b = box(s, 5.3 + 7.3 * 3 / 30, 2.3, 7.3 * 27 / 30, 0.7, V1, shape=MSO_SHAPE.RECTANGLE)
 label_in(b, "27 holdout deals", size=18, bold=True)
 text(s, 5.3, 3.05, 7.3, 0.4, "Development: CarMax, Santander, Honda", size=12, color=MUTED)
-for i, (big, lab) in enumerate([("15", "issuers, Toyota and Honda to Exeter and Bridgecrest"),
+for i, (big, lab) in enumerate([("15", "sponsors, Toyota and Honda to Exeter and Bridgecrest"),
                                 ("12", "fields per deal: 8 pool statistics, 4 structural terms"),
-                                ("360", "answer-key rows, each with value, page and verbatim quote"),
-                                ("0/52", "errors in a random 25% audit of the added deals")]):
+                                ("360", "answer-key rows, each with a value, and a page and quote where available"),
+                                ("52", "sampled audit rows marked reviewed, no value changes, no separate log")]):
     x = 5.3 + (i % 2) * 3.7
     y = 3.65 + (i // 2) * 1.45
     text(s, x, y, 3.5, 0.6, big, size=36, bold=True, color=V1)
     text(s, x, y + 0.65, 3.5, 0.7, lab, size=13)
 foot(s, "Source: public SEC EDGAR filings (Form 424B5). First 10 deals checked in full by hand. Key frozen before the holdout run; 7 labels corrected afterwards, each logged and disclosed.")
-notes(s, "Thirty deals, as Professor Zhang required, from fifteen issuers, from Toyota and Honda to Exeter and Bridgecrest. The donut shows the credit mix: sixteen prime, thirteen subprime and one near-prime. The bar shows the split: three development deals for tuning, twenty-seven holdout deals for the real test. Twelve fields each. I built the answer key with a page number and the exact quote for every value, checked the first ten deals by hand, and audited a random 25 percent of the rest with zero errors. I froze the key before the holdout run. After the run I corrected seven labels where the key did not match what the filing states; each one is logged with its page and reason, and I report the original scores next to the revised ones.")
+notes(s, "Thirty deals, as Professor Zhang required, from fifteen sponsors, from Toyota and Honda to Exeter and Bridgecrest. The donut shows the credit mix: sixteen prime, thirteen subprime and one near-prime. The bar shows the split: three development deals for tuning, twenty-seven holdout deals for the real test. Twelve fields each. I built the answer key with a page number and the exact quote where available, checked the first ten deals by hand, and audited a random 25 percent of the rest: all 52 sampled rows were marked reviewed with no recorded value changes, though no separate audit log was kept. I froze the key before the holdout run. After the run I corrected seven labels where the key did not match what the filing states; each one is logged with its page and reason, and I report the original scores next to the revised ones.")
 pagenum(s, 4)
 
 # ---------------------------------------------------------------- 5 pipeline
@@ -614,7 +614,7 @@ s = new(PAPER)
 header(s, "Limitations", "What this study can and can’t tell us")
 lim = [(V1, "Scope", "30 auto ABS prospectuses (424B5) from 2025. The development issuers also appear in the holdout. 10-D and ABS-EE data are future work."),
        (V2, "One model, two changes per step", "gemini-3.5-flash only. V1→V2 changes text and field grouping; V2→V3 adds quotes and a gate."),
-       (V3, "Answer key", "154 rows not checked one by one; an audit of 52 others found 0 errors (still up to ~6% possible). 7 labels corrected after the run, only where models disagreed."),
+       (V3, "Answer key", "154 rows unchecked; 52 sampled rows marked reviewed, no value changes, no audit log. 7 labels fixed post-run where models disagreed; accuracy may be optimistic."),
        (RED, "Measurement", "Tokens recovered from saved responses; latency, dollar cost and analyst time were not measured.")]
 for i, (c, t, d) in enumerate(lim):
     x = 0.7 + (i % 2) * 6.05
@@ -624,7 +624,7 @@ for i, (c, t, d) in enumerate(lim):
     label_in(ic, str(i + 1), size=18, bold=True)
     text(s, x + 1.2, y + 0.38, 4.5, 0.5, t, size=20, bold=True)
     text(s, x + 0.3, y + 1.1, 5.35, 1.0, d, size=14, color=MUTED)
-notes(s, "A few honest limits. One asset class, one model, and the holdout shares issuers with the tuning deals. Each comparison changes two things at once. The answer key on the added deals was audited by sampling; zero errors in 52 rows still allows an error rate of up to about six percent. I corrected seven labels after seeing the results, which I disclose and log, but I only re-checked labels where a model disagreed with the key, so the revised accuracy is an upper estimate. And I measured tokens, not time or dollars.")
+notes(s, "A few honest limits. One asset class, one model, and the holdout shares issuers with the tuning deals. Each comparison changes two things at once. The answer key on the added deals was audited by sampling: 52 sampled rows were marked reviewed, with no recorded value changes and no separate audit log. I corrected seven labels after seeing the results, which I disclose and log, but I only re-checked labels where a model disagreed with the key, so the revised accuracy may be optimistic. And I measured tokens, not time or dollars.")
 pagenum(s, 13)
 
 # ---------------------------------------------------------------- 14 takeaways

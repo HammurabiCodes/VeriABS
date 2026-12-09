@@ -39,9 +39,9 @@ Of the 69 answers whose outcome changed (`output/revised/changes.csv`):
 - **Unchanged:** V3 last, V1 and V2 within one answer of each other, H1 not supported, H2 with no observed cases (the evaluator assigned zero responses to its numeric hallucination category), the 81.4% extraction input token saving.
 - **Changed: where the errors come from.** The original "formula instead of a number" (11) and "zero read as not stated" (9) errors were mostly definitional. The key or the scorer treated a rule or an unstated zero as a number. Once the key states what each filing actually discloses, those are not model errors.
 - **Changed: "structural fields are hard."** The lowest field accuracy went from 78% to 89% (V3, initial reserve, entirely from withheld answers). V1 is 100% on every structural field under the floors and caps rule (96% on the required reserve before it).
-- **Changed: credit tier.** "Subprime filings were easier" no longer holds. V1 is 100% on prime and subprime alike (under the floors and caps rule), and V3's withheld answers are all on subprime deals; that is the verifier's inconsistency (section 9), not filing style.
+- **Changed: credit tier.** "Subprime filings were easier" no longer holds. V1 is 100% on prime and subprime alike (under the floors and caps rule), and V3's withheld answers are all on subprime deals. The verifier's different verdicts on similar reserve-floor language (section 9) are one visible factor; with 12 to 14 deals per tier, filing style is not ruled out and the pattern is not conclusive.
 - **Changed: V3 vs V1.** p = 0.039 (8 vs 1; before the floors and caps rule 0.11); originally 0.065. None is below the Bonferroni bar, so I describe it as a small, consistent loss, not a firm result.
-- **New: H2's only effect is the gate.** V3's candidate answers are exactly as accurate as V2's, so asking for quotes did not change accuracy. The loss comes entirely from the gate withholding correct answers.
+- **New: H2's only effect is the gate.** V2 and V3 had the same aggregate accuracy before the gate, at 315/317. The gate then withheld six candidates that matched the key.
 - **New caveats stated everywhere:**
   - V1 vs V2 changes both the context and the field grouping.
   - V3 adds both quotes and a gate.
@@ -137,7 +137,7 @@ Of the 69 answers whose outcome changed (`output/revised/changes.csv`):
 
 Resolved on December 8:
 - **Label corrections:** Zaina confirmed all seven against the SEC prospectuses (recorded in `label_corrections.csv` and `key_evidence.csv`). The Toyota and BMW rules now keep the payment timing ("after giving effect to all payments of principal on that payment date"), and the Carvana rule is recorded as a floor. Its dollar amount first counted only with derived credit; section 9 changes that.
-- **Numbers for Dec 9:** the revised slides lead with strict scores, with derived credit and the original scores in the footnote and the rescore labelled post-hoc. The cost slide now describes the grouping as one 12-field call versus two calls covering eight collateral fields and four structural fields (the earlier "two calls of 6" was wrong, and was fixed in the README, site and report too). The error slide labels its 11 as the count with derived credit (12 strict).
+- **Numbers for Dec 9:** the revised slides lead with strict scores, with derived credit and the original scores in the footnote and the rescore labelled post-hoc. The cost slide now describes the grouping as one 12-field call versus two calls covering eight collateral fields and four structural fields (the earlier "two calls of 6" was wrong, and was fixed in the README, site and report too). The error slide labels its 11 as the count with derived credit (12 strict). *(Historical: those counts describe the Dec 8 revision; in the final rescore after the floors and caps rule, the count is 11 under both treatments.)*
 - **Report:** strict scores first everywhere, the audit described as documented, the verification claim narrowed, and the reproducibility statement corrected (see `report/revise_report.py`).
 
 Still open:
