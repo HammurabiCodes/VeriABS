@@ -502,20 +502,22 @@ PARAS = {
          "analyst time is a hypothesis I did not measure."),
     75: ("Sample.",
          " 30 deals of one asset class from one year. With 27 holdout deals, a one-point difference is about three "
-         "answers, so small effects cannot be detected. The holdout deals are new deals but not all new sponsors: "
+         "answers, so the study has limited power to detect small differences. The holdout deals are new deals but not all new sponsors: "
          "CarMax, Honda and Santander Drive appear in both sets. Longer or less standardized documents (CLOs, "
          "commercial real estate, private credit agreements) and other filings (monthly 10-D reports, ABS-EE "
          "loan-level data) could behave differently; this study covers 424B5 prospectuses only. V1 sends at most "
-         "1,000,000 characters of a prospectus; the longest (Carvana 2025-P1, 997,702 characters) was just under the "
-         "limit, so no filing was cut, but a longer one would be."),
+         "1,000,000 characters of the parsed prospectus text; the longest (Carvana 2025-P1, 997,702 characters) was "
+         "just under the limit, so no holdout filing was truncated, but a longer one would be."),
     77: ("Answer key.",
-         " 154 of the 360 rows were not checked one by one; a random audit of 52 other rows found no errors, but no "
-         "separate audit log was retained. Zero errors in 52 is still consistent with an error rate of up to about 6% "
-         "(the \"rule of three\", 3 ÷ 52). The hand-checked rows were not perfect either: six of the seven labels I "
-         "corrected after the run were in rows marked reviewed, about 3% of the 206. The corrections are also "
-         "one-sided: I re-examined labels only where a model disagreed with the key, and 20 of the 21 changed outcomes "
-         "helped the models. A key error that all three versions happened to agree with would never be found, so the "
-         "revised accuracy is an upper estimate. I confirmed all seven corrections against the SEC prospectuses. The "
+         " 154 of the 360 rows were not checked one by one. The workbook records the 52 audited rows as marked "
+         "reviewed with no changes to their recorded values, but no separate audit log was retained. The hand-checked "
+         "rows were not perfect either: six of the seven labels I corrected after the run were in rows marked "
+         "reviewed. That is a count of corrections found during targeted follow-up, not an estimated error rate for "
+         "those rows. The corrections are also one-sided: I re-examined labels only where a model disagreed with the "
+         "key. The seven label corrections resolved 20 of the 21 errors removed by the rescore; the remaining error "
+         "was resolved by recognizing a second disclosed unit in the evidence log. Other outcomes changed category "
+         "without changing correctness, including misses reclassified as withheld. A key error that all three "
+         "versions happened to agree with would never be found, so the revised accuracy may be optimistic. I confirmed all seven corrections against the SEC prospectuses. The "
          f"evidence log that decides which forms of a value count (data/ground_truth/key_evidence.csv, {n['ev_rows']} "
          f"rows) was confirmed by hand only for those seven rows; a script checked that the numbers in {n['ev_machine']} "
          f"of the {n['ev_rows']} rows appear in the filing (the remaining row is a paraphrased rule I confirmed by hand), "
@@ -527,6 +529,10 @@ PARAS = {
          "scorer, key and results are kept and reported side by side (Table 3 and output/revised/comparison.csv). V3 "
          "is last under both scorings, V1 and V2 are within one answer of each other, and the conclusions about H1 "
          "and H2 are the same."),
+    79: ("Simple retrieval.",
+         " Keyword retrieval was chosen for transparency. Embedding-based or hybrid retrieval might reach higher "
+         "normalized answer-key quotation coverage than 88%. That would show better coverage of those quotations; "
+         "extraction accuracy would still need to be measured."),
     80: ("Cost not fully measured.",
          " The original run log did not record verification calls, thinking tokens or latency. I recovered "
          "verification token counts from the saved model responses. The pipeline now has code to log all three for "
@@ -534,18 +540,19 @@ PARAS = {
          "not measured."),
     81: ("Repeatability.",
          " The runs used temperature 0, but hosted models can still vary and can change over time. Every raw "
-         "response is saved, so the scored results can be recomputed exactly without new model calls; the saved "
-         "responses and parsed filings are distributed as a separate data archive (Appendix B)."),
+         "response is saved, so the results can be rescored without new model calls using the archived responses, "
+         "parsed filings and versioned scorer; the responses and parsed filings are distributed as a separate data "
+         "archive, veriabs-data.zip, on the repository's release page (Appendix B)."),
     83: (None,
          "I asked whether retrieval and source verification make generative AI extraction from auto ABS prospectuses "
          "more accurate and reliable. On 27 holdout deals, the answer was no on both counts. Under the revised "
          f"scoring, a single call over the full document got {n['V1']} of {n['disclosed']} right and retrieval "
          f"{n['V2']} ({n['V1_orig_pct']} and {n['V2_orig_pct']} in the first scoring), retrieval with verification "
-         f"was lower ({n['V3']}, {n['V3_pct']}; first scoring {n['V3_orig_pct']}), and no answer in any version "
-         "contained a number absent from the filing. These revised figures rescore the same saved responses with "
-         "rules and labels introduced after the holdout run. Retrieval earned its place through cost, "
+         f"was lower ({n['V3']}, {n['V3_pct']}; first scoring {n['V3_orig_pct']}), and the scorer flagged zero "
+         "numeric hallucinations under its filing-wide rule. These revised figures rescore the same saved responses with "
+         "rules and labels introduced after the holdout run. The retrieval workflow used "
          f"{n['tok_saving']} fewer extraction input tokens at about the same accuracy. Verification, as designed "
-         f"here, withheld {n['withheld']} candidates that matched the key, judged identical wording inconsistently, "
+         f"here, withheld {n['withheld']} candidates that matched the key, judged similar wording inconsistently, "
          "and had no invented numbers to catch; most of the errors in the first scoring were about definitions rather "
          "than evidence. In this sample, and after post-hoc key corrections, full-document reading was already "
          "reliable."),
