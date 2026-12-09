@@ -200,6 +200,17 @@ PARAS = {
          "overcollateralization and the required reserve, is a valid answer, and the model should preserve the "
          "formula rather than compute a number. Revising the answer key and scoring rules for these definitions "
          "changed measured accuracy on the same model outputs (Section 6)."),
+    38: (None,
+         "The project is a five-step Python pipeline, and each step saves its outputs to files. (1) Download each "
+         "prospectus from EDGAR at a polite request rate. (2) Convert the HTML to clean text, representing each "
+         "data-table row as pipe-separated cells, splitting the document into sections, and keeping the printed page "
+         "labels where they are detected. (3) Run the three versions. (4) Score every answer, using the extraction "
+         "outputs together with the answer key and the parsed filing text. (5) Build a results website from the saved "
+         "outputs. Because the intermediate files are saved, the saved answers can be rescored without downloading "
+         "the filings again or making new model calls. Every model response is saved. The original run log recorded "
+         "each extraction call with the model, temperature, prompt version and token counts; the verifier's token "
+         "usage was recovered afterwards from the saved responses, and the revised code also logs verifier calls for "
+         "future runs."),
     20: (None,
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
