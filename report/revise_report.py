@@ -251,7 +251,7 @@ PARAS = {
         f"verification gate withheld {n['withheld']} candidates that matched the key, and it gave different verdicts "
         "to similar quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
         "answer key defined structural fields (formulas, zero values, units), which suggests that precise field "
-        "definitions matter at least as much as verification layers."),
+        "definitions are essential to evaluating verification."),
     15: (None,
          "I treat a \"no difference\" result as a real finding, because it tells a practitioner that the extra steps "
          "are not worth their cost for this kind of document. That turned out to be the main result. My contributions "
@@ -442,8 +442,8 @@ PARAS = {
          "2025-A's initial overcollateralization, which the filing states explicitly as approximately 0.00%, and Honda "
          "2025-2's required reserve. These are misses in the retrieval workflows. For both, the saved V2 and V3 "
          "prompts do not contain the passage that states the value (World Omni's summary sentence on closing-date "
-         "overcollateralization; Honda's glossary definition of the Specified Reserve Fund Balance), so the evidence "
-         "was not in the text sent to the model."),
+         "overcollateralization; Honda's glossary definition of the Specified Reserve Fund Balance). I did not check "
+         "whether other passages stating the same value were present."),
     67: ("3. One wrong value (V1).",
          " For Exeter Select 2025-1, V1 reported a FICO score of 669 where the pool table states 645; V2 and V3, "
          "reading the retrieved table, were correct. This is a field-definition distinction: the filing reports both "
@@ -466,23 +466,28 @@ PARAS = {
          "establish that the model copied a number or used the right source passage, and it cannot see a real "
          "filing number taken from the wrong field, date or denominator."),
     71: ("Why didn't retrieval help?",
-         " Gemini 3.5 Flash read every holdout prospectus whole (up to about 503,000 input tokens), and on this task it did not get \"lost in the middle\": V1 was "
-         "the most accurate version. Retrieval can only remove information, so its accuracy is capped by whether the "
-         "value appears anywhere in the retrieved text. That is not the same as finding the key's quote: the "
-         "retrieved sections contained the key's exact quote for only 88% of holdout fields, yet V2 was "
-         f"{n['V2_pct']} accurate, because most values appear in more than one place. Both of V2's misses were values "
-         f"that the retrieved sections did not contain at all. Its measured benefit is input size: {n['tok_saving']} fewer "
-         "extraction input tokens. I did not record latency, so any speed benefit is untested. If I were building "
-         "this for a team, I would use retrieval for routine runs and fall back to the full document for any field "
-         "that comes back NOT_FOUND."),
+         " V1 received the full parsed text of every holdout prospectus (up to about 503,000 input tokens), and no "
+         "holdout filing was truncated. V1 was the most accurate version, but that does not show the model avoided "
+         "the \"lost in the middle\" effect, because I did not vary where the evidence appeared. Retrieval can only "
+         "remove information, so its accuracy is capped by whether the value appears anywhere in the retrieved text. "
+         "That is not the same as finding the key's quote: normalized answer-key quotation coverage (the share of "
+         "holdout fields whose key quote, after the diagnostic normalizes the text, appears in the retrieved "
+         f"sections) was 88%, yet V2 was {n['V2_pct']} accurate. Other passages that state the same value may "
+         "explain the gap, but I did not measure how often that happens. V2 missed two fields; for both, the "
+         f"passage the key cites was not in the saved prompt. The retrieval workflow used {n['tok_saving']} fewer "
+         "extraction input tokens. I did not record dollar cost or latency, so any cost or speed benefit beyond "
+         "input size is untested. A design worth testing is retrieval for routine runs with a fallback to the full "
+         "document for any field that comes back NOT_FOUND; it would add calls for fields that are correctly "
+         "NOT_FOUND because the filing does not disclose them."),
     72: ("Why didn't verification help?",
-         " Verification protects against one failure, an invented number, and this model did not produce that "
-         "failure on this task. What remained in the first scoring were errors of meaning (formula versus value, "
+         " Verification protects against one failure, an invented number, and the scorer flagged zero numeric "
+         "hallucinations under its filing-wide rule. What remained in the first scoring were errors of meaning (formula versus value, "
          "zero versus missing), which a quote check cannot see. Meanwhile, the model check behaved like a cautious "
          "and inconsistent junior analyst: it flagged almost a third of the answers, withheld six correct ones, and "
          "judged similar quotes differently. That is not useless, because a review flag on a structural field "
-         f"is a reasonable workflow, but it adds cost ({c(n['ver_tot'])} more tokens) and lowers measured accuracy "
-         "without catching anything."),
+         f"is a reasonable workflow. The trade-off is concrete: the gate detected a stitched quote and raised evidence "
+         "concerns on similar reserve-floor language and headerless table rows, while all six candidates it withheld "
+         f"matched the key. The verifier's total token usage was {c(n['ver_tot'])}; dollar cost was not measured."),
     73: ("What this means for an analyst.",
          " From my underwriting experience, the result is familiar. Most mistakes in a credit file are not made-up "
          "numbers; they come from reading the wrong line or applying a different definition. This project showed the "
@@ -490,7 +495,8 @@ PARAS = {
          "key defined the structural fields (a rule versus a number, a stated zero versus an absent value, which unit "
          f"the filing states), {n['resolved']} of the {n['orig_errors']} first-round errors disappeared. That shows "
          "the benchmark's definitions drove the score; it does not show that better definitions make a model more "
-         "accurate. My reading is that precise definitions matter at least as much as verification layers. "
+         "accurate. My reading is that precise field definitions are essential to evaluating verification; the experiment did "
+         "not test which intervention would improve analyst outcomes more. "
          "Verification still has a place as an audit trail: a quote and a page number make every answer easy to "
          "check, which matters for model risk management even when accuracy is already high. Whether that saves an "
          "analyst time is a hypothesis I did not measure."),
