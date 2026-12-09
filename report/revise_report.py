@@ -290,14 +290,18 @@ PARAS = {
           "benchmark updated after the outputs were seen; I therefore report the original scores alongside the "
           "revised ones. The revised key has 9 NOT_FOUND values, 7 of them on holdout deals."),
     45: (None,
-         "The first development run (prompt v0) scored 97% for V1 but only 82% for V2 and V3. Reading the misses showed "
-         "that retrieval, not the model, was the problem: the answer was not in the text sent to the model. Two fixes "
-         "followed: the parser was missing the section headings in several filings, and retrieval now passes 7 "
-         "sections instead of 5, each up to 30,000 characters instead of 15,000. I also added one prompt rule about "
-         "reserve fields (prompt v1). After tuning, all three versions scored 100% (34 of 34) on the development "
-         "deals. On December 7, 2026, I froze the prompts, retrieval settings and scoring rules, and then ran the "
-         "holdout deals once. The prompts and retrieval settings were never changed afterwards; the scoring rules "
-         "and seven labels were (Section 4.4)."),
+         "The first development run (prompt v0, five retrieved sections) scored 97% for V1 (33 of 34) and 82% for V2 "
+         "and V3 (28 of 34); these scores are saved in the repository history (commit f8da858, output/metrics.csv). "
+         "For the fields V2 and V3 missed, the evidence was not in the text sent to the model, which identifies a "
+         "retrieval failure for those fields. The tuning pass then changed several things together: the parser was "
+         "fixed to find the section headings it had missed in several filings; retrieval was widened from 5 to 7 "
+         "sections, each up to 30,000 characters instead of 15,000; one prompt rule about reserve fields was added "
+         "(prompt v1); and V1's input cap was raised from 800,000 to 1,000,000 characters after one development filing "
+         "(Santander Drive 2025-1) had been truncated. After tuning, all three versions scored 100% (34 of 34) on the "
+         "development deals. Because these changes were made together, the before-and-after scores reflect all of "
+         "them, not retrieval alone. On December 7, 2026, I froze the prompts, retrieval settings and scoring rules, "
+         "and then ran the holdout deals once. The prompts and retrieval settings were never changed afterwards; the "
+         "scoring rules and seven labels were (Section 4.4)."),
     47: (None,
          "Each answer is compared with the key using rules for its field (config/scoring_rules.csv): counts must "
          "match exactly as whole numbers; dollar amounts within $1; percentages within 0.005 points; signs are kept; "
