@@ -306,38 +306,43 @@ PARAS = {
          "Each answer is compared with the key using rules for its field (config/scoring_rules.csv): counts must "
          "match exactly as whole numbers; dollar amounts within $1; percentages within 0.005 points; signs are kept; "
          "a decimal such as 0.094 is read as 9.4% only for a percentage field and only when the answer has no % sign; "
-         "and a reserve answer in the other unit counts only if the filing states that form for the same fact. "
-         "Rules (\"the lesser of ...\") are compared by their structure, the operator and each component, not by "
-         "shared numbers; for a note balance, the check also catches explicit timing conflicts (before versus after "
-         "that payment date's principal payments), though an answer that leaves the timing unspecified is not "
-         "penalized. Floors and caps are scored alike in every deal: when a reserve is defined as \"at least\" or "
-         "\"the lesser of\" an amount the filing prints, both the printed amount and the rule count as correct (for "
-         "example CarMax 2025-2's \"at least $3,526,448.55\" and Carvana 2025-P1's \"not less than the initial "
-         "deposit\" of $3,013,911.21). When the key is a stated number, an answer counts if its first number is that "
-         "value, even when the answer writes out the filing's rule. Each answer is assigned one outcome:"),
+         "and a reserve answer in the other unit counts only if the filing states that form for the same fact. There "
+         "are two routes to credit. First, when the key records a stated number, an answer counts if its first number "
+         "is that value, even when the answer writes out the filing's rule; this route accepts the numeric match "
+         "without evaluating the surrounding formula. Second, when the filing defines the field as a rule (\"the "
+         "lesser of ...\"), the scorer compares the operator and the components it recognizes, not shared numbers. "
+         "For a note balance it checks explicit before-versus-after payment conflicts when both texts specify timing; "
+         "an answer that omits the timing qualifier can still receive credit. For a floor or cap, the scorer accepts "
+         "the printed amount when the evidence log (data/ground_truth/key_evidence.csv) records it as an accepted form "
+         "for that field (for example CarMax 2025-2's \"at least $3,526,448.55\" and Carvana 2025-P1's \"not less than "
+         "the initial deposit\" of $3,013,911.21); it does not detect floors or caps in a filing on its own. Each "
+         "answer is assigned one outcome:"),
     49: ("Accuracy",
          f" is the share of right answers among the fields that the filing actually discloses ({n['disclosed']} of "
-         f"{n['fields']} holdout fields after the corrections, {n['orig_disclosed']} in the first scoring), so a "
-         "correct NOT_FOUND is never penalized. It counts a stated value or the filing's rule. An amount worked out "
-         "from stated inputs (for example a percentage computed from a dollar deposit) is reported separately as "
-         f"\"correct, derived\"; in the holdout results no answer falls in that group, so accuracy with and without "
-         "derived credit is the same. The hallucination rate counts a number that appears nowhere in the filing, the "
-         "failure that matters most in credit work. It is a filing-wide rule and a deliberately low bar: a wrong but "
-         "common number such as 0.25% or 1.00% appears in almost every filing, so it would be counted as a wrong "
-         "value, not a hallucination. Whether the evidence supports the field is checked separately (Section 6)."),
+         f"{n['fields']} holdout fields after the corrections, {n['orig_disclosed']} in the first scoring). The "
+         "headline accuracy denominator excludes fields the key marks as undisclosed; correct NOT_FOUND answers are "
+         "tracked separately, and the evaluator also reports an all-field correctness measure that includes them. "
+         "Accuracy counts a stated value or the filing's rule. An amount worked out from stated inputs (for example a "
+         "percentage computed from a dollar deposit) is reported separately as \"correct, derived\"; in the holdout "
+         "results no answer falls in that group, so accuracy with and without derived credit is the same. The "
+         "hallucination rate counts only a numeric hallucination: a number that appears nowhere in the filing. It is "
+         "a filing-wide rule and a deliberately low bar, not a test of whether the source supports the answer. An "
+         "actual filing number drawn from the wrong field, date or denominator can still produce a materially wrong "
+         "credit conclusion, and it is counted as a wrong value, not a hallucination. Whether the quoted evidence "
+         "supports the field is checked separately (Section 6)."),
     50: ("Scoring decisions",
-         " need to be stated openly, because they changed. In the first scoring, made before the holdout run, a "
+         " need to be stated openly, because they changed. The original rules were set before the holdout run: a "
          "reserve was accepted in either dollars or percent if the two converted through the deal's pool balance "
-         "within 2%, and after seeing the holdout results I labeled 11 rule answers \"formula, not value\" instead of "
-         "hallucination. On review, both rules were too loose in one place and too strict in another: the 2% slack "
-         "could accept a wrong number, and several rule answers were the correct reading of a field the filing "
-         "defines as a rule. The revised scorer replaces both, using the field rules described above. The floors "
-         "and caps rule was settled last, on December 8, so that Carvana's floor is scored like CarMax's and Capital "
-         f"One's; under the earlier label, V1's dollar answer for Carvana counted only as derived, and V1 and V2 tied at "
-         f"{n['V2']}. That single label decides whether V1 is one answer ahead of V2. All of these revisions were made "
-         "after the holdout results were seen. The original scorer and its outputs are kept unchanged "
-         "(scripts/legacy/, output/original/), and the outcome of every answer that changed is listed with its reason "
-         "(output/revised/changes.csv)."),
+         "within 2%. After seeing the holdout results, I added a \"formula, not value\" outcome for 11 rule answers "
+         "that had been scored as hallucinations. On review, both rules were too loose in one place and too strict in "
+         "another: the 2% slack could accept a wrong number, and several rule answers were the correct reading of a "
+         "field the filing defines as a rule. The revised scorer, the label corrections and the floor-and-cap "
+         "treatment were all introduced after the holdout results were seen. The last of these is a scoring decision "
+         "that matters for the ranking: accepting Carvana 2025-P1's stated dollar floor gives V1 "
+         f"{n['V1']}/{n['disclosed']} against V2's {n['V2']}/{n['disclosed']}; under the earlier strict treatment, "
+         f"V1's dollar answer counted only as derived and both scored {n['V2']}/{n['disclosed']}. The original scorer "
+         "and its outputs are kept unchanged (scripts/legacy/, output/original/), and the outcome of every answer that "
+         "changed is listed with its reason (output/revised/changes.csv)."),
     52: (None,
          f"Because all three versions answer exactly the same {n['disclosed']} questions, I compare them with paired "
          "tests rather than comparing two separate percentages. McNemar's exact test (McNemar, 1947) uses only the "
@@ -572,15 +577,16 @@ TABLES = {
         ["V2 Retrieval", "The 7 highest-scoring sections for each field group, each capped at 30,000 characters, in two calls: eight collateral fields and four structural fields", "Value or NOT_FOUND"],
         ["V3 Retrieval + verification", "The same sections and grouping as V2", "Value plus a verbatim source quote, then a code check and a model check"]],
     1: [["Outcome", "Meaning"],
-        ["Correct", "Matches a value the filing states for the field (for a floor or cap, the printed amount it is defined by)"],
+        ["Correct", "Matches a value the filing states for the field (for a floor or cap, the printed amount, when the evidence log records it as an accepted form)"],
         ["Correct rule", "The filing defines the field as a rule, and the answer has the same operator and components"],
         ["Correct, derived", "A number worked out from the filing (for example, a percentage computed from a dollar deposit), not stated for the field"],
         ["Correct NOT_FOUND", "NOT_FOUND when the filing does not disclose the value"],
-        ["Missed", "NOT_FOUND when the filing does state the value"],
+        ["Missed", "NOT_FOUND when the key contains a stated value or a disclosed rule"],
         ["Withheld (V3)", "V3 had a candidate answer, but the verification gate replaced it with NOT_FOUND"],
         ["Wrong value", "A number that is in the filing, but the wrong one (for example the target instead of the initial reserve)"],
         ["Wrong rule", "A rule whose operator or components differ from the filing's"],
-        ["Value for absent field", "A number from the filing given for a field the filing does not disclose"],
+        ["Formula instead of value", "A formula returned where the key expects a stated number, and the answer fails the numeric match"],
+        ["Value for absent field", "A number from the filing, or a recognizable rule, given for a field the filing does not disclose"],
         ["Hallucination", "A number that does not appear anywhere in the filing"]],
     2: [["Version", "Accuracy", "Right", "Missed / withheld", "Wrong value", "Halluc.", "Input tokens", "First scoring"],
         ["V1 Full document", n["V1_pct"], str(n["V1"]), f"{n['V1_missed']} / –", str(n["V1_wrong_value"]), "0", c(n["tok_v1"]), n["V1_orig_pct"]],
