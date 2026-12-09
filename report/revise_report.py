@@ -153,11 +153,12 @@ PARAS = {
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
          "(Chen et al., 2021) built a benchmark for numerical reasoning over financial reports. FinanceBench (Islam et "
-         "al., 2023), drawn from 10-Ks, 10-Qs, earnings reports and other public company disclosures, found that GPT-4 "
-         "Turbo with retrieval answered incorrectly or declined to answer 81% of a 150-question sample. Some public "
-         "work has applied LLMs to ABS prospectus due diligence and to extraction from other securities prospectuses. "
-         "My contribution is narrower: a benchmark for extracting pool statistics and structural terms from auto ABS "
-         "prospectuses, scored against a key checked against the filings."),
+         "al., 2023), drawn from 10-Ks, 10-Qs, earnings reports and other public company disclosures, found that in one "
+         "retrieval configuration GPT-4 Turbo answered incorrectly or declined to answer 81% of questions in a "
+         "150-case sample. Public work has applied LLMs to question answering over ABS prospectuses (Break Through "
+         "Tech AI Program, 2026) and to extracting eligibility criteria from securities prospectuses (Hamotskyi et al., 2026). My "
+         "contribution is narrower: a benchmark for extracting pool statistics and structural terms from auto ABS "
+         "prospectuses, scored against an answer key with documented manual review and sampling."),
     8: (None,
         "Analysts who buy or rate auto asset-backed securities (ABS) still copy pool statistics and structural terms "
         "out of long prospectuses by hand. Large language models (LLMs) can read these documents, but they may also "
@@ -182,7 +183,7 @@ PARAS = {
     15: (None,
          "I treat a \"no difference\" result as a real finding, because it tells a practitioner that the extra steps "
          "are not worth their cost for this kind of document. That turned out to be the main result. My contributions "
-         "are modest but concrete: a small benchmark of 30 deals with an answer key checked against the filings, "
+         "are modest but concrete: a small benchmark of 30 deals, with an answer key built through documented manual review and sampling, "
          "whose scores can be recomputed from the saved model responses; a controlled comparison of three pipeline "
          "designs; and an error analysis that separates invented numbers from errors of definition, which matter "
          "differently to an analyst. The designs are not single-variable changes: V2 changes both the text the model "
@@ -476,6 +477,15 @@ PARAS = {
 }
 
 # text replaced inside one run, keeping that paragraph's other runs (bold words) as they are
+INSERT_AFTER = {   # new references, placed alphabetically after the given original paragraph
+    85: "Break Through Tech AI Program (2026). PIMCO 1C: AI surveillance analysis based on ABS prospectuses "
+        "[GitHub repository; team S. Telang, M. Sheth and M. Tran]. "
+        "https://github.com/Break-Through-Tech/PIMCO-1C-ai-surveillance-analysis-based-on-abs-prospectuses",
+    89: "Hamotskyi, S., Gautam, A. K., and Hänig, C. (2026). LLM-based examination of eligibility criteria from "
+        "securities prospectuses at the German Central Bank. Proceedings of the 7th Financial Narrative Processing "
+        "Workshop (FNP 2026) at LREC 2026, 1–11. ELRA. https://doi.org/10.63317/3dpiow9bkvmm",
+}
+
 DELETE = [92]   # Kim, Muhn and Nikolaev (2024): withdrawn by the authors in February 2025
 
 IN_RUN = {
@@ -586,6 +596,11 @@ def main():
     for i in DELETE:
         assert "Kim, A., Muhn, M." in paras[i].text, f"paragraph {i}: unexpected text"
         paras[i]._element.getparent().remove(paras[i]._element)
+    for i, text in INSERT_AFTER.items():
+        new = copy.deepcopy(paras[i]._element)
+        paras[i]._element.addnext(new)
+        q = docx.text.paragraph.Paragraph(new, paras[i]._parent)
+        set_para(q, None, text)
     d.save(DST)
     print("wrote", DST.relative_to(ROOT.parent))
 
