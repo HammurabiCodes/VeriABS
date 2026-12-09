@@ -246,15 +246,15 @@ PARAS = {
         f"scoring, V1 got {n['V1']} of the {n['disclosed']} disclosed holdout values right ({n['V1_pct']}), V2 "
         f"{n['V2']} ({n['V2_pct']}) and V3 {n['V3']} ({n['V3_pct']}); V3's answers before its verification gate were "
         f"also {n['V3_candidate']}. The first scoring gave {n['V1_orig_pct']}, {n['V2_orig_pct']} and "
-        f"{n['V3_orig_pct']}. The scorer flagged no numeric hallucinations (a number absent from the filing), a deliberately low bar. Retrieval "
+        f"{n['V3_orig_pct']}. The evaluator assigned zero responses to its numeric hallucination category (a number absent from the filing), a deliberately low bar. Retrieval "
         f"did not change accuracy measurably, but it used {n['tok_saving']} fewer extraction input tokens. The "
         f"verification gate withheld {n['withheld']} candidates that matched the key, and it gave different verdicts "
-        "to similar quotes. Neither hypothesis is supported. Most errors in the first scoring were in how the "
+        "to similar quotes. H1 was not supported in this sample, and H2 had no observed numeric-hallucination cases under the implemented metric. Most errors in the first scoring were in how the "
         "answer key defined structural fields (formulas, zero values, units), which suggests that precise field "
         "definitions are essential to evaluating verification."),
     15: (None,
          "I treat a \"no difference\" result as a real finding, because it tells a practitioner that the extra steps "
-         "are not worth their cost for this kind of document. That turned out to be the main result. My contributions "
+         "may not add accuracy for this kind of document, though this study did not measure dollar cost, latency or analyst time. That turned out to be the main result. My contributions "
          "are modest but concrete: a small benchmark of 30 deals, with an answer key built through documented manual review and sampling, "
          "whose scores can be recomputed from the saved model responses; a controlled comparison of three pipeline "
          "designs; and an error analysis that separates invented numbers from errors of definition, which matter "
@@ -312,14 +312,20 @@ PARAS = {
          "and a reserve answer in the other unit counts only if the filing states that form for the same fact. There "
          "are two routes to credit. First, when the key records a stated number, an answer counts if its first number "
          "is that value, even when the answer writes out the filing's rule; this route accepts the numeric match "
-         "without evaluating the surrounding formula. Second, when the filing defines the field as a rule (\"the "
+         "without evaluating the surrounding formula. Only that first number is compared; later numbers in the answer are "
+         "not checked against the key or the filing on this route. Second, when the filing defines the field as a rule (\"the "
          "lesser of ...\"), the scorer compares the operator and the components it recognizes, not shared numbers. "
          "For a note balance it checks explicit before-versus-after payment conflicts when both texts specify timing; "
          "an answer that omits the timing qualifier can still receive credit. For a floor or cap, the scorer accepts "
          "the printed amount when the evidence log (data/ground_truth/key_evidence.csv) records it as an accepted form "
          "for that field (for example CarMax 2025-2's \"at least $3,526,448.55\" and Carvana 2025-P1's \"not less than "
-         "the initial deposit\" of $3,013,911.21); it does not detect floors or caps in a filing on its own. Each "
-         "answer is assigned one outcome:"),
+         "the initial deposit\" of $3,013,911.21); it does not detect floors or caps in a filing on its own. Units "
+         "are handled by field: for a field with a fixed unit, the scorer takes the unit from the field definition, "
+         "not from the answer, so the answer's stated unit is not checked (9.4 labelled USD would still match a 9.4% "
+         "APR); reserve fields, which filings state in dollars or percent, compare an answer only with key forms in "
+         "the answer's own unit. The headline therefore measures agreement under these implemented rules; it does not "
+         "independently validate every output unit or every component of a formula. Each answer is assigned one "
+         "outcome:"),
     49: ("Accuracy",
          f" is the share of right answers among the fields that the filing actually discloses ({n['disclosed']} of "
          f"{n['fields']} holdout fields after the corrections, {n['orig_disclosed']} in the first scoring). The "
@@ -329,7 +335,7 @@ PARAS = {
          "percentage computed from a dollar deposit) is reported separately as \"correct, derived\"; in the holdout "
          "results no answer falls in that group, so accuracy with and without derived credit is the same. The "
          "hallucination rate counts only a numeric hallucination: a number that appears nowhere in the filing. It is "
-         "a filing-wide rule and a deliberately low bar, not a test of whether the source supports the answer. An "
+         "a filing-wide rule, applied only to answers that earned no credit, and a deliberately low bar, not a test of whether the source supports the answer. An "
          "actual filing number drawn from the wrong field, date or denominator can still produce a materially wrong "
          "credit conclusion, and it is counted as a wrong value, not a hallucination. Whether the quoted evidence "
          "supports the field is checked separately (Section 6)."),
@@ -370,7 +376,7 @@ PARAS = {
          f"saved responses, added {c(n['ver_in'])} input tokens ({c(n['ver_tot'])} total); total tokens per version "
          f"were {M(n['tot_v1'])} (V1), {M(n['tot_v2'])} (V2) and {M(n['tot_v3'])} (V3). Latency and cost were not "
          "recorded for this run."),
-    57: ("H1 (retrieval improves accuracy): not supported.",
+    57: ("H1 (retrieval improves accuracy): not supported in this sample.",
          f" Under the revised scoring, V1 got {n['V1']} of {n['disclosed']} right and V2 {n['V2']}. On "
          f"{v2v1['a_only'] + v2v1['b_only']} questions exactly one of them was right, {v2v1['a_only']} to {v2v1['b_only']} in V1's favour (McNemar "
          f"p = {v2v1['p']}), and the bootstrap interval for the difference runs from {v2v1['lo']} to {v2v1['hi']} "
@@ -381,8 +387,8 @@ PARAS = {
          "12-field call versus two calls covering eight collateral fields and four structural fields), so the "
          "comparison tests the retrieval design as a whole, not retrieval alone. And all three development sponsors "
          "also appear among the holdout deals, so the holdout is new deals, not new sponsors."),
-    58: ("H2 (verification reduces hallucination): not supported, because there was nothing to reduce.",
-         " The scorer flagged zero numeric hallucinations under its filing-wide rule, in any version, including V1 with "
+    58: ("H2 (verification reduces hallucination): no observed numeric-hallucination cases under the implemented metric.",
+         " The evaluator assigned zero responses to its numeric hallucination category in any version, including V1 with "
          "no retrieval and no quotes, so there were no observed cases on which to evaluate hallucination reduction. Verification still had an effect, and it was negative. Before the gate, V3's candidate answers were "
          f"exactly as accurate as V2's ({n['V3_candidate']} of {n['disclosed']}). The gate withheld {n['withheld']} "
          f"candidates that matched the key. V3 was {v3v2['diff'].lstrip('−')} points less accurate than V2; V3 was "
@@ -441,9 +447,13 @@ PARAS = {
          " V2 and V3 both returned NOT_FOUND for two fields that V1, reading the whole document, found: World Omni "
          "2025-A's initial overcollateralization, which the filing states explicitly as approximately 0.00%, and Honda "
          "2025-2's required reserve. These are misses in the retrieval workflows. For both, the saved V2 and V3 "
-         "prompts do not contain the passage that states the value (World Omni's summary sentence on closing-date "
-         "overcollateralization; Honda's glossary definition of the Specified Reserve Fund Balance). I did not check "
-         "whether other passages stating the same value were present."),
+         "prompts do not contain the passage the key cites (World Omni's summary sentence on closing-date "
+         "overcollateralization; Honda's glossary definition of the Specified Reserve Fund Balance). This is "
+         "reproducible: scripts/check_prompt_evidence.py rebuilds each prompt exactly, matches it to the saved "
+         "response (cache files 5aeb26a3f6422ea870c8 and 22eaa6f39a9b1e3e61c1 for World Omni V2 and V3, "
+         "32a84d3bbfa215449df4 and 493d38920b88249f3dd0 for Honda) and tests for the normalized key quote; results "
+         "are in output/revised/prompt_evidence.csv. I did not check whether other passages stating the same value "
+         "were present."),
     67: ("3. One wrong value (V1).",
          " For Exeter Select 2025-1, V1 reported a FICO score of 669 where the pool table states 645; V2 and V3, "
          "reading the retrieved table, were correct. This is a field-definition distinction: the filing reports both "
@@ -461,8 +471,9 @@ PARAS = {
          "failures may reflect the limits of the heuristic rather than weak evidence."),
     69: (None,
          "The code check that was meant to catch fabricated quotes passed every V3 quote but one, and that one (the "
-         "stitched Exeter 2025-3 quote) carried a correct value. The scorer flagged no numeric hallucinations: every "
-         "number in every answer appears somewhere in the filing. That filing-wide match is a low bar. It cannot "
+         "stitched Exeter 2025-3 quote) carried a correct value. The evaluator assigned zero responses to its numeric "
+         "hallucination category. That filing-wide match is a low bar, and it is applied only to answers that earned "
+         "no credit; a credited answer is matched on its first number, so its other numbers are not checked. It cannot "
          "establish that the model copied a number or used the right source passage, and it cannot see a real "
          "filing number taken from the wrong field, date or denominator."),
     71: ("Why didn't retrieval help?",
@@ -470,9 +481,10 @@ PARAS = {
          "holdout filing was truncated. V1 was the most accurate version, but that does not show the model avoided "
          "the \"lost in the middle\" effect, because I did not vary where the evidence appeared. Retrieval can only "
          "remove information, so its accuracy is capped by whether the value appears anywhere in the retrieved text. "
-         "That is not the same as finding the key's quote: normalized answer-key quotation coverage (the share of "
-         "holdout fields whose key quote, after the diagnostic normalizes the text, appears in the retrieved "
-         f"sections) was 88%, yet V2 was {n['V2_pct']} accurate. Other passages that state the same value may "
+         "That is not the same as finding the key's quote: normalized reference-quote coverage (the share of "
+         "holdout fields with a disclosed value whose key quote, after the diagnostic normalizes the text, appears in "
+         "the retrieved sections; 281 of 320 under the answer key as frozen at commit 7057452, before the label "
+         f"corrections) was 88%, yet V2 was {n['V2_pct']} accurate. Other passages that state the same value may "
          "explain the gap, but I did not measure how often that happens. V2 missed two fields; for both, the "
          f"passage the key cites was not in the saved prompt. The retrieval workflow used {n['tok_saving']} fewer "
          "extraction input tokens. I did not record dollar cost or latency, so any cost or speed benefit beyond "
@@ -480,8 +492,8 @@ PARAS = {
          "document for any field that comes back NOT_FOUND; it would add calls for fields that are correctly "
          "NOT_FOUND because the filing does not disclose them."),
     72: ("Why didn't verification help?",
-         " Verification protects against one failure, an invented number, and the scorer flagged zero numeric "
-         "hallucinations under its filing-wide rule. What remained in the first scoring were errors of meaning (formula versus value, "
+         " Verification protects against one failure, an invented number, and the evaluator assigned zero "
+         "responses to its numeric hallucination category. What remained in the first scoring were errors of meaning (formula versus value, "
          "zero versus missing), which a quote check cannot see. Meanwhile, the model check behaved like a cautious "
          "and inconsistent junior analyst: it flagged almost a third of the answers, withheld six correct ones, and "
          "judged similar quotes differently. That is not useless, because a review flag on a structural field "
@@ -531,7 +543,7 @@ PARAS = {
          "and H2 are the same."),
     79: ("Simple retrieval.",
          " Keyword retrieval was chosen for transparency. Embedding-based or hybrid retrieval might reach higher "
-         "normalized answer-key quotation coverage than 88%. That would show better coverage of those quotations; "
+         "normalized reference-quote coverage than 88% (281 of 320). That would show better coverage of those quotations; "
          "extraction accuracy would still need to be measured."),
     80: ("Cost not fully measured.",
          " The original run log did not record verification calls, thinking tokens or latency. I recovered "
@@ -546,7 +558,7 @@ PARAS = {
     83: (None,
          "I asked whether retrieval and source verification make generative AI extraction from auto ABS prospectuses "
          "more accurate and reliable. On 27 holdout deals, the retrieval workflow produced no measurable accuracy "
-         "improvement. For verification, the scorer flagged zero numeric hallucinations under its filing-wide rule, "
+         "improvement. For verification, the evaluator assigned zero responses to its numeric hallucination category, "
          "so the sample offered no observed cases on which to evaluate a reduction; what I did measure was the gate "
          f"withholding {n['withheld']} candidates that matched the key. Under the revised "
          f"scoring, a single call over the full document got {n['V1']} of {n['disclosed']} right and retrieval "
@@ -602,7 +614,26 @@ INSERT_AFTER = {   # new references, placed alphabetically after the given origi
 
 DELETE = [92]   # Kim, Muhn and Nikolaev (2024): withdrawn by the authors in February 2025
 
-IN_RUN = {}
+REF_FIX = {
+    "Chen, Z., Chen, W.": "Chen, Z., Chen, W., Smiley, C., Shah, S., Borova, I., Langdon, D., Moussa, R., Beane, M., Huang, "
+        "T.-H., Routledge, B., and Wang, W. Y. (2021). FinQA: A dataset of numerical reasoning over financial data. "
+        "Proceedings of EMNLP 2021, 3697–3711. https://aclanthology.org/2021.emnlp-main.300/",
+    "Dhuliawala, S.": "Dhuliawala, S., Komeili, M., Xu, J., Raileanu, R., Li, X., Celikyilmaz, A., and Weston, J. (2024). "
+        "Chain-of-verification reduces hallucination in large language models. Findings of ACL 2024. "
+        "https://aclanthology.org/2024.findings-acl.212/",
+    "Gao, T., Yen, H.": "Gao, T., Yen, H., Yu, J., and Chen, D. (2023). Enabling large language models to generate text "
+        "with citations. Proceedings of EMNLP 2023. https://aclanthology.org/2023.emnlp-main.398/",
+    "Ji, Z., Lee, N.": "Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y., Madotto, A., and Fung, "
+        "P. (2023). Survey of hallucination in natural language generation. ACM Computing Surveys, 55(12), Article "
+        "248, 1–38. https://doi.org/10.1145/3571730",
+    "Liu, N. F.": "Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., and Liang, P. (2024). "
+        "Lost in the middle: How language models use long contexts. Transactions of the Association for "
+        "Computational Linguistics, 12, 157–173. https://aclanthology.org/2024.tacl-1.9/",
+    "Manakul, P.": "Manakul, P., Liusie, A., and Gales, M. J. F. (2023). SelfCheckGPT: Zero-resource black-box "
+        "hallucination detection for generative large language models. Proceedings of EMNLP 2023. "
+        "https://aclanthology.org/2023.emnlp-main.557/",
+}
+IN_RUN = {43: ("A made-up quote fails here with certainty. ", "")}
 
 TABLES = {
     0: [["Version", "What the model sees", "What it must return"],
@@ -709,6 +740,10 @@ def main():
     for i in DELETE:
         assert "Kim, A., Muhn, M." in paras[i].text, f"paragraph {i}: unexpected text"
         paras[i]._element.getparent().remove(paras[i]._element)
+    for q in d.paragraphs:
+        for start, text in REF_FIX.items():
+            if q.text.startswith(start):
+                set_para(q, None, text)
     for i, text in INSERT_AFTER.items():
         new = copy.deepcopy(paras[i]._element)
         paras[i]._element.addnext(new)

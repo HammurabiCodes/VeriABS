@@ -1,0 +1,5 @@
+version,deal_id,field_id,cache_id,prompt_chars,key_quote_in_prompt
+V2,WOART_2025-A,initial_oc_pct,5aeb26a3f6422ea870c8,52717,False
+V3,WOART_2025-A,initial_oc_pct,22eaa6f39a9b1e3e61c1,52953,False
+V2,HAROT_2025-2,reserve_required,32a84d3bbfa215449df4,86435,False
+V3,HAROT_2025-2,reserve_required,493d38920b88249f3dd0,86671,False
