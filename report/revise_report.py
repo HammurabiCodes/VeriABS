@@ -138,6 +138,16 @@ ERR_NOTE = (f"Across {3 * n['fields']} holdout answers ({n['fields']} per versio
 
 # paragraph index -> (bold lead-in or None, body text)
 PARAS = {
+    18: (None,
+         "In an auto ABS deal, a lender (the sponsor) sells a pool of car loans, through a special-purpose depositor, "
+         "to a trust, which issues notes backed by the loan payments. Investors are protected by credit enhancement: "
+         "overcollateralization (the pool balance exceeds the notes), a cash reserve account, subordination of junior "
+         "classes, and excess spread. Public offerings file a prospectus with the SEC, usually under Rule 424(b) (form "
+         "type 424B5), that describes the pool and these structural features. Since Regulation AB II (SEC, 2014), auto "
+         "ABS issuers must also file a preliminary prospectus before pricing and provide loan-level data (Form ABS-EE) "
+         "at issuance and in each monthly report. Regulation AB prescribes what a prospectus must disclose but not how "
+         "it is laid out, so the same field can appear as a table row in one filing and as a sentence in another. That "
+         "variation is what makes extraction harder than it looks."),
     8: (None,
         "Analysts who buy or rate auto asset-backed securities (ABS) still copy pool statistics and structural terms "
         "out of long prospectuses by hand. Large language models (LLMs) can read these documents, but they may also "
