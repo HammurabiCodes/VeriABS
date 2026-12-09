@@ -211,6 +211,13 @@ PARAS = {
          "each extraction call with the model, temperature, prompt version and token counts; the verifier's token "
          "usage was recovered afterwards from the saved responses, and the revised code also logs verifier calls for "
          "future runs."),
+    40: (None,
+         "All three versions use the same model, Google's gemini-3.5-flash, at temperature 0, and the same base "
+         "extraction instructions: use only the document, never estimate or compute a value, and answer NOT_FOUND "
+         "when a field is not stated. The versions differ in more than one feature. V1 and V2 differ in both the text "
+         "supplied and how the fields are grouped into calls. V3 adds a quote requirement and a verification step, so "
+         "the JSON output schema varies by workflow. Holding the model fixed makes this a comparison of three "
+         "workflows, but each comparison changes more than one feature at once."),
     20: (None,
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
@@ -432,8 +439,7 @@ PARAS = {
          "since that test cannot see a wrong but common number, it shows the model copied numbers rather than "
          "invented them, not that every number was the right one."),
     71: ("Why didn't retrieval help?",
-         " RAG was designed for models that could not read a whole document. Gemini 3.5 Flash reads an entire "
-         "prospectus of up to about 500,000 tokens, and on this task it did not get \"lost in the middle\": V1 was "
+         " Gemini 3.5 Flash read every holdout prospectus whole (up to about 503,000 input tokens), and on this task it did not get \"lost in the middle\": V1 was "
          "the most accurate version. Retrieval can only remove information, so its accuracy is capped by whether the "
          "value appears anywhere in the retrieved text. That is not the same as finding the key's quote: the "
          "retrieved sections contained the key's exact quote for only 88% of holdout fields, yet V2 was "
@@ -494,7 +500,7 @@ PARAS = {
          "future runs, but it has not yet been exercised on a live call. Dollar cost and latency for this run were "
          "not measured."),
     81: ("Repeatability.",
-         " Temperature 0 makes outputs as repeatable as possible, but hosted models can change over time. Every raw "
+         " The runs used temperature 0, but hosted models can still vary and can change over time. Every raw "
          "response is saved, so the scored results can be recomputed exactly without new model calls; the saved "
          "responses and parsed filings are distributed as a separate data archive (Appendix B)."),
     83: (None,
@@ -558,7 +564,7 @@ IN_RUN = {}
 
 TABLES = {
     0: [["Version", "What the model sees", "What it must return"],
-        ["V1 Full document", "The whole prospectus (about 120,000 to 500,000 input tokens), all 12 fields in one call; no filing was truncated", "Each field's value, or NOT_FOUND"],
+        ["V1 Full document", "The whole prospectus (about 134,000 to 503,000 input tokens on the holdout deals), all 12 fields in one call; no holdout filing was truncated", "Each field's value, or NOT_FOUND"],
         ["V2 Retrieval", "The 7 highest-scoring sections for each field group, each capped at 30,000 characters, in two calls: eight collateral fields and four structural fields", "Value or NOT_FOUND"],
         ["V3 Retrieval + verification", "The same sections and grouping as V2", "Value plus a verbatim source quote, then a code check and a model check"]],
     1: [["Outcome", "Meaning"],
