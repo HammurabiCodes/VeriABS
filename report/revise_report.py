@@ -169,6 +169,23 @@ PARAS = {
          "(lower case, with spacing and symbols removed) and checks that the quote appears in the filing and that "
          "every number in the answer appears in the quote. If those checks pass, a separate call to the same model "
          "judges whether the quote supports the requested field."),
+    26: (None,
+         "I used only public SEC EDGAR filings: the Form 424B5 prospectus of 30 auto loan ABS deals issued in 2025, "
+         "from 15 sponsors (the lenders, such as CarMax and Santander Consumer USA; each deal's issuing entity is its "
+         "own trust). As a sampling choice, I selected deals across the credit spectrum, because prime and subprime "
+         "prospectuses are written by different sponsors with different habits. The sample has 16 prime deals (for "
+         "example Toyota, Honda, Ally, BMW, Hyundai, GM Financial and CarMax), 13 subprime deals (Santander Drive, "
+         "Drive, Exeter and Bridgecrest) and 1 near-prime deal (Exeter Select). Monthly servicer reports (10-D) and "
+         "loan-level data (ABS-EE) are not used."),
+    27: (None,
+         "I split the deals before running any model. Three development deals (CarMax 2025-1 and Honda 2025-1, prime; "
+         "Santander Drive 2025-1, subprime) were used to build and tune the prompts. The prompts and retrieval "
+         "settings were then frozen, and the other 27 holdout deals (14 prime, 12 subprime, 1 near-prime) were run "
+         "once with those settings. The saved holdout answers were later rescored after changes to the scoring rules "
+         "and the answer key (Section 3.3); no model was called again. This is the same idea as a train/test split in "
+         "machine learning: if I tuned prompts on the deals I report, the results would look better than the method "
+         "really is. All three development sponsors also appear in the holdout, so the split tests performance on "
+         "different deals, with some sponsor overlap."),
     20: (None,
          "Textual analysis has a long history in finance research, from dictionary-based tone measures (Loughran and "
          "McDonald, 2011; survey in Loughran and McDonald, 2016) to question answering over financial reports. FinQA "
@@ -185,7 +202,7 @@ PARAS = {
         "return a confident number that is not in the filing. I test whether two widely recommended controls make LLM "
         "extraction more reliable: retrieving the relevant sections before extraction (H1), and requiring a verbatim "
         "source quote that is checked against the filing (H2). Using the SEC Form 424B5 prospectuses of 30 auto ABS "
-        "deals issued in 2025 by 15 issuers, I extract 12 fields with the same model (Gemini 3.5 Flash, temperature 0) "
+        "deals issued in 2025 by 15 sponsors, I extract 12 fields with the same model (Gemini 3.5 Flash, temperature 0) "
         "in three versions: the full document (V1), keyword retrieval (V2), and retrieval plus a two-step verification "
         "(V3). Prompts were tuned on 3 development deals and frozen; results come from the 27 holdout deals, scored "
         "against an answer key of 360 values, of which 206 were marked reviewed by hand. After the holdout run I "
@@ -307,8 +324,8 @@ PARAS = {
          f"{M(n['tok_v2'])} extraction input tokens to the model across the holdout deals, against {M(n['tok_v1'])} "
          f"for V1, {n['tok_saving']} fewer. Two cautions apply. V2 also groups fields differently from V1 (one "
          "12-field call versus two calls covering eight collateral fields and four structural fields), so the "
-         "comparison tests the retrieval design as a whole, not retrieval alone. And all three development issuers "
-         "also appear among the holdout deals, so the holdout is new deals, not new issuers."),
+         "comparison tests the retrieval design as a whole, not retrieval alone. And all three development sponsors "
+         "also appear among the holdout deals, so the holdout is new deals, not new sponsors."),
     58: ("H2 (verification reduces hallucination): not supported, because there was nothing to reduce.",
          " No answer in any version contained a number absent from the filing, including V1 with no retrieval and no "
          "quotes. Verification still had an effect, and it was negative. Before the gate, V3's candidate answers were "
@@ -417,7 +434,7 @@ PARAS = {
          "analyst time is a hypothesis I did not measure."),
     75: ("Sample.",
          " 30 deals of one asset class from one year. With 27 holdout deals, a one-point difference is about three "
-         "answers, so small effects cannot be detected. The holdout deals are new deals but not all new issuers: "
+         "answers, so small effects cannot be detected. The holdout deals are new deals but not all new sponsors: "
          "CarMax, Honda and Santander Drive appear in both sets. Longer or less standardized documents (CLOs, "
          "commercial real estate, private credit agreements) and other filings (monthly 10-D reports, ABS-EE "
          "loan-level data) could behave differently; this study covers 424B5 prospectuses only. V1 sends at most "
@@ -466,7 +483,7 @@ PARAS = {
          "reliable."),
     84: (None,
          "For future work I would (1) run ablations that change one thing at a time (retrieval with V1's field "
-         "grouping; quotes without the gate), (2) test on issuers not seen during development, (3) add a second model "
+         "grouping; quotes without the gate), (2) test on sponsors not seen during development, (3) add a second model "
          "and an older, short-context model to see when retrieval starts to matter, (4) extend to monthly 10-D "
          "servicer reports and ABS-EE loan-level data, where delinquency and loss figures change every month and an "
          "automated check against the prior month is natural, (5) test hybrid retrieval with a full-document "
